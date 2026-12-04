@@ -104,7 +104,8 @@ export async function negotiate(req: CallableRequest, apiKey: string | undefined
     playerId, rosterId: caller.rosterId, season: market.season, status, ask: 0,
     startPatience: existing?.rosterId === caller.rosterId ? (existing as unknown as { startPatience: number }).startPatience ?? startP : startP,
     ...decision.state,
-    ...(decision.counter ? { lastCounter: decision.counter } : { lastCounter: FieldValue.delete() }),
+    // This write replaces the whole document, so leaving the field out clears any old counter.
+    ...(decision.counter ? { lastCounter: decision.counter } : {}),
     updatedAt: FieldValue.serverTimestamp(),
   });
   const offers = db.collection('capOffers');

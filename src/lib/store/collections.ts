@@ -7,6 +7,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  deleteField,
   getDocs,
   orderBy,
   query,
@@ -21,7 +22,10 @@ import { db } from '../firebase';
 
 export type Role = 'member' | 'commissioner';
 
-export type ApprovedUser = { email: string; role: Role; displayName?: string; approvedAt?: Timestamp };
+/** The Sleeper team the commissioner linked to an account. `rosterId` is what the Firestore rules check. */
+export type TeamLink = { sleeperUserId: string; sleeperUsername?: string; rosterId: number };
+
+export type ApprovedUser = { email: string; role: Role; displayName?: string; approvedAt?: Timestamp } & Partial<TeamLink>;
 
 export type SignupRequest = {
   id: string;
@@ -81,13 +85,14 @@ export async function submitSignupRequest(input: Pick<SignupRequest, 'username' 
 
 export const listSignupRequests = () => listDocs<Omit<SignupRequest, 'id'>>('signupRequests', orderBy('createdAt', 'desc'));
 
-export async function approveSignupRequest(request: SignupRequest, role: Role = 'member') {
+export async function approveSignupRequest(request: SignupRequest, role: Role = 'member', link?: TeamLink) {
   const email = request.email.toLowerCase();
   await setDoc(doc(requireDb(), 'approvedUsers', email), {
     email,
     role,
     displayName: request.displayName ?? request.username,
     approvedAt: serverTimestamp(),
+    ...(link ?? {}),
   });
   await updateDoc(doc(requireDb(), 'signupRequests', request.id), { status: 'approved' });
 }
@@ -100,6 +105,14 @@ export const listApprovedUsers = () => listDocs<ApprovedUser>('approvedUsers');
 
 export async function setUserRole(email: string, role: Role) {
   await updateDoc(doc(requireDb(), 'approvedUsers', email.toLowerCase()), { role });
+}
+
+/** Link (or unlink with null) a Sleeper team to an approved account. */
+export async function setUserTeam(email: string, link: TeamLink | null, create?: { role: Role; displayName?: string }) {
+  const ref = doc(requireDb(), 'approvedUsers', email.toLowerCase());
+  const fields = link ? { ...link } : { sleeperUserId: deleteField(), sleeperUsername: deleteField(), rosterId: deleteField() };
+  // `create` lets a commissioner who has no approved-user record yet (they sign in via the config list) link a team to themselves.
+  await setDoc(ref, { ...(create ? { email: email.toLowerCase(), ...create } : {}), ...fields }, { merge: true });
 }
 
 export async function removeApprovedUser(email: string) {

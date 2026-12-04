@@ -1,0 +1,37 @@
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore } from 'firebase-admin/firestore';
+import { defineSecret } from 'firebase-functions/params';
+import { setGlobalOptions } from 'firebase-functions/v2';
+import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { acceptCounter, negotiate } from './negotiate';
+import { decideOption } from './option';
+import { refreshMarket } from './sleeper';
+
+initializeApp();
+setGlobalOptions({ region: 'us-central1', maxInstances: 3 });
+
+const ANTHROPIC_API_KEY = defineSecret('ANTHROPIC_API_KEY');
+
+/** A manager (or the commissioner, while testing) sends a numeric offer. The decision is made here. */
+export const negotiateOffer = onCall({ secrets: [ANTHROPIC_API_KEY], memory: '256MiB', timeoutSeconds: 30 }, req => negotiate(req, ANTHROPIC_API_KEY.value() || undefined));
+
+export const acceptPlayerCounter = onCall({ memory: '256MiB', timeoutSeconds: 30 }, acceptCounter);
+
+/** Fifth-year option: quote the price, exercise or decline. */
+export const decideFifthYearOption = onCall({ memory: '256MiB', timeoutSeconds: 30 }, decideOption);
+
+/** Commissioner button: rebuild the market snapshot now. */
+export const refreshMarketNow = onCall({ memory: '1GiB', timeoutSeconds: 300 }, async req => {
+  const email = req.auth?.token.email?.toLowerCase();
+  if (!email) throw new HttpsError('unauthenticated', 'Sign in first.');
+  const role = (await getFirestore().collection('approvedUsers').doc(email).get()).data()?.role;
+  if (role !== 'commissioner') throw new HttpsError('permission-denied', 'Commissioners only.');
+  const doc = await refreshMarket();
+  return { updatedAt: doc.updatedAt, players: Object.keys(doc.players).length };
+});
+
+/** Weekly refresh, so prices follow the season without anyone pressing a button. */
+export const refreshMarketWeekly = onSchedule({ schedule: 'every tuesday 06:00', timeZone: 'America/New_York', memory: '1GiB', timeoutSeconds: 300 }, async () => {
+  await refreshMarket();
+});

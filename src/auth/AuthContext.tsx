@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
 import type { FlagKey, Flags } from '../features/flags';
-import { getApprovedUser, getUserFlags, setUserFlag, type Role } from '../lib/store/collections';
+import { getApprovedUser, getUserFlags, setUserFlag, type Role, type TeamLink } from '../lib/store/collections';
 
 type User = { uid: string; displayName: string | null; email: string | null; photoURL: string | null };
 
@@ -14,6 +14,8 @@ type AuthContextType = {
   configured: boolean;
   role: Role | null;
   isMember: boolean;
+  /** The Sleeper team the commissioner linked to this account, if any. Managers see Contracts when this is set. */
+  team: TeamLink | null;
   isCommissioner: boolean;
   /** True only for a signed-in commissioner who has switched this flag on for their own account. */
   hasFlag: (key: FlagKey) => boolean;
@@ -35,6 +37,7 @@ const bootstrapCommissioners = (import.meta.env.VITE_COMMISSIONERS ?? '')
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<Role | null>(null);
+  const [team, setTeam] = useState<TeamLink | null>(null);
   const [flags, setFlags] = useState<Flags>({});
   const [ready, setReady] = useState(!auth);
 
@@ -44,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!fbUser) {
         setUser(null);
         setRole(null);
+        setTeam(null);
         setFlags({});
         setReady(true);
         return;
@@ -57,8 +61,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const approved = fbUser.email ? await getApprovedUser(fbUser.email) : null;
         setRole(approved?.role ?? null);
+        setTeam(approved?.sleeperUserId && approved.rosterId !== undefined ? { sleeperUserId: approved.sleeperUserId, sleeperUsername: approved.sleeperUsername, rosterId: approved.rosterId } : null);
       } catch {
-        setRole(null); // rules not deployed yet, or offline: fall back to the env allowlist
+        setRole(null);
+        setTeam(null); // rules not deployed yet, or offline: fall back to the env allowlist
       }
       try {
         setFlags(fbUser.email ? ((await getUserFlags(fbUser.email)) as Flags) : {});
@@ -98,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       configured: isFirebaseConfigured,
       role: isCommissioner ? 'commissioner' : role,
       isMember: isCommissioner || role !== null,
+      team,
       isCommissioner,
       hasFlag: (key: FlagKey) => isCommissioner && flags[key] === true,
       setFlag,
@@ -105,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       getIdToken,
     };
-  }, [user, role, flags, ready, login, logout, setFlag, getIdToken]);
+  }, [user, role, team, flags, ready, login, logout, setFlag, getIdToken]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

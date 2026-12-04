@@ -24,6 +24,16 @@ service cloud.firestore {
       ];
     }
 
+    // Any approved user (member or commissioner) with an approvedUsers record.
+    function isMember() {
+      return signedIn() && exists(/databases/$(database)/documents/approvedUsers/$(email()));
+    }
+
+    // The roster the commissioner linked to this manager's account (-1 when not linked).
+    function myRosterId() {
+      return get(/databases/$(database)/documents/approvedUsers/$(email())).data.get('rosterId', -1);
+    }
+
     function isCommissioner() {
       return signedIn() && (
         bootstrapCommissioner() ||
@@ -35,6 +45,40 @@ service cloud.firestore {
     match /{collection}/{docId} {
       allow read: if collection in ['news', 'champions', 'rivalries'];
       allow write: if isCommissioner() && collection in ['news', 'champions', 'rivalries'];
+    }
+
+    // Cap tool (commissioner only for now; manager read access comes with the manager tool).
+    // Managers read the settings and only their own team's contracts; only commissioners write.
+    match /capConfig/{docId} {
+      allow read: if isCommissioner() || isMember();
+      allow write: if isCommissioner();
+    }
+    match /capContracts/{playerId} {
+      allow read: if isCommissioner() || (isMember() && resource.data.rosterId == myRosterId());
+      allow write: if isCommissioner();
+    }
+
+    // Negotiations are decided and written by the Cloud Function (admin rights), never by the browser.
+    // Managers read their own team's; a commissioner may reset one. Offers are an append-only log written by the function.
+    match /capNegotiations/{playerId} {
+      allow read: if isCommissioner() || (isMember() && (resource == null || resource.data.rosterId == myRosterId()));
+      allow write: if isCommissioner();
+    }
+    match /capOffers/{offerId} {
+      allow read: if isCommissioner() || (isMember() && resource.data.rosterId == myRosterId());
+      allow write: if false;
+    }
+
+    // Player pricing snapshot built by the Cloud Function from public Sleeper data.
+    // 'current' holds prices and is for the function only; 'public' has the prices removed.
+    match /capMarket/{docId} {
+      allow read: if docId == 'public' && (isCommissioner() || isMember());
+      allow write: if false;
+    }
+
+    // Daily model-call counter. Function only.
+    match /capAiUsage/{day} {
+      allow read, write: if false;
     }
 
     // Per-account preferences (feature flags). Only that commissioner can read or write their own.

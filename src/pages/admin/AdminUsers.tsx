@@ -1,5 +1,8 @@
 import Box from '@mui/material/Box';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import MenuItem from '@mui/material/MenuItem';
+import TextField from '@mui/material/TextField';
+import { useCurrentLeague, useLeagueTeams } from '../../hooks/useSleeper';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import {
   approveSignupRequest,
@@ -8,22 +11,36 @@ import {
   rejectSignupRequest,
   removeApprovedUser,
   setUserRole,
+  setUserTeam,
   type Role,
   type SignupRequest,
+  type TeamLink,
 } from '../../lib/store/collections';
 import { color, font } from '../../theme/tokens';
 import { AdminPageHeader, Card, DataRow, EmptyState, ErrorState, Loading, Pill, Tag } from '../../ui';
 
 export default function AdminUsers() {
   const qc = useQueryClient();
+  const { leagueId } = useCurrentLeague();
+  const teams = useLeagueTeams(leagueId).data?.teams ?? [];
+  const linkFor = (teamRosterId: number): TeamLink | null => {
+    const t = teams.find(x => x.rosterId === teamRosterId);
+    return t?.ownerId ? { sleeperUserId: t.ownerId, sleeperUsername: t.user?.username ?? t.user?.display_name, rosterId: t.rosterId } : null;
+  };
+  /** The team whose Sleeper username matches what the manager typed on the request form. */
+  const matchTeam = (username: string) => teams.find(t => (t.user?.username ?? '').toLowerCase() === username.trim().toLowerCase());
   const requests = useQuery({ queryKey: ['admin', 'requests'], queryFn: listSignupRequests, enabled: isFirebaseConfigured, retry: false });
   const approved = useQuery({ queryKey: ['admin', 'approved'], queryFn: listApprovedUsers, enabled: isFirebaseConfigured, retry: false });
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
-  const approve = useMutation({ mutationFn: ({ r, role }: { r: SignupRequest; role: Role }) => approveSignupRequest(r, role), onSuccess: refresh });
+  const approve = useMutation({ mutationFn: ({ r, role }: { r: SignupRequest; role: Role }) => {
+      const t = matchTeam(r.username);
+      return approveSignupRequest(r, role, t ? (linkFor(t.rosterId) ?? undefined) : undefined);
+    }, onSuccess: refresh });
   const reject = useMutation({ mutationFn: rejectSignupRequest, onSuccess: refresh });
   const setRole = useMutation({ mutationFn: ({ email, role }: { email: string; role: Role }) => setUserRole(email, role), onSuccess: refresh });
   const remove = useMutation({ mutationFn: removeApprovedUser, onSuccess: refresh });
-  const failure = approve.error ?? reject.error ?? setRole.error ?? remove.error;
+  const link = useMutation({ mutationFn: ({ email, rosterId }: { email: string; rosterId: number | null }) => setUserTeam(email, rosterId === null ? null : linkFor(rosterId)), onSuccess: refresh });
+  const failure = approve.error ?? reject.error ?? setRole.error ?? remove.error ?? link.error;
   const pending = (requests.data ?? []).filter(r => r.status === 'pending');
 
   if (!isFirebaseConfigured) return (<><AdminPageHeader title="USERS" /><ErrorState title="Firebase is not configured" error="Add the VITE_FIREBASE_* values to .env to manage users." /></>);
@@ -42,6 +59,9 @@ export default function AdminUsers() {
                   <Box>
                     <Box sx={{ fontWeight: 800 }}>{r.displayName || r.username}</Box>
                     <Box sx={{ fontSize: 12, color: color.muted, overflowWrap: 'anywhere' }}>{r.email} · Sleeper: {r.username}</Box>
+                    <Box sx={{ fontSize: 12, mt: 0.5 }}>
+                      {matchTeam(r.username) ? <Tag tone="green">Will link to {matchTeam(r.username)!.name}</Tag> : <Tag tone="gold">No Sleeper team matches that username. Link one after approving.</Tag>}
+                    </Box>
                     {r.note && <Box sx={{ fontSize: 12, mt: 0.5 }}>{r.note}</Box>}
                   </Box>
                   <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>
@@ -63,6 +83,18 @@ export default function AdminUsers() {
                   <Box sx={{ minWidth: 0 }}>
                     <Box sx={{ fontWeight: 800 }}>{u.displayName || u.email}</Box>
                     <Box sx={{ fontSize: 12, color: color.muted, overflowWrap: 'anywhere' }}>{u.email}</Box>
+                    <TextField
+                      select
+                      size="small"
+                      label="Sleeper team"
+                      value={u.rosterId !== undefined && teams.some(t => t.rosterId === u.rosterId) ? u.rosterId : ''}
+                      onChange={e => link.mutate({ email: u.email, rosterId: e.target.value === '' ? null : Number(e.target.value) })}
+                      disabled={link.isPending}
+                      sx={{ mt: 1, minWidth: 220 }}
+                    >
+                      <MenuItem value="">Not linked</MenuItem>
+                      {teams.map(t => <MenuItem key={t.rosterId} value={t.rosterId}>{t.name}{t.user?.username ? ` (@${t.user.username})` : ''}</MenuItem>)}
+                    </TextField>
                   </Box>
                   <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center' }}>
                     <Tag tone={u.role === 'commissioner' ? 'gold' : 'cream'}>{u.role}</Tag>

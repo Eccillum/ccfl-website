@@ -12,5 +12,6 @@ export const ADMIN_NAV = [
   { label: 'Updates', to: '/admin/updates' },
   { label: 'League', to: '/admin/league' },
   { label: 'Users', to: '/admin/users' },
+  { label: 'Cap', to: '/admin/cap', flag: 'cap' },
   { label: 'Labs', to: '/admin/labs' },
 ] as const;

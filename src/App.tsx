@@ -23,17 +23,22 @@ const Login = lazy(() => import('./pages/Login'));
 const SignUp = lazy(() => import('./pages/SignUp'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
-const CapCommissioner = lazy(() => import('./pages/cap/CapCommissioner'));
 const Trades = lazy(() => import('./pages/cap/Trades'));
 const Negotiation = lazy(() => import('./pages/cap/Negotiation'));
 const ContractView = lazy(() => import('./pages/cap/ContractView'));
-const OpeningContracts = lazy(() => import('./pages/cap/OpeningContracts'));
 const RookieView = lazy(() => import('./pages/cap/RookieView'));
 const TeamOverview = lazy(() => import('./pages/cap/TeamOverview'));
 
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminUpdates = lazy(() => import('./pages/admin/AdminUpdates'));
 const AdminUpdateEditor = lazy(() => import('./pages/admin/AdminUpdateEditor'));
+const Contracts = lazy(() => import('./pages/Contracts'));
+const ContractNegotiation = lazy(() => import('./pages/ContractNegotiation'));
+const AdminCap = lazy(() => import('./pages/admin/AdminCap'));
+const AdminCapTeam = lazy(() => import('./pages/admin/AdminCapTeam'));
+const AdminCapOpening = lazy(() => import('./pages/admin/AdminCapOpening'));
+const AdminCapRookies = lazy(() => import('./pages/admin/AdminCapRookies'));
+const AdminCapSettings = lazy(() => import('./pages/admin/AdminCapSettings'));
 const AdminLabs = lazy(() => import('./pages/admin/AdminLabs'));
 const AdminLeague = lazy(() => import('./pages/admin/AdminLeague'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
@@ -62,6 +67,10 @@ export default function App() {
         <Route path="trophy-room" element={<TrophyRoom />} />
         <Route path="history" element={<History />} />
         <Route path="illustrations" element={<Illustrations />} />
+        <Route path="contracts" element={<ProtectedRoute requireMember requireFlag="contracts" />}>
+          <Route index element={<Contracts />} />
+          <Route path=":playerId" element={<ContractNegotiation />} />
+        </Route>
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<SignUp />} />
 
@@ -72,9 +81,9 @@ export default function App() {
           <Route path="negotiation" element={<Negotiation />} />
           <Route path="rookies" element={<RookieView />} />
           <Route element={<ProtectedRoute requireCommissioner />}>
-            <Route index element={<CapCommissioner />} />
+            <Route index element={<Navigate to="/admin/cap" replace />} />
+            <Route path="opening-contracts" element={<Navigate to="/admin/cap/opening" replace />} />
             <Route path="trades" element={<Trades />} />
-            <Route path="opening-contracts" element={<OpeningContracts />} />
           </Route>
         </Route>
 
@@ -95,6 +104,13 @@ export default function App() {
           <Route path="updates" element={<AdminUpdates />} />
           <Route path="updates/:id" element={<AdminUpdateEditor />} />
           <Route path="labs" element={<AdminLabs />} />
+          <Route path="cap" element={<ProtectedRoute requireCommissioner requireFlag="cap" />}>
+            <Route index element={<AdminCap />} />
+            <Route path="team/:rosterId" element={<AdminCapTeam />} />
+            <Route path="opening" element={<AdminCapOpening />} />
+            <Route path="rookies" element={<AdminCapRookies />} />
+            <Route path="settings" element={<AdminCapSettings />} />
+          </Route>
           <Route path="rivalries" element={<Navigate to="/admin" replace />} />
           <Route path="champions" element={<Navigate to="/admin" replace />} />
           <Route path="league" element={<AdminLeague />} />

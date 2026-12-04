@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
+import { Link } from 'react-router-dom';
 import { useChampions } from '../features/champions/useChampions';
-import { formatDate, NEWS_SEED, type NewsItem } from '../features/content';
+import { formatDate, type NewsItem } from '../features/content';
 import { pct } from '../features/format';
 import { SeedTag } from '../features/TeamRows';
+import PlayoffBracket from '../features/bracket/PlayoffBracket';
 import MatchupGrid from '../features/home/MatchupGrid';
 import PowerLinesChart from '../features/home/PowerLinesChart';
 import { useContent } from '../hooks/useContent';
@@ -11,7 +13,7 @@ import { useCurrentLeague, useLeagueTeams, useMatchups } from '../hooks/useSleep
 import { record, sortedStandings, type Team } from '../lib/league';
 import { playoffPicture } from '../lib/playoffs';
 import { color, font, hardShadow, outline } from '../theme/tokens';
-import { Card, DataRow, DisplayTitle, EmptyState, Icon, PillBar, Pill, QueryBoundary, SampleNote, Tag, TeamName, Tile, type IconName } from '../ui';
+import { Card, DataRow, DisplayTitle, EmptyState, Icon, PillBar, Pill, QueryBoundary, Tag, TeamName, Tile, type IconName } from '../ui';
 
 const MENU: Array<{ label: string; icon: IconName; to: string }> = [
   { label: 'Profiles', icon: 'face', to: '/profiles' },
@@ -26,13 +28,13 @@ const MENU: Array<{ label: string; icon: IconName; to: string }> = [
   { label: 'Trophy Room', icon: 'cup', to: '/trophy-room' },
 ];
 
-function WeekPicker({ week, onChange }: { week: number; onChange: (w: number) => void }) {
+function WeekPicker({ week, max, onChange }: { week: number; max: number; onChange: (w: number) => void }) {
   const btn = { width: 34, height: 34, borderRadius: '50%', border: outline, display: 'grid', placeItems: 'center', fontSize: 20, background: 'transparent', color: color.cream, cursor: 'pointer', '&:disabled': { opacity: 0.35 }, '&:hover:not(:disabled)': { background: color.cream, color: color.ground } };
   return (
     <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 2, my: 2 }}>
       <Box component="button" type="button" aria-label="Previous week" disabled={week <= 1} onClick={() => onChange(week - 1)} sx={btn}>&#8249;</Box>
-      <Box sx={{ fontFamily: font.display, fontSize: 28, minWidth: 110, textAlign: 'center' }} aria-live="polite">WEEK {week}</Box>
-      <Box component="button" type="button" aria-label="Next week" disabled={week >= 18} onClick={() => onChange(week + 1)} sx={btn}>&#8250;</Box>
+      <Box sx={{ fontFamily: font.display, fontSize: 28, minWidth: 140, textAlign: 'center' }} aria-live="polite">{week >= max ? 'PLAYOFFS' : `WEEK ${week}`}</Box>
+      <Box component="button" type="button" aria-label="Next week" disabled={week >= max} onClick={() => onChange(week + 1)} sx={btn}>&#8250;</Box>
     </Box>
   );
 }
@@ -78,15 +80,14 @@ function StandingsPreview({ teams }: { teams: Team[] }) {
 }
 
 function LatestNews() {
-  const { items, isSample } = useContent<NewsItem>('news', NEWS_SEED);
-  const latest = [...items].filter(n => !n.featured || !isSample).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
+  const { items } = useContent<NewsItem>('news');
+  const latest = items.filter(n => !n.draft).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   return (
     <Card>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
         <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: 30 }}>LATEST NEWS</Box>
         <Pill size="sm" to="/updates">All news</Pill>
       </Box>
-      {isSample && <Box sx={{ mb: 1.5 }}><SampleNote /></Box>}
       {latest.length === 0 ? (
         <EmptyState>No news yet. The commissioners' desk is quiet.</EmptyState>
       ) : (
@@ -97,7 +98,7 @@ function LatestNews() {
                 <Tag tone="blue">{n.category}</Tag>
                 <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{formatDate(n.date)}</Box>
               </Box>
-              <Box sx={{ fontFamily: font.display, fontSize: 20 }}>{n.title}</Box>
+              <Box component={Link} to={`/updates/${n.id}`} sx={{ display: 'block', fontFamily: font.display, fontSize: 20, color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{n.title}</Box>
             </Box>
           ))}
         </Box>
@@ -109,20 +110,42 @@ function LatestNews() {
 export default function Home() {
   const { leagueId, season, week: nflWeek } = useCurrentLeague();
   const [picked, setPicked] = useState<number>();
-  const week = picked ?? Math.min(Math.max(nflWeek, 1), 18);
   const teamsQuery = useLeagueTeams(leagueId);
+  // The playoffs are one stop on the week picker: weeks 14-17 live inside the bracket.
+  const start = Number(teamsQuery.data?.league.settings.playoff_week_start) || 14;
+  const week = Math.min(picked ?? Math.max(nflWeek, 1), start);
   const matchups = useMatchups(leagueId, week);
 
   return (
     <>
       <DisplayTitle>{season} FANTASY SEASON</DisplayTitle>
-      <WeekPicker week={week} onChange={setPicked} />
+      <WeekPicker week={week} max={start} onChange={setPicked} />
 
-      <PillBar title="MATCH-UPS" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEK ${week}`} />
       <QueryBoundary query={teamsQuery}>
-        {({ teams }) => (
+        {({ teams }) => {
+          // Conference brackets come from divisions + standings (Sleeper's own bracket is not conference-based).
+          const pic = playoffPicture(teams);
+          const playoffGroups = pic.conferences.map(c => ({ conference: c.conference, seeds: c.ordered.slice(0, c.playoffCount) }));
+          const toiletGroups = pic.conferences.map(c => ({ conference: c.conference, seeds: c.toilet.slice(0, 3) }));
+          const showBracket = week >= start && pic.conferences.length === 2 && playoffGroups.every(g => g.seeds.length === 3);
+          return (
           <>
-            <MatchupGrid teams={teams} matchups={matchups.data} loading={matchups.isLoading} error={matchups.error} />
+            {showBracket ? (
+              <>
+                <Box sx={{ textAlign: 'center', mb: 3, mt: -1 }}>
+                  <Box component="span" sx={{ display: 'inline-block', background: color.green, color: color.ground, borderRadius: 999, px: 1.25, py: '3px', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Playoffs begin</Box>
+                </Box>
+                <PillBar title="PLAYOFF BRACKET" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEKS ${start} – ${start + 3}`} />
+                <PlayoffBracket groups={playoffGroups} leagueId={leagueId} playoffStart={start} nflWeek={nflWeek} kind="playoff" />
+                <PillBar title="TOILET BOWL" right="LOWEST SIX TEAMS" />
+                <PlayoffBracket groups={toiletGroups} leagueId={leagueId} playoffStart={start} nflWeek={nflWeek} kind="toilet" />
+              </>
+            ) : (
+              <>
+                <PillBar title="MATCH-UPS" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEK ${week}`} />
+                <MatchupGrid teams={teams} matchups={matchups.data} loading={matchups.isLoading} error={matchups.error} />
+              </>
+            )}
             <Box sx={{ mt: 2.5 }}><ChampionCard /></Box>
 
             <Box sx={{ mt: 2.75 }}><PillBar title="MENU" /></Box>
@@ -145,7 +168,8 @@ export default function Home() {
               </Box>
             </Box>
           </>
-        )}
+          );
+        }}
       </QueryBoundary>
     </>
   );

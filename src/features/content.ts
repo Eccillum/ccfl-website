@@ -11,23 +11,13 @@ export type NewsItem = {
   body?: string;
   imageUrl?: string;
   featured?: boolean;
+  /** Saved but not published: hidden from the public pages. */
+  draft?: boolean;
+  /** Block-built article (Puck data as a JSON string). When present, the update opens as its own page. */
+  blocksJson?: string;
 };
 
 export const NEWS_CATEGORIES = ['Recaps', 'Trades', 'Commissioner', 'Draft'] as const;
-
-export const NEWS_SEED: Array<WithId<NewsItem>> = [
-  {
-    id: 'seed-featured',
-    title: 'Headline of the featured story goes here',
-    summary: 'A short standfirst sits under the headline so people know what they are about to read. Photos and write-ups are uploaded from the commissioner News tool.',
-    category: 'Commissioner',
-    date: '2026-12-02',
-    featured: true,
-  },
-  { id: 'seed-1', title: 'Week 13 recap', summary: 'Who ran away with it, who got burned, and what it did to the playoff picture.', category: 'Recaps', date: '2026-12-02' },
-  { id: 'seed-2', title: 'Trade review', summary: 'The 48-hour review window and what the commissioner checks before it clears.', category: 'Trades', date: '2026-11-28' },
-  { id: 'seed-3', title: 'Playoff preview', summary: 'Byes, wild cards and the Toilet Bowl, seed by seed.', category: 'Commissioner', date: '2026-11-25' },
-];
 
 export type ChampionRow = {
   year: string;

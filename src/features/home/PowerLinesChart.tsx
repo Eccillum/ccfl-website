@@ -13,7 +13,6 @@ const X0 = 90;
 const X1 = 820;
 const Y0 = 60;
 const STEP = 38.2;
-const SHOWN_WEEKS = 6;
 const PLAYOFF_SPOTS = 6;
 
 export default function PowerLinesChart({ teams, leagueId, throughWeek }: { teams: Team[]; leagueId: string | undefined; throughWeek: number }) {
@@ -27,7 +26,7 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
     })),
   });
   const loading = results.some(r => r.isLoading);
-  const history = powerHistory(teams, results.map(r => r.data)).slice(-SHOWN_WEEKS);
+  const history = powerHistory(teams, results.map(r => r.data));
 
   const [progress, setProgress] = useState(1);
   const [playing, setPlaying] = useState(false);

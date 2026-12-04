@@ -15,6 +15,9 @@ export type Game = {
   playoff: boolean;
 };
 
+/** The championship (and 3rd-place game) is always two weeks: the two scores are added together. */
+export const CHAMPIONSHIP_WEEKS = [16, 17] as const;
+
 export type SeasonInput = {
   season: string;
   teams: Team[];
@@ -55,6 +58,7 @@ export function buildLeagueGames(seasons: SeasonInput[]): LeagueGames {
     const bracketPairs = new Set(
       winners.flatMap(m => (typeof m.t1 === 'number' && typeof m.t2 === 'number' ? [`${playoffStart + m.r - 1}:${Math.min(m.t1, m.t2)}:${Math.max(m.t1, m.t2)}`] : [])),
     );
+    const finalRound = Math.max(0, ...winners.map(m => m.r));
     weeks.forEach((matchups, i) => {
       if (!matchups?.some(m => m.points > 0)) return;
       const top = Math.max(...matchups.map(m => m.points));
@@ -74,6 +78,7 @@ export function buildLeagueGames(seasons: SeasonInput[]): LeagueGames {
         if (pair.length !== 2) continue;
         const week = i + 1;
         const isPlayoffWeek = week >= playoffStart;
+        if (finalRound > 0 && (CHAMPIONSHIP_WEEKS as readonly number[]).includes(week)) continue; // counted once, below
         const key = `${week}:${Math.min(pair[0].roster_id, pair[1].roster_id)}:${Math.max(pair[0].roster_id, pair[1].roster_id)}`;
         if (isPlayoffWeek && !bracketPairs.has(key)) continue; // consolation / toilet bowl
         for (const [me, other] of [[pair[0], pair[1]], [pair[1], pair[0]]] as const) {
@@ -84,6 +89,26 @@ export function buildLeagueGames(seasons: SeasonInput[]): LeagueGames {
         }
       }
     });
+    // Final-round games span both championship weeks and count as ONE game on the combined score.
+    const [wkA, wkB] = CHAMPIONSHIP_WEEKS;
+    const legA = weeks[wkA - 1];
+    const legB = weeks[wkB - 1];
+    if (finalRound > 0 && legA?.some(m => m.points > 0) && legB?.some(m => m.points > 0)) {
+      const totals = new Map<number, number>();
+      for (const m of [...legA, ...legB]) totals.set(m.roster_id, (totals.get(m.roster_id) ?? 0) + m.points);
+      const top = Math.max(...totals.values());
+      for (const m of winners) {
+        if (m.r !== finalRound || typeof m.t1 !== 'number' || typeof m.t2 !== 'number') continue;
+        const t1 = totals.get(m.t1);
+        const t2 = totals.get(m.t2);
+        const id1 = idOf.get(m.t1);
+        const id2 = idOf.get(m.t2);
+        if (t1 == null || t2 == null || !id1 || !id2) continue;
+        for (const [id, pts, opp, oppPts] of [[id1, t1, id2, t2], [id2, t2, id1, t1]] as const) {
+          byTeam.set(id, [...(byTeam.get(id) ?? []), { season, week: wkA, pts, oppPts, opp, topScore: pts === top, playoff: true }]);
+        }
+      }
+    }
     for (const h of powerHistory(teams, weeks.slice(0, playoffStart - 1))) {
       for (const [rosterId, rank] of h.ranks) {
         const id = idOf.get(rosterId);

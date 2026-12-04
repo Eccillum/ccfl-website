@@ -137,6 +137,9 @@ export type SleeperBracketMatch = {
   m: number;
   t1: number | { w: number } | { l: number } | null;
   t2: number | { w: number } | { l: number } | null;
+  /** Set while a side is still waiting on an earlier match: that match's winner (`w`) or loser (`l`). */
+  t1_from?: { w?: number; l?: number };
+  t2_from?: { w?: number; l?: number };
   w: number | null;
   l: number | null;
   p?: number;

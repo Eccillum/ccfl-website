@@ -10,6 +10,7 @@ const ProfileDetail = lazy(() => import('./pages/ProfileDetail'));
 const Standings = lazy(() => import('./pages/Standings'));
 const Champions = lazy(() => import('./pages/Champions'));
 const Updates = lazy(() => import('./pages/Updates'));
+const UpdateArticle = lazy(() => import('./pages/UpdateArticle'));
 const Draft = lazy(() => import('./pages/Draft'));
 const Records = lazy(() => import('./pages/Records'));
 const Rivalry = lazy(() => import('./pages/Rivalry'));
@@ -32,8 +33,8 @@ const TeamOverview = lazy(() => import('./pages/cap/TeamOverview'));
 
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminUpdates = lazy(() => import('./pages/admin/AdminUpdates'));
-const AdminRivalries = lazy(() => import('./pages/admin/AdminRivalries'));
-const AdminChampions = lazy(() => import('./pages/admin/AdminChampions'));
+const AdminUpdateEditor = lazy(() => import('./pages/admin/AdminUpdateEditor'));
+const AdminLabs = lazy(() => import('./pages/admin/AdminLabs'));
 const AdminLeague = lazy(() => import('./pages/admin/AdminLeague'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="standings" element={<Standings />} />
         <Route path="champions" element={<Champions />} />
         <Route path="updates" element={<Updates />} />
+        <Route path="updates/:id" element={<UpdateArticle />} />
         <Route path="draft" element={<Draft />} />
         <Route path="records" element={<Records />} />
         <Route path="rivalry" element={<Rivalry />} />
@@ -63,8 +65,8 @@ export default function App() {
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<SignUp />} />
 
-        {/* Cap and contracts: signed-in members; commissioner-only tools are nested below. */}
-        <Route path="cap" element={<ProtectedRoute requireMember />}>
+        {/* Cap and contracts: unfinished, so hidden unless a commissioner switches the `cap` flag on (Admin > Labs). */}
+        <Route path="cap" element={<ProtectedRoute requireMember requireFlag="cap" />}>
           <Route path="team/:teamId" element={<TeamOverview />} />
           <Route path="contract/:playerId" element={<ContractView />} />
           <Route path="negotiation" element={<Negotiation />} />
@@ -91,8 +93,10 @@ export default function App() {
         <Route element={<AdminLayout />}>
           <Route index element={<AdminDashboard />} />
           <Route path="updates" element={<AdminUpdates />} />
-          <Route path="rivalries" element={<AdminRivalries />} />
-          <Route path="champions" element={<AdminChampions />} />
+          <Route path="updates/:id" element={<AdminUpdateEditor />} />
+          <Route path="labs" element={<AdminLabs />} />
+          <Route path="rivalries" element={<Navigate to="/admin" replace />} />
+          <Route path="champions" element={<Navigate to="/admin" replace />} />
           <Route path="league" element={<AdminLeague />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="requests" element={<Navigate to="/admin/users" replace />} />

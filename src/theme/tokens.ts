@@ -14,6 +14,7 @@ export const color = {
   blue: '#3E6FD1',
   gold: '#FFC93C',
   green: '#3DDC97',
+  toilet: '#C8814A',
   black: '#000',
 } as const;
 

@@ -1,0 +1,598 @@
+/* eslint-disable react-refresh/only-export-components */
+// Block library for league updates. Each block is a Puck component: `fields` is the form the
+// commissioner fills in, `render` is how it looks on the site. Rendering uses the site's own tokens,
+// so articles match the rest of the design. Add new blocks here and they appear in the editor.
+import type { ReactNode } from 'react';
+import Box from '@mui/material/Box';
+import type { Config, Data } from '@puckeditor/core';
+import type { Team } from '../../lib/league';
+import { color, font } from '../../theme/tokens';
+import { Tag, TeamAvatar } from '../../ui';
+
+export type AwardItem = { manager: string; subtitle: string; amount: string; winner: boolean };
+
+export type BlockProps = {
+  TitleBanner: { season: string; date: string; titleLead: string; titleAccent: string };
+  Prose: { headline: string; body: ReactNode };
+  SectionHeading: { text: string };
+  AwardsList: { items: AwardItem[] };
+  DotPot: { items: Array<{ manager: string; score: string; label: string }> };
+  Callout: { eyebrow: string; number: string; body: string };
+  MatchupList: { items: Array<{ winner: string; winnerScore: string; loser: string; loserScore: string; blurb: string }> };
+  RivalryBanner: { title: string; sub: string };
+  PowerRankings: { items: Array<{ manager: string; record: string; move: string; blurb: string }> };
+  PlayoffWatch: { heading: string; items: Array<{ manager: string; seed: string; status: string; note: string }> };
+  TradeReport: { managerA: string; givesA: string; managerB: string; givesB: string; take: string };
+  RuleChange: { title: string; was: string; now: string; note: string };
+  ChampionCard: { manager: string; year: string; line: string; body: string };
+  CustomBlock: {
+    tone: string;
+    align: string;
+    eyebrow: string;
+    headline: string;
+    bigNumber: string;
+    body: string;
+    imageUrl: string;
+    manager: string;
+    rows: Array<{ label: string; value: string; note: string }>;
+  };
+  RivalryCard: {
+    name: string;
+    managerA: string;
+    recordA: string;
+    managerB: string;
+    recordB: string;
+    trophyName: string;
+    trophyImageUrl: string;
+    series: string;
+    history: Array<{ year: string; text: string }>;
+    body: ReactNode;
+  };
+  ClosingCard: { text: string; sub: string };
+};
+
+export type ArticleData = Data;
+
+export const EMPTY_ARTICLE: ArticleData = { content: [], root: { props: {} } };
+
+/** Stored articles are JSON strings (Firestore can't hold the nested arrays Puck produces). */
+export function parseArticle(json: unknown): ArticleData {
+  if (typeof json !== 'string' || !json) return EMPTY_ARTICLE;
+  try {
+    const data = JSON.parse(json) as ArticleData;
+    return Array.isArray(data.content) ? data : EMPTY_ARTICLE;
+  } catch {
+    return EMPTY_ARTICLE;
+  }
+}
+
+const displayText = { fontFamily: font.display, fontWeight: 400, textTransform: 'uppercase', lineHeight: 1.05 } as const;
+
+function ManagerChip({ team, fallback, size = 52 }: { team?: Team; fallback: string; size?: number }) {
+  return <TeamAvatar team={team ?? { name: fallback || '?', avatarUrl: undefined }} size={size} radius={12} />;
+}
+
+/** Width of the article column on the site. The editor canvas uses the same value so what you see is what ships. */
+export const ARTICLE_WIDTH = 760;
+
+export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Config<BlockProps> {
+  const byId = new Map(teams.map(t => [t.id, t]));
+  const managerOptions = [{ label: 'Choose a manager', value: '' }, ...teams.map(t => ({ label: t.name, value: t.id }))];
+
+  return {
+    // In the editor, draw the canvas like the live page: the site's dark background and the same 760px column.
+    ...(opts.editor
+      ? {
+          root: {
+            render: ({ puck }: { puck: { renderDropZone: (props: { zone: string }) => ReactNode } }) => (
+              <Box sx={{ background: color.ground, color: color.cream, fontFamily: font.body, minHeight: '100%', px: { xs: 1.5, sm: 2.5 }, py: 4 }}>
+                <Box sx={{ maxWidth: ARTICLE_WIDTH, mx: 'auto' }}>{puck.renderDropZone({ zone: 'default-zone' })}</Box>
+              </Box>
+            ),
+          },
+        }
+      : {}),
+    categories: {
+      layout: { title: 'Page layout', components: ['TitleBanner', 'SectionHeading', 'Prose', 'ClosingCard'] },
+      weekly: { title: 'Weekly recap', components: ['Callout', 'AwardsList', 'DotPot', 'MatchupList', 'PowerRankings'] },
+      season: { title: 'Playoffs & league news', components: ['PlayoffWatch', 'ChampionCard', 'TradeReport', 'RuleChange', 'RivalryBanner', 'RivalryCard'] },
+      custom: { title: 'Build your own', components: ['CustomBlock'], defaultExpanded: true },
+    },
+    components: {
+      TitleBanner: {
+        label: 'Title banner',
+        defaultProps: { season: '2026 Season', date: '', titleLead: 'Week 13', titleAccent: 'Update' },
+        fields: {
+          season: { type: 'text', label: 'Badge' },
+          date: { type: 'text', label: 'Date' },
+          titleLead: { type: 'text', label: 'Title (white)' },
+          titleAccent: { type: 'text', label: 'Title (green)' },
+        },
+        render: ({ season, date, titleLead, titleAccent }) => (
+          <Box sx={{ background: color.card, border: `2.5px solid ${color.line}`, borderRadius: '24px', p: { xs: 2.5, md: 3.5 }, my: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap' }}>
+              <Box component="img" src="/logo.png" alt="CCFL" sx={{ height: { xs: 64, md: 88 }, width: 'auto', display: 'block' }} />
+              <Box sx={{ textAlign: 'right' }}>
+                {season && <Tag tone="green">{season}</Tag>}
+                {date && <Box sx={{ mt: 0.75, fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', color: color.muted, textTransform: 'uppercase' }}>{date}</Box>}
+              </Box>
+            </Box>
+            <Box component="h2" sx={{ ...displayText, m: 0, mt: { xs: 3, md: 5 }, fontSize: { xs: 38, md: 64 }, letterSpacing: '0.02em' }}>
+              {titleLead} <Box component="span" sx={{ color: color.green }}>{titleAccent}</Box>
+            </Box>
+          </Box>
+        ),
+      },
+
+      Prose: {
+        label: 'Text',
+        defaultProps: { headline: '', body: '<p>Start writing…</p>' },
+        fields: {
+          headline: { type: 'text', label: 'Headline (optional)' },
+          body: { type: 'richtext', label: 'Body' },
+        },
+        render: ({ headline, body }) => (
+          <Box sx={{ my: 2.5, px: { xs: 0.5, md: 1.5 } }}>
+            {headline && <Box component="h3" sx={{ ...displayText, m: '0 0 12px', fontSize: { xs: 26, md: 36 } }}>{headline}</Box>}
+            <Box sx={{ lineHeight: 1.7, fontSize: 16, '& p': { m: '0 0 1em' }, '& a': { color: color.gold, textDecoration: 'underline' }, '& strong': { color: color.cream } }}>{body}</Box>
+          </Box>
+        ),
+      },
+
+      SectionHeading: {
+        label: 'Section heading',
+        defaultProps: { text: 'Weekly Awards' },
+        fields: { text: { type: 'text', label: 'Heading' } },
+        render: ({ text }) => (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 4, mb: 2 }}>
+            <Box component="h3" sx={{ ...displayText, m: 0, fontSize: { xs: 22, md: 28 }, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>{text}</Box>
+            <Box sx={{ flex: 1, borderTop: `3px solid ${color.cream}` }} />
+          </Box>
+        ),
+      },
+
+      AwardsList: {
+        label: 'Weekly awards',
+        defaultProps: { items: [{ manager: '', subtitle: '', amount: '$100', winner: true }] },
+        fields: {
+          items: {
+            type: 'array',
+            label: 'Awards',
+            getItemSummary: (item, i) => `${byId.get(item.manager)?.name ?? 'Manager'}${item.amount ? ` · ${item.amount}` : ''}` || `Award ${(i ?? 0) + 1}`,
+            defaultItemProps: { manager: '', subtitle: '', amount: '', winner: false },
+            arrayFields: {
+              manager: { type: 'select', label: 'Manager', options: managerOptions },
+              subtitle: { type: 'text', label: 'What for' },
+              amount: { type: 'text', label: 'Amount' },
+              winner: { type: 'radio', label: 'Highlight', options: [{ label: 'No', value: false }, { label: 'Yes', value: true }] },
+            },
+          },
+        },
+        render: ({ items }) => (
+          <Box sx={{ display: 'grid', gap: 1.25, my: 1.5 }}>
+            {items.map((item, i) => {
+              const team = byId.get(item.manager);
+              return (
+                <Box
+                  key={i}
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 2,
+                    p: item.winner ? 2 : 1.5,
+                    borderRadius: '20px',
+                    background: item.winner ? color.green : color.card2,
+                    color: item.winner ? color.ground : color.cream,
+                  }}
+                >
+                  <ManagerChip team={team} fallback={item.manager} size={item.winner ? 64 : 52} />
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box sx={{ ...displayText, fontSize: item.winner ? 26 : 20, letterSpacing: '0.03em' }}>{team?.name ?? 'Manager'}</Box>
+                    {item.subtitle && <Box sx={{ fontSize: 13, fontWeight: 600, color: item.winner ? 'rgba(0,0,0,0.65)' : color.muted }}>{item.subtitle}</Box>}
+                  </Box>
+                  {item.amount && <Box sx={{ ...displayText, fontSize: item.winner ? 38 : 28 }}>{item.amount}</Box>}
+                </Box>
+              );
+            })}
+          </Box>
+        ),
+      },
+
+      DotPot: {
+        label: 'Top scores podium',
+        defaultProps: { items: [{ manager: '', score: '', label: '' }] },
+        fields: {
+          items: {
+            type: 'array',
+            label: 'Top scorers',
+            getItemSummary: item => `${byId.get(item.manager)?.name ?? 'Manager'}${item.score ? ` · ${item.score}` : ''}`,
+            defaultItemProps: { manager: '', score: '', label: '' },
+            arrayFields: {
+              manager: { type: 'select', label: 'Manager', options: managerOptions },
+              score: { type: 'text', label: 'Score' },
+              label: { type: 'text', label: 'Caption (e.g. Gold, Silver)' },
+            },
+          },
+        },
+        render: ({ items }) => (
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: `repeat(${Math.min(Math.max(items.length, 1), 4)}, 1fr)` }, gap: 2, my: 1.5 }}>
+            {items.map((item, i) => {
+              const team = byId.get(item.manager);
+              return (
+                <Box key={i} sx={{ textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.5 }}>
+                  <ManagerChip team={team} fallback={item.manager} size={84} />
+                  <Box sx={{ ...displayText, fontSize: 20 }}>{team?.name ?? 'Manager'}</Box>
+                  {item.score && <Box sx={{ ...displayText, fontSize: 30, color: color.gold }}>{item.score}</Box>}
+                  {item.label && <Box sx={{ fontSize: 12, fontWeight: 700, color: color.muted }}>{item.label}</Box>}
+                </Box>
+              );
+            })}
+          </Box>
+        ),
+      },
+
+      Callout: {
+        label: 'Big number (high score, etc.)',
+        defaultProps: { eyebrow: 'Week 12 high score', number: '176.50', body: '' },
+        fields: {
+          eyebrow: { type: 'text', label: 'Label' },
+          number: { type: 'text', label: 'Big number' },
+          body: { type: 'textarea', label: 'Caption' },
+        },
+        render: ({ eyebrow, number, body }) => (
+          <Box sx={{ background: color.card, border: `2.5px solid ${color.line}`, borderRadius: '24px', p: 3, textAlign: 'center', my: 2 }}>
+            {eyebrow && <Tag tone="green">{eyebrow}</Tag>}
+            <Box sx={{ ...displayText, fontSize: { xs: 56, md: 88 }, mt: 1 }}>{number}</Box>
+            {body && <Box sx={{ color: color.muted, mt: 1, lineHeight: 1.6 }}>{body}</Box>}
+          </Box>
+        ),
+      },
+
+      MatchupList: {
+        label: 'Matchup recaps',
+        defaultProps: { items: [{ winner: '', winnerScore: '', loser: '', loserScore: '', blurb: '' }] },
+        fields: {
+          items: {
+            type: 'array',
+            label: 'Matchups',
+            getItemSummary: item => `${byId.get(item.winner)?.name ?? 'Winner'} over ${byId.get(item.loser)?.name ?? 'Loser'}`,
+            defaultItemProps: { winner: '', winnerScore: '', loser: '', loserScore: '', blurb: '' },
+            arrayFields: {
+              winner: { type: 'select', label: 'Winner', options: managerOptions },
+              winnerScore: { type: 'text', label: 'Winner score' },
+              loser: { type: 'select', label: 'Loser', options: managerOptions },
+              loserScore: { type: 'text', label: 'Loser score' },
+              blurb: { type: 'textarea', label: 'Blurb' },
+            },
+          },
+        },
+        render: ({ items }) => (
+          <Box sx={{ display: 'grid', gap: 1.5, my: 1.5 }}>
+            {items.map((m, i) => {
+              const w = byId.get(m.winner);
+              const l = byId.get(m.loser);
+              return (
+                <Box key={i} sx={{ border: `2.5px solid ${color.line}`, borderRadius: '20px', p: 2 }}>
+                  {([[w, m.winner, m.winnerScore, true], [l, m.loser, m.loserScore, false]] as const).map(([team, id, score, win], j) => (
+                    <Box key={j} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, opacity: win ? 1 : 0.6 }}>
+                      <ManagerChip team={team} fallback={id} size={32} />
+                      {win && <Box sx={{ width: 10, height: 10, borderRadius: '50%', border: `3px solid ${color.green}` }} />}
+                      <Box sx={{ ...displayText, fontSize: 17, flex: 1 }}>{team?.name ?? 'Manager'}</Box>
+                      <Box sx={{ ...displayText, fontSize: 20 }}>{score}</Box>
+                    </Box>
+                  ))}
+                  {m.blurb && <Box sx={{ mt: 1, fontSize: 14, lineHeight: 1.6, color: color.cream }}>{m.blurb}</Box>}
+                </Box>
+              );
+            })}
+          </Box>
+        ),
+      },
+
+      RivalryBanner: {
+        label: 'Rivalry Week banner',
+        defaultProps: { title: 'Rivalry Week', sub: 'Year 3' },
+        fields: { title: { type: 'text' }, sub: { type: 'text', label: 'Subtitle' } },
+        render: ({ title, sub }) => (
+          <Box sx={{ background: color.card, borderRadius: '24px', py: 2.5, px: 3, textAlign: 'center', my: 4 }}>
+            <Box sx={{ ...displayText, fontSize: { xs: 36, md: 56 } }}>{title}</Box>
+            {sub && <Box sx={{ ...displayText, fontSize: 16, letterSpacing: '0.2em', color: color.green }}>{sub}</Box>}
+          </Box>
+        ),
+      },
+
+      PowerRankings: {
+        label: 'Power rankings',
+        defaultProps: { items: [{ manager: '', record: '', move: 'same', blurb: '' }] },
+        fields: {
+          items: {
+            type: 'array',
+            label: 'Teams (listed in rank order, #1 first)',
+            getItemSummary: (item, i) => `#${(i ?? 0) + 1} ${byId.get(item.manager)?.name ?? 'Manager'}`,
+            defaultItemProps: { manager: '', record: '', move: 'same', blurb: '' },
+            arrayFields: {
+              manager: { type: 'select', label: 'Manager', options: managerOptions },
+              record: { type: 'text', label: 'Record (e.g. 8-4)' },
+              move: { type: 'select', label: 'Movement', options: [{ label: 'No change', value: 'same' }, { label: 'Up', value: 'up' }, { label: 'Down', value: 'down' }] },
+              blurb: { type: 'textarea', label: 'Blurb' },
+            },
+          },
+        },
+        render: ({ items }) => (
+          <Box sx={{ display: 'grid', gap: 1.25, my: 1.5 }}>
+            {items.map((item, i) => {
+              const team = byId.get(item.manager);
+              const arrow = item.move === 'up' ? '▲' : item.move === 'down' ? '▼' : '–';
+              const arrowColor = item.move === 'up' ? color.green : item.move === 'down' ? color.red : color.muted;
+              return (
+                <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, borderRadius: '20px', background: i === 0 ? color.green : color.card2, color: i === 0 ? color.ground : color.cream }}>
+                  <Box sx={{ ...displayText, fontSize: 30, width: 44, textAlign: 'center' }}>{i + 1}</Box>
+                  <ManagerChip team={team} fallback={item.manager} size={48} />
+                  <Box sx={{ flex: 1, minWidth: 0 }}>
+                    <Box sx={{ ...displayText, fontSize: 20 }}>{team?.name ?? 'Manager'}{item.record && <Box component="span" sx={{ fontSize: 14, ml: 1, opacity: 0.7 }}>{item.record}</Box>}</Box>
+                    {item.blurb && <Box sx={{ fontSize: 13, lineHeight: 1.5, color: i === 0 ? 'rgba(0,0,0,0.7)' : color.muted }}>{item.blurb}</Box>}
+                  </Box>
+                  <Box sx={{ fontWeight: 900, color: i === 0 ? color.ground : arrowColor }}>{arrow}</Box>
+                </Box>
+              );
+            })}
+          </Box>
+        ),
+      },
+
+      PlayoffWatch: {
+        label: 'Playoff / Toilet Bowl watch',
+        defaultProps: { heading: 'NFC playoff picture', items: [{ manager: '', seed: '1', status: 'Alive', note: '' }] },
+        fields: {
+          heading: { type: 'text', label: 'Heading (e.g. AFC playoffs, NFC Toilet Bowl)' },
+          items: {
+            type: 'array',
+            label: 'Teams',
+            getItemSummary: item => `${item.seed ? `#${item.seed} ` : ''}${byId.get(item.manager)?.name ?? 'Manager'} · ${item.status}`,
+            defaultItemProps: { manager: '', seed: '', status: 'Alive', note: '' },
+            arrayFields: {
+              manager: { type: 'select', label: 'Manager', options: managerOptions },
+              seed: { type: 'text', label: 'Seed' },
+              status: { type: 'select', label: 'Status', options: ['Clinched', 'Bye', 'Alive', 'Eliminated'].map(v => ({ label: v, value: v })) },
+              note: { type: 'text', label: 'What they need' },
+            },
+          },
+        },
+        render: ({ heading, items }) => (
+          <Box sx={{ border: `2.5px solid ${color.line}`, borderRadius: '24px', p: 2, my: 2 }}>
+            {heading && <Box sx={{ ...displayText, fontSize: 24, mb: 1.25 }}>{heading}</Box>}
+            <Box sx={{ display: 'grid', gap: 0.75 }}>
+              {items.map((item, i) => {
+                const team = byId.get(item.manager);
+                const tone = item.status === 'Eliminated' ? 'red' : item.status === 'Alive' ? 'gold' : 'green';
+                return (
+                  <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, opacity: item.status === 'Eliminated' ? 0.6 : 1 }}>
+                    <Box sx={{ ...displayText, fontSize: 20, width: 28, textAlign: 'center' }}>{item.seed}</Box>
+                    <ManagerChip team={team} fallback={item.manager} size={36} />
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Box sx={{ ...displayText, fontSize: 17 }}>{team?.name ?? 'Manager'}</Box>
+                      {item.note && <Box sx={{ fontSize: 12, color: color.muted }}>{item.note}</Box>}
+                    </Box>
+                    <Tag tone={tone}>{item.status}</Tag>
+                  </Box>
+                );
+              })}
+            </Box>
+          </Box>
+        ),
+      },
+
+      TradeReport: {
+        label: 'Trade report',
+        defaultProps: { managerA: '', givesA: '', managerB: '', givesB: '', take: '' },
+        fields: {
+          managerA: { type: 'select', label: 'Manager A', options: managerOptions },
+          givesA: { type: 'textarea', label: 'A sends (one player per line)' },
+          managerB: { type: 'select', label: 'Manager B', options: managerOptions },
+          givesB: { type: 'textarea', label: 'B sends (one player per line)' },
+          take: { type: 'textarea', label: 'Commissioner take (optional)' },
+        },
+        render: ({ managerA, givesA, managerB, givesB, take }) => (
+          <Box sx={{ border: `2.5px solid ${color.line}`, borderRadius: '24px', p: 2, my: 2 }}>
+            <Box sx={{ ...displayText, fontSize: 14, letterSpacing: '0.12em', color: color.green, mb: 1.25, textAlign: 'center' }}>Trade alert</Box>
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+              {([[managerA, givesA], [managerB, givesB]] as const).map(([id, gives], i) => {
+                const team = byId.get(id);
+                return (
+                  <Box key={i} sx={{ textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.5 }}>
+                    <ManagerChip team={team} fallback={id} size={56} />
+                    <Box sx={{ ...displayText, fontSize: 18 }}>{team?.name ?? 'Manager'}</Box>
+                    <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, textTransform: 'uppercase' }}>Sends</Box>
+                    {gives.split('\n').filter(Boolean).map((line, j) => <Box key={j} sx={{ fontWeight: 700 }}>{line}</Box>)}
+                  </Box>
+                );
+              })}
+            </Box>
+            {take && <Box sx={{ mt: 1.5, fontSize: 14, lineHeight: 1.6, color: color.cream, textAlign: 'center' }}>{take}</Box>}
+          </Box>
+        ),
+      },
+
+      RuleChange: {
+        label: 'Rule change / Constitution',
+        defaultProps: { title: 'Rule change', was: '', now: '', note: '' },
+        fields: {
+          title: { type: 'text', label: 'Rule' },
+          was: { type: 'textarea', label: 'Old rule' },
+          now: { type: 'textarea', label: 'New rule' },
+          note: { type: 'textarea', label: 'Why / vote result (optional)' },
+        },
+        render: ({ title, was, now, note }) => (
+          <Box sx={{ background: color.card, border: `2.5px solid ${color.line}`, borderRadius: '24px', p: 2.5, my: 2 }}>
+            <Box sx={{ ...displayText, fontSize: 26, mb: 1.5 }}>{title}</Box>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5 }}>
+              <Box sx={{ background: color.card2, borderRadius: '16px', p: 1.5 }}>
+                <Tag tone="cream">Was</Tag>
+                <Box sx={{ mt: 0.75, lineHeight: 1.6, color: color.muted }}>{was}</Box>
+              </Box>
+              <Box sx={{ background: color.card2, borderRadius: '16px', p: 1.5 }}>
+                <Tag tone="green">Now</Tag>
+                <Box sx={{ mt: 0.75, lineHeight: 1.6 }}>{now}</Box>
+              </Box>
+            </Box>
+            {note && <Box sx={{ mt: 1.5, fontSize: 14, lineHeight: 1.6, color: color.muted }}>{note}</Box>}
+          </Box>
+        ),
+      },
+
+      ChampionCard: {
+        label: 'Champion crowned',
+        defaultProps: { manager: '', year: '2026', line: '', body: '' },
+        fields: {
+          manager: { type: 'select', label: 'Champion', options: managerOptions },
+          year: { type: 'text', label: 'Season' },
+          line: { type: 'text', label: 'Result (e.g. Beat Fragile Italian 312.4–288.1)' },
+          body: { type: 'textarea', label: 'Write-up (optional)' },
+        },
+        render: ({ manager, year, line, body }) => {
+          const team = byId.get(manager);
+          return (
+            <Box sx={{ background: color.gold, color: color.ground, borderRadius: '28px', p: 3, my: 3, textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.75 }}>
+              <Box sx={{ ...displayText, fontSize: 14, letterSpacing: '0.2em' }}>★ {year} CCFL Champion ★</Box>
+              <ManagerChip team={team} fallback={manager} size={96} />
+              <Box sx={{ ...displayText, fontSize: { xs: 34, md: 52 } }}>{team?.name ?? 'Manager'}</Box>
+              {line && <Box sx={{ fontWeight: 800 }}>{line}</Box>}
+              {body && <Box sx={{ lineHeight: 1.6, maxWidth: 560 }}>{body}</Box>}
+            </Box>
+          );
+        },
+      },
+
+      CustomBlock: {
+        label: 'Custom block (build your own)',
+        defaultProps: { tone: 'card', align: 'center', eyebrow: '', headline: 'Your headline', bigNumber: '', body: '', imageUrl: '', manager: '', rows: [] },
+        fields: {
+          tone: { type: 'select', label: 'Look', options: [{ label: 'Dark card', value: 'card' }, { label: 'Outlined', value: 'outline' }, { label: 'Green', value: 'green' }, { label: 'Gold', value: 'gold' }, { label: 'Red', value: 'red' }] },
+          align: { type: 'radio', label: 'Alignment', options: [{ label: 'Center', value: 'center' }, { label: 'Left', value: 'left' }] },
+          eyebrow: { type: 'text', label: 'Small label (optional)' },
+          headline: { type: 'text', label: 'Headline (optional)' },
+          bigNumber: { type: 'text', label: 'Big number or word (optional)' },
+          manager: { type: 'select', label: 'Show a manager (optional)', options: managerOptions },
+          imageUrl: { type: 'text', label: 'Image URL (optional)' },
+          body: { type: 'textarea', label: 'Text (optional)' },
+          rows: {
+            type: 'array',
+            label: 'Rows (optional list: label, value, note)',
+            getItemSummary: item => `${item.label || 'Row'}${item.value ? ` · ${item.value}` : ''}`,
+            defaultItemProps: { label: '', value: '', note: '' },
+            arrayFields: { label: { type: 'text', label: 'Label' }, value: { type: 'text', label: 'Value' }, note: { type: 'text', label: 'Note' } },
+          },
+        },
+        render: ({ tone, align, eyebrow, headline, bigNumber, body, imageUrl, manager, rows }) => {
+          const solid = tone === 'green' || tone === 'gold' || tone === 'red';
+          const bg = tone === 'green' ? color.green : tone === 'gold' ? color.gold : tone === 'red' ? color.red : tone === 'outline' ? 'transparent' : color.card;
+          const fg = solid ? color.ground : color.cream;
+          const sub = solid ? 'rgba(0,0,0,0.65)' : color.muted;
+          const team = byId.get(manager);
+          const left = align === 'left';
+          return (
+            <Box sx={{ background: bg, color: fg, border: tone === 'outline' ? `2.5px solid ${color.line}` : 'none', borderRadius: '24px', p: 3, my: 2, textAlign: left ? 'left' : 'center', display: 'grid', justifyItems: left ? 'start' : 'center', gap: 1 }}>
+              {eyebrow && <Tag tone={solid ? 'cream' : 'green'}>{eyebrow}</Tag>}
+              {manager && <ManagerChip team={team} fallback={manager} size={72} />}
+              {imageUrl && <Box component="img" src={imageUrl} alt="" sx={{ maxWidth: '100%', maxHeight: 320, borderRadius: '14px' }} />}
+              {headline && <Box sx={{ ...displayText, fontSize: { xs: 28, md: 40 } }}>{headline}</Box>}
+              {bigNumber && <Box sx={{ ...displayText, fontSize: { xs: 56, md: 88 } }}>{bigNumber}</Box>}
+              {body && <Box sx={{ lineHeight: 1.6, color: sub, whiteSpace: 'pre-wrap' }}>{body}</Box>}
+              {rows.length > 0 && (
+                <Box sx={{ width: '100%', display: 'grid', gap: 0.5, mt: 0.5, textAlign: 'left' }}>
+                  {rows.map((r, i) => (
+                    <Box key={i} sx={{ display: 'flex', gap: 1.5, alignItems: 'baseline', py: 0.5, borderTop: i ? `1px solid ${solid ? 'rgba(0,0,0,0.2)' : color.line}` : 'none' }}>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Box sx={{ fontWeight: 800 }}>{r.label}</Box>
+                        {r.note && <Box sx={{ fontSize: 12, color: sub }}>{r.note}</Box>}
+                      </Box>
+                      <Box sx={{ ...displayText, fontSize: 22 }}>{r.value}</Box>
+                    </Box>
+                  ))}
+                </Box>
+              )}
+            </Box>
+          );
+        },
+      },
+
+      RivalryCard: {
+        label: 'Rivalry matchup card',
+        defaultProps: {
+          name: 'Rivalry Name',
+          managerA: '', recordA: '',
+          managerB: '', recordB: '',
+          trophyName: '', trophyImageUrl: '',
+          series: '',
+          history: [],
+          body: '<p>The story of the rivalry…</p>',
+        },
+        fields: {
+          name: { type: 'text', label: 'Rivalry name' },
+          managerA: { type: 'select', label: 'Manager (left)', options: managerOptions },
+          recordA: { type: 'text', label: 'Left record · seed (e.g. 5-7 · 7th)' },
+          managerB: { type: 'select', label: 'Manager (right)', options: managerOptions },
+          recordB: { type: 'text', label: 'Right record · seed' },
+          trophyName: { type: 'text', label: 'Trophy name' },
+          trophyImageUrl: { type: 'text', label: 'Trophy image URL' },
+          series: { type: 'text', label: 'Series (e.g. Anthony leads 2-0)' },
+          history: {
+            type: 'array',
+            label: 'Past results',
+            getItemSummary: item => `${item.year} ${item.text}`,
+            defaultItemProps: { year: '2025', text: '' },
+            arrayFields: { year: { type: 'text' }, text: { type: 'text', label: 'Result' } },
+          },
+          body: { type: 'richtext', label: 'Write-up' },
+        },
+        render: ({ name, managerA, recordA, managerB, recordB, trophyName, trophyImageUrl, series, history, body }) => {
+          const a = byId.get(managerA);
+          const b = byId.get(managerB);
+          const side = (team: Team | undefined, id: string, record: string) => (
+            <Box sx={{ textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.75 }}>
+              <ManagerChip team={team} fallback={id} size={96} />
+              <Box sx={{ ...displayText, fontSize: 20, background: color.card2, borderRadius: 999, px: 2, py: 0.5 }}>{team?.name ?? 'Manager'}</Box>
+              <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 700 }}>{record}</Box>
+            </Box>
+          );
+          return (
+            <Box sx={{ border: `2.5px solid ${color.line}`, borderRadius: '28px', p: { xs: 2, md: 3 }, my: 2.5 }}>
+              <Box sx={{ ...displayText, textAlign: 'center', fontSize: { xs: 26, md: 36 }, mb: 2 }}>★ {name} ★</Box>
+              <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 1.5 }}>
+                {side(a, managerA, recordA)}
+                <Box sx={{ textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.5, maxWidth: 120 }}>
+                  {trophyImageUrl && <Box component="img" src={trophyImageUrl} alt="" sx={{ width: 90, height: 'auto' }} />}
+                  {trophyName && <Box sx={{ fontFamily: font.script, fontSize: 18 }}>{trophyName}</Box>}
+                  <Box sx={{ ...displayText, fontSize: 13, background: color.card2, borderRadius: '50%', width: 34, height: 34, display: 'grid', placeItems: 'center' }}>VS</Box>
+                </Box>
+                {side(b, managerB, recordB)}
+              </Box>
+              <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1, justifyContent: 'center', mt: 2 }}>
+                {series && <Tag tone="green">{series}</Tag>}
+                {history.map((h, i) => (
+                  <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 0.75, background: color.card2, borderRadius: 999, pr: 1.5 }}>
+                    <Tag tone="cream">{h.year}</Tag>
+                    <Box sx={{ fontSize: 12 }}>{h.text}</Box>
+                  </Box>
+                ))}
+              </Box>
+              <Box sx={{ mt: 2, lineHeight: 1.7, '& p': { m: '0 0 1em' } }}>{body}</Box>
+            </Box>
+          );
+        },
+      },
+
+      ClosingCard: {
+        label: 'Closing card',
+        defaultProps: { text: 'This was a long one, who’s made it to the bottom?', sub: '' },
+        fields: { text: { type: 'text', label: 'Line' }, sub: { type: 'text', label: 'Small print' } },
+        render: ({ text, sub }) => (
+          <Box sx={{ background: color.green, color: color.ground, borderRadius: '24px', p: 3, textAlign: 'center', my: 4 }}>
+            <Box sx={{ ...displayText, fontSize: { xs: 24, md: 32 } }}>{text}</Box>
+            {sub && <Box sx={{ mt: 1, fontWeight: 700, fontSize: 14 }}>{sub}</Box>}
+          </Box>
+        ),
+      },
+    },
+  };
+}

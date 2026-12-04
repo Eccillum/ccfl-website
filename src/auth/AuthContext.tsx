@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
 import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
-import { getApprovedUser, type Role } from '../lib/store/collections';
+import type { FlagKey, Flags } from '../features/flags';
+import { getApprovedUser, getUserFlags, setUserFlag, type Role } from '../lib/store/collections';
 
 type User = { uid: string; displayName: string | null; email: string | null; photoURL: string | null };
 
@@ -14,6 +15,9 @@ type AuthContextType = {
   role: Role | null;
   isMember: boolean;
   isCommissioner: boolean;
+  /** True only for a signed-in commissioner who has switched this flag on for their own account. */
+  hasFlag: (key: FlagKey) => boolean;
+  setFlag: (key: FlagKey, on: boolean) => Promise<void>;
   login: () => Promise<void>;
   logout: () => Promise<void>;
   /** Firebase ID token for authenticating calls to protected backends. */
@@ -31,6 +35,7 @@ const bootstrapCommissioners = (import.meta.env.VITE_COMMISSIONERS ?? '')
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<Role | null>(null);
+  const [flags, setFlags] = useState<Flags>({});
   const [ready, setReady] = useState(!auth);
 
   useEffect(() => {
@@ -39,6 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!fbUser) {
         setUser(null);
         setRole(null);
+        setFlags({});
         setReady(true);
         return;
       }
@@ -54,6 +60,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {
         setRole(null); // rules not deployed yet, or offline: fall back to the env allowlist
       }
+      try {
+        setFlags(fbUser.email ? ((await getUserFlags(fbUser.email)) as Flags) : {});
+      } catch {
+        setFlags({}); // no preferences yet, or rules not deployed: every flag stays off
+      }
       setReady(true);
     });
   }, []);
@@ -62,6 +73,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!auth) throw new Error('Sign-in is unavailable: Firebase is not configured.');
     await signInWithPopup(auth, googleProvider);
   }, []);
+
+  const setFlag = useCallback(
+    async (key: FlagKey, on: boolean) => {
+      if (!user?.email) throw new Error('Sign in to change flags.');
+      await setUserFlag(user.email, key, on);
+      setFlags(f => ({ ...f, [key]: on }));
+    },
+    [user?.email],
+  );
 
   const logout = useCallback(async () => {
     if (auth) await signOut(auth);
@@ -79,11 +99,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       role: isCommissioner ? 'commissioner' : role,
       isMember: isCommissioner || role !== null,
       isCommissioner,
+      hasFlag: (key: FlagKey) => isCommissioner && flags[key] === true,
+      setFlag,
       login,
       logout,
       getIdToken,
     };
-  }, [user, role, ready, login, logout, getIdToken]);
+  }, [user, role, flags, ready, login, logout, setFlag, getIdToken]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

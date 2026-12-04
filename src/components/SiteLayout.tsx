@@ -20,11 +20,11 @@ const FOOTER_LINKS = [
 ] as const;
 
 function AuthPills() {
-  const { user, ready, logout } = useAuth();
+  const { user, ready, logout, isCommissioner } = useAuth();
   if (!ready) return null;
   return (
     <>
-      <Pill size="sm" to="/admin">Commissioner</Pill>
+      {isCommissioner && <Pill size="sm" to="/admin">Commissioner</Pill>}
       {user ? (
         <Pill size="sm" onClick={() => void logout()} title={user.email ?? undefined}>Log out</Pill>
       ) : (

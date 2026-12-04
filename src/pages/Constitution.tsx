@@ -5,7 +5,7 @@ import { Card, DisplayTitle } from '../ui';
 const SECTIONS = [
   { title: 'The League', body: 'Couch Coaching Football League, founded 2023. Twelve teams play dynasty on Sleeper, split into the AFC and the NFC with two divisions in each.' },
   { title: 'The Schedule', body: 'Weeks 1–13 are the regular season. Week 4 is Rivalry Week: six out-of-conference games that cover all 12 teams. The rest of the slate mixes division, conference and non-conference games.' },
-  { title: 'Playoffs', body: 'Starts Week 14. Each conference sends its two division winners plus a wild card. Seed 1 gets a bye, seed 2 hosts seed 3 in Round 1, then conference finals and the championship.' },
+  { title: 'Playoffs', body: 'Starts Week 14. Each conference sends its two division winners plus a wild card. Seed 1 gets a bye, seed 2 hosts seed 3 in Round 1 (Week 14), then the conference finals (Week 15). The championship is a two-week game played in Weeks 16 and 17, and the winner is whoever has the most combined points over the two weeks.' },
   { title: 'Toilet Bowl', body: 'Teams that miss the playoffs play their own bracket in the same format. The winner earns the trophy nobody wants.' },
   { title: 'Rosters', body: 'Three IR slots and a taxi squad. A taxi rookie must be promoted or released before his second season starts.' },
   { title: 'Trades', body: 'Trades are made in Sleeper and sit in a 48-hour review with veto votes off. During the review the commissioner checks the deal for cap compliance and approves or rejects it. Cap space cannot be traded; picks can go up to three years out.' },

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import { formatDate, NEWS_CATEGORIES, NEWS_SEED, type NewsItem } from '../features/content';
+import { Link } from 'react-router-dom';
+import { formatDate, NEWS_CATEGORIES, type NewsItem } from '../features/content';
 import { useContent } from '../hooks/useContent';
 import { color, font } from '../theme/tokens';
-import { Card, DisplayTitle, EmptyState, Loading, Pill, SampleNote, Tag } from '../ui';
+import { Card, DisplayTitle, EmptyState, Loading, Pill, Tag } from '../ui';
 
 type Filter = 'All' | (typeof NEWS_CATEGORIES)[number];
 
@@ -15,21 +16,23 @@ function Story({ item, open, onToggle, lead }: { item: NewsItem & { id: string }
         <Tag tone={lead ? 'gold' : 'blue'}>{lead ? 'Featured' : item.category}</Tag>
         <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{formatDate(item.date)}</Box>
       </Box>
-      <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: lead ? { xs: 28, md: 40 } : 22, lineHeight: 1.1 }}>{item.title}</Box>
+      <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: lead ? { xs: 28, md: 40 } : 22, lineHeight: 1.1 }}>
+        <Box component={Link} to={`/updates/${item.id}`} sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{item.title}</Box>
+      </Box>
       <Box sx={{ color: color.muted, lineHeight: 1.5 }}>{item.summary}</Box>
       {open && item.body && <Box sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{item.body}</Box>}
-      {item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
+      {item.blocksJson ? <Box><Pill size="sm" to={`/updates/${item.id}`}>Read update</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
     </Card>
   );
 }
 
 export default function Updates() {
-  const { items, isSample, isLoading } = useContent<NewsItem>('news', NEWS_SEED);
+  const { items, isLoading } = useContent<NewsItem>('news');
   const [filter, setFilter] = useState<Filter>('All');
   const [openId, setOpenId] = useState<string>();
   if (isLoading) return <Loading />;
 
-  const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
+  const sorted = items.filter(n => !n.draft).sort((a, b) => b.date.localeCompare(a.date));
   const visible = sorted.filter(n => filter === 'All' || n.category === filter);
   const featured = visible.find(n => n.featured) ?? visible[0];
   const rest = visible.filter(n => n !== featured);
@@ -43,8 +46,7 @@ export default function Updates() {
           <Pill key={f} size="sm" active={filter === f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</Pill>
         ))}
       </Box>
-      {isSample && <Box sx={{ textAlign: 'center', mb: 2 }}><SampleNote /></Box>}
-      {!featured ? <EmptyState>No stories in this category yet.</EmptyState> : (
+      {!featured ? <EmptyState>{items.length ? 'No stories in this category yet.' : 'No updates yet. Check back soon.'}</EmptyState> : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <Story item={featured} lead open={openId === featured.id} onToggle={() => toggle(featured.id)} />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2, alignItems: 'start' }}>

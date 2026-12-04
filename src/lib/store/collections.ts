@@ -106,6 +106,19 @@ export async function removeApprovedUser(email: string) {
   await deleteDoc(doc(requireDb(), 'approvedUsers', email.toLowerCase()));
 }
 
+// ---- per-account preferences (feature flags) ----
+
+/** A commissioner's own feature flags. Readable and writable only by that account. */
+export async function getUserFlags(email: string): Promise<Record<string, boolean>> {
+  if (!db) return {};
+  const snap = await getDoc(doc(db, 'userPrefs', email.toLowerCase()));
+  return (snap.exists() ? (snap.data().flags as Record<string, boolean> | undefined) : undefined) ?? {};
+}
+
+export async function setUserFlag(email: string, key: string, on: boolean) {
+  await setDoc(doc(requireDb(), 'userPrefs', email.toLowerCase()), { flags: { [key]: on }, updatedAt: serverTimestamp() }, { merge: true });
+}
+
 /** The signed-in user's own approval record (readable by them under the rules). */
 export async function getApprovedUser(email: string): Promise<ApprovedUser | null> {
   if (!db) return null;

@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
+import { useAuth } from '../../auth/AuthContext';
 import { formatDate, type NewsItem } from '../../features/content';
 import { useContent } from '../../hooks/useContent';
 import { useCurrentLeague, useLeagueTeams } from '../../hooks/useSleeper';
@@ -34,6 +35,7 @@ function Item({ ok, text, to, action = 'Open' }: { ok?: boolean; text: string; t
 
 /** The commissioner's home: what needs doing, quick ways in, and the state of the league feed. */
 export default function AdminDashboard() {
+  const { hasFlag } = useAuth();
   const { leagueId, season, week, seasonType } = useCurrentLeague();
   const teams = useLeagueTeams(leagueId);
   const qc = useQueryClient();
@@ -60,12 +62,11 @@ export default function AdminDashboard() {
       </Box>
 
       <SectionTitle>Quick actions</SectionTitle>
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }, gap: '14px' }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: '14px' }}>
         <Tile to="/admin/updates" label="Post an update" icon="chat" />
-        <Tile to="/admin/rivalries" label="Rivalry Week" icon="swords" />
-        <Tile to="/admin/champions" label="Champions" icon="star" />
         <Tile to="/admin/users" label="Users" icon="users" />
-        <Tile to="/cap" label="Cap & Contracts" icon="coin" isNew />
+        <Tile to="/admin/labs" label="Labs" icon="bolt" />
+        {hasFlag('cap') && <Tile to="/cap" label="Cap & Contracts" icon="coin" isNew />}
       </Box>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5, mt: 3.5, alignItems: 'start' }}>
@@ -74,7 +75,7 @@ export default function AdminDashboard() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <Item ok={pending === 0} text={pending ? `${pending} sign-up request${pending > 1 ? 's' : ''} waiting` : 'No sign-up requests waiting'} to="/admin/users" action={pending ? 'Review' : 'Open'} />
             <Item ok={!stale} text={daysSince === undefined ? 'No updates published yet' : stale ? `Last update was ${daysSince} days ago` : 'An update went out this week'} to="/admin/updates" action="Write" />
-            <Item ok text="Trades and contracts" to="/cap" />
+            {hasFlag('cap') && <Item ok text="Trades and contracts" to="/cap" />}
             {!isFirebaseConfigured && <Item text="Firebase is not configured, so nothing can be saved" to="/admin/league" action="Check" />}
           </Box>
         </Card>

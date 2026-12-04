@@ -6,7 +6,7 @@ import { POSITIONS, POS_COLOR, type PositionFilter } from '../features/draft/pos
 import SeasonTabs from '../features/SeasonTabs';
 import { useDrafts, useLeagueTeams } from '../hooks/useSleeper';
 import { color, font } from '../theme/tokens';
-import { Card, DataRow, DisplayTitle, EmptyState, Label, Pill, QueryBoundary, SampleNote } from '../ui';
+import { Card, DataRow, DisplayTitle, EmptyState, Label, Pill, QueryBoundary } from '../ui';
 
 // Rookie slot scale is a commissioner-managed rule that is still under review.
 const SLOT_SCALE = [
@@ -71,7 +71,6 @@ export default function Draft() {
             ))}
           </Box>
           <Label sx={{ mt: 1.75 }}>Draft rule, under review. A pick only counts against the cap once it is signed.</Label>
-          <Box sx={{ mt: 1 }}><SampleNote /></Box>
         </Card>
         <Card>
           <Box component="h2" sx={{ m: '0 0 8px', fontFamily: font.display, fontWeight: 400, fontSize: 26 }}>HOW IT WORKS</Box>

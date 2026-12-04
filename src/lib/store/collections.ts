@@ -1,0 +1,114 @@
+// Typed Firestore access for site content and the signup/approval flow.
+// Security rules (see firestore.rules): content collections are public-read and commissioner-write;
+// signupRequests accept anonymous creates only; approvedUsers is commissioner-managed.
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  type DocumentData,
+  type QueryConstraint,
+  type Timestamp,
+} from 'firebase/firestore';
+import { db } from '../firebase';
+
+export type Role = 'member' | 'commissioner';
+
+export type ApprovedUser = { email: string; role: Role; displayName?: string; approvedAt?: Timestamp };
+
+export type SignupRequest = {
+  id: string;
+  username: string;
+  email: string;
+  displayName?: string;
+  note?: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt?: Timestamp;
+};
+
+/** Collections commissioners can edit and the public can read. Pages define their own item shapes. */
+export const CONTENT_COLLECTIONS = ['news', 'champions', 'rivalries'] as const;
+export type ContentCollection = (typeof CONTENT_COLLECTIONS)[number];
+
+function requireDb() {
+  if (!db) throw new Error('Firebase is not configured. Add the VITE_FIREBASE_* values to .env.');
+  return db;
+}
+
+export type WithId<T> = T & { id: string };
+
+export async function listDocs<T extends DocumentData>(
+  name: ContentCollection | 'signupRequests' | 'approvedUsers',
+  ...constraints: QueryConstraint[]
+): Promise<WithId<T>[]> {
+  const snap = await getDocs(query(collection(requireDb(), name), ...constraints));
+  return snap.docs.map(d => ({ id: d.id, ...(d.data() as T) }));
+}
+
+export const listNewestFirst = <T extends DocumentData>(name: ContentCollection) =>
+  listDocs<T>(name, orderBy('createdAt', 'desc'));
+
+export async function createContent<T extends DocumentData>(name: ContentCollection, data: T): Promise<string> {
+  const ref = await addDoc(collection(requireDb(), name), { ...data, createdAt: serverTimestamp() });
+  return ref.id;
+}
+
+export async function saveContent<T extends DocumentData>(name: ContentCollection, id: string, data: T) {
+  await setDoc(doc(requireDb(), name, id), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+}
+
+export async function deleteContent(name: ContentCollection, id: string) {
+  await deleteDoc(doc(requireDb(), name, id));
+}
+
+// ---- signup + approval ----
+
+export async function submitSignupRequest(input: Pick<SignupRequest, 'username' | 'email' | 'displayName' | 'note'>) {
+  await addDoc(collection(requireDb(), 'signupRequests'), {
+    ...input,
+    email: input.email.trim().toLowerCase(),
+    status: 'pending',
+    createdAt: serverTimestamp(),
+  });
+}
+
+export const listSignupRequests = () => listDocs<Omit<SignupRequest, 'id'>>('signupRequests', orderBy('createdAt', 'desc'));
+
+export async function approveSignupRequest(request: SignupRequest, role: Role = 'member') {
+  const email = request.email.toLowerCase();
+  await setDoc(doc(requireDb(), 'approvedUsers', email), {
+    email,
+    role,
+    displayName: request.displayName ?? request.username,
+    approvedAt: serverTimestamp(),
+  });
+  await updateDoc(doc(requireDb(), 'signupRequests', request.id), { status: 'approved' });
+}
+
+export async function rejectSignupRequest(id: string) {
+  await updateDoc(doc(requireDb(), 'signupRequests', id), { status: 'rejected' });
+}
+
+export const listApprovedUsers = () => listDocs<ApprovedUser>('approvedUsers');
+
+export async function setUserRole(email: string, role: Role) {
+  await updateDoc(doc(requireDb(), 'approvedUsers', email.toLowerCase()), { role });
+}
+
+export async function removeApprovedUser(email: string) {
+  await deleteDoc(doc(requireDb(), 'approvedUsers', email.toLowerCase()));
+}
+
+/** The signed-in user's own approval record (readable by them under the rules). */
+export async function getApprovedUser(email: string): Promise<ApprovedUser | null> {
+  if (!db) return null;
+  const snap = await getDoc(doc(db, 'approvedUsers', email.toLowerCase()));
+  return snap.exists() ? (snap.data() as ApprovedUser) : null;
+}

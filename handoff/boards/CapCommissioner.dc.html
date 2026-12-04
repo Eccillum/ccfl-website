@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Commissioner dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+</style>
+</helmet>
+<div style="background:#121316;min-height:100%;color:#F4E9D2;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.45">
+<div style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="color:#9aa0ad;font-size:13px">Couch Coaching Football League · Commissioner</div>
+<h1 style="margin:0;font-family:'Lilita One',sans-serif;font-size:28px;letter-spacing:.03em;font-weight:400;text-shadow:3px 3px 0 #3E6FD1,6px 6px 0 #000">Offseason dashboard</h1>
+</div>
+<button style="height:44px;padding:0 16px;border-radius:10px;border:2px solid #F4E9D2;background:#1A1C22;color:#F4E9D2;font-size:14px;font-weight:500">Sync from Sleeper</button>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:4px 4px 0 #000">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">League phase</div>
+<button onClick="{{ advance }}" disabled="{{ atEnd }}" style="height:44px;padding:0 16px;border-radius:10px;border:0;background:#FFC93C;color:#121316;font-size:14px;font-weight:700">{{ advanceLabel }}</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{phases}}" as="p" hint-placeholder-count="7">
+<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid {{ p.border }};background:{{ p.bg }};color:{{ p.color }};font-size:13px;font-weight:700"><span>{{ p.n }}</span><span>{{ p.name }}</span></div>
+</sc-for>
+</div>
+<div style="color:#9aa0ad;font-size:13px">{{ phaseNote }}</div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:16px;box-shadow:4px 4px 0 #000"><div style="color:#9aa0ad;font-size:12px">Expiring deals</div><div style="font-family:'Lilita One',sans-serif;font-size:28px;letter-spacing:.03em;font-weight:400">6</div></div>
+<div style="background:#1A1C22;border:1px solid #FF6B6B;border-radius:16px;padding:16px"><div style="color:#9aa0ad;font-size:12px">Overdue to negotiate</div><div style="font-family:'Lilita One',sans-serif;font-size:28px;color:#FF6B6B;letter-spacing:.03em;font-weight:400">2</div></div>
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:16px;box-shadow:4px 4px 0 #000"><div style="color:#9aa0ad;font-size:12px">Talks open</div><div style="font-family:'Lilita One',sans-serif;font-size:28px;letter-spacing:.03em;font-weight:400">3</div></div>
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:16px;box-shadow:4px 4px 0 #000"><div style="color:#9aa0ad;font-size:12px">Signed</div><div style="font-family:'Lilita One',sans-serif;font-size:28px;color:#3DDC97;letter-spacing:.03em;font-weight:400">1</div></div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<div style="flex:2 1 600px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;margin-bottom:8px;letter-spacing:.03em;font-weight:400">Expiring contracts</div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0;border-top:1.5px dashed #3A3D46">
+<svg width="48" height="48" viewBox="0 0 120 120" role="img" aria-label="{{ r.alt }}" style="flex:none">
+<circle cx="60" cy="60" r="60" fill="#262932"/>
+<path d="M14 120 C14 94 34 82 60 82 C86 82 106 94 106 120 Z" fill="{{ r.jersey }}"/>
+<rect x="52" y="68" width="16" height="16" fill="{{ r.skin }}"/>
+<circle cx="60" cy="54" r="22" fill="{{ r.skin }}"/>
+<path d="M36 54 A24 24 0 0 1 84 54 L84 58 L36 58 Z" fill="#1B2A5C"/>
+<path d="M42 62 H78 M46 70 H74" stroke="#cfc8b8" stroke-width="3" stroke-linecap="round"/>
+<text x="60" y="112" text-anchor="middle" font-family="Lilita One" font-weight="700" font-size="18" fill="#FFFFFF">{{ r.num }}</text>
+</svg>
+<div style="flex:1 1 160px;min-width:0;display:flex;flex-direction:column"><span style="font-weight:700">{{ r.name }}</span><span style="color:#9aa0ad;font-size:13px">{{ r.pos }} · {{ r.team }}</span></div>
+<div style="flex:1 1 150px;display:flex;flex-direction:column"><span style="font-weight:700;color:{{ r.color }}">{{ r.status }}</span><span style="color:#9aa0ad;font-size:13px">{{ r.detail }}</span></div>
+<button onClick="{{ r.nudge }}" disabled="{{ r.nudged }}" aria-label="{{ r.nudgeAria }}" style="flex:none;height:44px;padding:0 16px;border-radius:10px;border:2px solid #F4E9D2;background:#262932;color:#F4E9D2;font-size:14px;font-weight:700">{{ r.nudgeLabel }}</button>
+</div>
+</sc-for>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 #000">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Trade review</div>
+<div style="background:#3A2F14;border:1px solid #FFC93C;color:#FFC93C;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700">{{ reviewClock }}</div>
+</div>
+<div style="font-weight:700">Atlanta Colts and Team cjsnavy13</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div style="flex:1 1 220px;background:#121316;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><div style="color:#9aa0ad;font-size:12px">Colts send</div><div>Jamal Ridley (RB, $17.5M hit) and a 2029 round 2 pick</div></div>
+<div style="flex:1 1 220px;background:#121316;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><div style="color:#9aa0ad;font-size:12px">Team cjsnavy13 sends</div><div>Dre Whitlock (RB, $9.5M hit) and a 2028 round 2 pick</div></div>
+</div>
+<div style="color:#9aa0ad;font-size:13px">Ridley was restructured, so the Colts keep the unamortized $10.0M restructure bonus as dead money this season. Cjsnavy13 takes his $15.0M base salary.</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:13px"><span style="color:#3DDC97;font-weight:700">Colts after: $186.5M, compliant</span><span style="color:#3DDC97;font-weight:700">Cjsnavy13 after: $195.5M, compliant</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button onClick="{{ approveTrade }}" disabled="{{ tradeDone }}" style="height:44px;padding:0 18px;border-radius:10px;border:0;background:#3DDC97;color:#121316;font-size:14px;font-weight:700">Mark compliance cleared</button>
+<button onClick="{{ vetoTrade }}" disabled="{{ tradeDone }}" style="height:44px;padding:0 18px;border-radius:10px;border:1px solid #FF6B6B;background:transparent;color:#FF6B6B;font-size:14px;font-weight:700">Flag a problem</button>
+<a href="Trades.dc.html" style="display:flex;align-items:center;height:44px;padding:0 6px;color:#9aa0ad;text-decoration:underline">Open full trade review</a>
+</div>
+<div style="color:{{ tradeColor }};font-size:13px;font-weight:700">{{ tradeText }}</div>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Player status feed</div>
+<div style="color:#9aa0ad;font-size:13px">Relief and voids apply automatically from official NFL news. You are not asked to approve them.</div>
+<div style="font-size:13px"><span style="color:#3DDC97;font-weight:700">Suspension</span> · Devon Pike (Atlanta Colts) is out for the season. His cap hit now counts at 50%.</div>
+<div style="font-size:13px"><span style="color:#3DDC97;font-weight:700">Retirement</span> · Rory Calloway (RPO - Run Power Only) retired. Contract voided, player released, no dead money.</div>
+<div style="font-size:13px"><span style="color:#3DDC97;font-weight:700">IR slot</span> · Owen Pratt (Atlanta Colts) moved into an IR slot. He now counts at 75%.</div>
+<div style="font-size:13px"><span style="color:#FFC93C;font-weight:700">Short ban</span> · Marcus Hale (Team SulsDaddy) is out 4 games. The full cap hit stays.</div>
+</div>
+
+</div>
+
+<div style="flex:1 1 300px;max-width:420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Compliance monitor</div>
+<div style="display:flex;justify-content:space-between;gap:8px"><span>PCP</span><span style="color:{{ pcpColor }};font-weight:700;text-align:right">{{ pcpStatus }}</span></div>
+<div style="color:#9aa0ad;font-size:13px">{{ pcpNote }}</div>
+<div style="display:flex;justify-content:space-between"><span>RPO - Run Power Only</span><span style="color:#3DDC97;font-weight:700">Compliant</span></div>
+<div style="display:flex;justify-content:space-between"><span>9-1-Won</span><span style="color:#3DDC97;font-weight:700">Compliant</span></div>
+<div style="color:#9aa0ad;font-size:13px">An owner over the cap gets a warning, and so do you. They have 48 hours or until the next lineup lock, whichever is first. Reminders go out halfway and one hour before. After that the whole roster locks.</div>
+<button onClick="{{ toggleLock }}" style="height:44px;padding:0 16px;border-radius:10px;border:2px solid #F4E9D2;background:#262932;color:#F4E9D2;font-size:14px;font-weight:700">{{ lockLabel }}</button>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Next season's cap</div>
+<div style="color:#9aa0ad;font-size:13px">Top contracts grew 5.2% on average by position. The cap follows that growth, never below 0% and never above 10%.</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+<button onClick="{{ growthDown }}" aria-label="Lower the growth rate by 0.5 points" style="width:44px;height:44px;border-radius:10px;border:2px solid #F4E9D2;background:#262932;color:#F4E9D2;font-size:20px;font-weight:700">-</button>
+<div style="text-align:center"><div style="font-family:'Lilita One',sans-serif;font-size:28px;letter-spacing:.03em;font-weight:400">{{ growthText }}</div><div style="color:#9aa0ad;font-size:12px">{{ growthNote }}</div></div>
+<button onClick="{{ growthUp }}" aria-label="Raise the growth rate by 0.5 points" style="width:44px;height:44px;border-radius:10px;border:2px solid #F4E9D2;background:#262932;color:#F4E9D2;font-size:20px;font-weight:700">+</button>
+</div>
+<div style="display:flex;justify-content:space-between;border-top:1.5px dashed #3A3D46;padding-top:10px"><span>New league cap</span><span style="font-weight:700;color:#3DDC97">{{ newCap }}</span></div>
+<div style="display:flex;justify-content:space-between;color:#9aa0ad;font-size:13px"><span>Round 1 / 2 slot</span><span>{{ slots12 }}</span></div>
+<div style="display:flex;justify-content:space-between;color:#9aa0ad;font-size:13px"><span>Round 3 / 4 slot</span><span>{{ slots34 }}</span></div>
+<div style="display:flex;justify-content:space-between;color:#9aa0ad;font-size:13px"><span>Minimum salary</span><span>{{ minSalary }}</span></div>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Recent activity</div>
+<div style="font-size:13px"><span style="color:#9aa0ad">Just now</span> · Atlanta Colts sent an offer to Terrell Voss</div>
+<div style="font-size:13px"><span style="color:#9aa0ad">Earlier</span> · Counter 1 of 3 returned to Atlanta Colts</div>
+<div style="font-size:13px"><span style="color:#9aa0ad">Earlier</span> · Dre Whitlock signed with Team cjsnavy13</div>
+<div style="font-size:13px"><span style="color:#9aa0ad">Earlier</span> · Trade accepted in Sleeper: Atlanta Colts and Team cjsnavy13, now in 48-hour review</div>
+</div>
+
+</div>
+
+</div>
+<div style="color:#9aa0ad;font-size:12px">Sample data for design review.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1560}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { phase: 0, nudged: {}, locked: false, trade: 'pending', growth: 5.2 };
+  }
+  renderVals() {
+    const s = this.state;
+    const names = ['Exclusive window', 'Pool close', 'Cap checkpoint', 'Draft', 'Pick signing', 'Free agency', 'Pre-Week 1'];
+    const notes = [
+      'Owners can negotiate only with their own expiring players.',
+      'Unsigned expired players move to the draft pool. No match right.',
+      'Teams over the cap get a warning and a 48-hour grace window, then a full roster lock.',
+      'Pool players are drafted at slot salaries.',
+      'Owners have 48 hours to sign each pick.',
+      'Free agents are claimed with FAAB, then negotiated.',
+      'Second cap checkpoint before the season, with the same warning, grace window and lock.'
+    ];
+    const phases = names.map((n, i) => ({
+      n: String(i + 1), name: n,
+      border: i === s.phase ? '#FFC93C' : '#3A3D46',
+      bg: i === s.phase ? '#3A2F14' : (i < s.phase ? '#15301F' : '#121316'),
+      color: i === s.phase ? '#FFC93C' : (i < s.phase ? '#3DDC97' : '#9aa0ad')
+    }));
+    const base = [
+      { name: 'Terrell Voss', pos: 'WR', team: 'Atlanta Colts', num: '11', jersey: '#3E6FD1', skin: '#8A5A3C', status: 'In talks', detail: 'Counter 1 of 3 · patience 3', color: '#FFC93C' },
+      { name: 'Dre Whitlock', pos: 'RB', team: 'Team cjsnavy13', num: '22', jersey: '#E8483B', skin: '#5C3A25', status: 'Signed', detail: '3 years · $9.5M a year', color: '#3DDC97' },
+      { name: 'Ben Castellano', pos: 'TE', team: 'PCP', num: '85', jersey: '#8B5CF6', skin: '#C58C5E', status: 'Overdue', detail: 'No offer sent yet', color: '#FF6B6B' },
+      { name: 'Marcus Hale', pos: 'WR', team: 'Team SulsDaddy', num: '14', jersey: '#2BB673', skin: '#6B4429', status: 'In talks', detail: 'Counter 2 of 3 · patience 2', color: '#FFC93C' },
+      { name: 'Eli Parrish', pos: 'QB', team: '9-1-Won', num: '9', jersey: '#FFC93C', skin: '#D2A074', status: 'Overdue', detail: 'No offer sent yet', color: '#FF6B6B' },
+      { name: 'Quinn Adeyemi', pos: 'RB', team: 'RPO - Run Power Only', num: '30', jersey: '#3DDC97', skin: '#8A5A3C', status: 'In talks', detail: 'Insulting offer · patience 1', color: '#FFC93C' }
+    ];
+    const rows = base.map((r, i) => {
+      const done = r.status === 'Signed';
+      const sent = !!s.nudged[i];
+      return Object.assign({}, r, {
+        alt: 'Avatar of ' + r.name + ', number ' + r.num,
+        nudge: () => this.setState({ nudged: Object.assign({}, this.state.nudged, { [i]: true }) }),
+        nudged: done || sent,
+        nudgeLabel: done ? 'Done' : (sent ? 'Nudged' : 'Nudge owner'),
+        nudgeAria: 'Nudge the owner of ' + r.name
+      });
+    });
+    const last = s.phase >= 6;
+    const g = s.growth;
+    const scale = (n) => '$' + (n * (1 + g / 100)).toFixed(1) + 'M';
+    const td = s.trade;
+    const growthStep = (d) => () => this.setState({ growth: Math.min(10, Math.max(0, Math.round((this.state.growth + d) * 10) / 10)) });
+    return {
+      phases, rows,
+      reviewClock: td === 'pending' ? '31 of 48 hours left' : (td === 'approved' ? 'Cleared' : 'Flagged'),
+      tradeDone: td !== 'pending',
+      tradeText: td === 'approved' ? 'Cleared. Now approve it in Sleeper before the 48 hours end.' : (td === 'vetoed' ? 'Flagged. Reject it in Sleeper and message both owners. The audit log records your note.' : 'Both teams stay under the cap after the swap. The trade is made in Sleeper, so approve or reject it there.'),
+      tradeColor: td === 'approved' ? '#3DDC97' : (td === 'vetoed' ? '#FF6B6B' : '#9aa0ad'),
+      approveTrade: () => this.setState({ trade: 'approved' }),
+      vetoTrade: () => this.setState({ trade: 'vetoed' }),
+      pcpStatus: s.locked ? 'Roster locked' : '$4.2M over · 31 hours left',
+      pcpColor: '#FF6B6B',
+      pcpNote: s.locked ? 'Locked from the next lineup deadline: no adds, trades or lineup changes until the team is under the cap.' : 'Warning sent to the owner and to you. One reminder sent so far.',
+      lockLabel: s.locked ? 'Undo simulation' : 'Simulate: grace window ends',
+      toggleLock: () => this.setState({ locked: !this.state.locked }),
+      growthText: (g >= 0 ? '+' : '') + g.toFixed(1) + '%',
+      growthNote: g === 5.2 ? 'Formula result' : 'Your override',
+      growthDown: growthStep(-0.5), growthUp: growthStep(0.5),
+      newCap: '$' + (200 * (1 + g / 100)).toFixed(1) + 'M',
+      slots12: scale(9) + ' / ' + scale(6.5),
+      slots34: scale(4) + ' / ' + scale(2.5),
+      minSalary: '$' + (1 * (1 + g / 100)).toFixed(2) + 'M',
+      phaseNote: 'Current phase: ' + names[s.phase] + '. ' + notes[s.phase],
+      atEnd: last,
+      advanceLabel: last ? 'Last phase' : 'Advance to ' + names[s.phase + 1],
+      advance: () => { if (this.state.phase < 6) this.setState({ phase: this.state.phase + 1 }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

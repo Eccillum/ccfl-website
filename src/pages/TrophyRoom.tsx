@@ -1,0 +1,69 @@
+import { useMemo } from 'react';
+import Box from '@mui/material/Box';
+import { Link as RouterLink } from 'react-router-dom';
+import { FRANCHISES } from '../data/franchises';
+import { useChampions } from '../features/champions/useChampions';
+import { useMedals } from '../features/medals/useMedals';
+import Cabinet from '../features/trophy/Cabinet';
+import { useAllSeasonTeams } from '../hooks/useSleeper';
+import type { Team } from '../lib/league';
+import { color, font } from '../theme/tokens';
+import { ErrorState, Loading } from '../ui';
+
+const TINTS = ['#FF9F5A', '#E0383E', '#3E6FD1', '#3DDC97', '#FFC93C', '#B79CFF'];
+const initials = (t: Team) => t.short.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+function IconLink({ to, label, children }: { to: string; label: string; children: React.ReactNode }) {
+  return (
+    <Box component={RouterLink} to={to} aria-label={label} title={label} sx={{ width: 34, height: 34, borderRadius: '8px', background: '#E6E7EA', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform .15s', '&:hover': { transform: 'translateY(-2px)' } }}>
+      <svg width="22" height="22" viewBox="0 0 100 100" fill="none" stroke="#3A3A3D" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+    </Box>
+  );
+}
+
+export default function TrophyRoom() {
+  const all = useAllSeasonTeams();
+  const champs = useChampions();
+  const { medals, isLoading: medalsLoading, error } = useMedals();
+
+  const teams = useMemo(() => {
+    const m = new Map<string, Team>();
+    for (const s of all.seasons) for (const t of s.teams) if (t.franchise) m.set(t.id, t);
+    return FRANCHISES.map(f => m.get(f.id)).filter((t): t is Team => !!t);
+  }, [all.seasons]);
+
+  return (
+    <>
+      <Box sx={{ textAlign: 'center', mt: 1, mb: 3 }}>
+        <Box sx={{ display: 'inline-block', px: { xs: 5, md: 9 }, py: 1.25, background: color.cream, color: color.ground, fontFamily: font.display, letterSpacing: '0.06em', fontSize: { xs: 30, md: 46 }, clipPath: 'polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%)' }}>
+          TROPHY ROOM
+        </Box>
+      </Box>
+      {all.error || error ? <ErrorState error={all.error ?? error} /> : all.isLoading || champs.isLoading || medalsLoading ? <Loading label="Polishing the trophies" /> : (
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5 }}>
+          {teams.map((t, i) => {
+            const titles = champs.items.filter(c => c.championTeam?.id === t.id).map(c => c.year);
+            const runnerUps = champs.items.filter(c => c.secondTeam?.id === t.id).length;
+            const mine = (medals ?? []).filter(m => !m.provisional && m.team?.id === t.id);
+            return (
+              <Box key={t.id}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#2A2B30', borderRadius: '10px', px: 1.5, py: 1, mb: 1.25 }}>
+                  <Box component="span" sx={{ fontFamily: font.display, fontSize: 20, letterSpacing: '0.04em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.short}</Box>
+                  <Box sx={{ display: 'flex', gap: 0.75, flex: 'none' }}>
+                    <IconLink to="/champions" label="Champions"><rect x="22" y="28" width="56" height="50" rx="6" /><path d="M22 44h56M36 20v14M64 20v14" /></IconLink>
+                    <IconLink to="/medals" label="Medals"><path d="M32 22h36v22a18 18 0 0 1-36 0zM32 30h-10c0 12 6 18 12 18M68 30h10c0 12-6 18-12 18M50 62v12M38 78h24" /></IconLink>
+                    <IconLink to={`/profiles/${t.id}`} label="Profile"><circle cx="50" cy="40" r="16" /><path d="M24 80c4-18 48-18 52 0" /></IconLink>
+                  </Box>
+                </Box>
+                <Box component={RouterLink} to={`/profiles/${t.id}`} sx={{ display: 'block', transition: 'transform .15s', '&:hover': { transform: 'translateY(-3px)' } }}>
+                  <Cabinet team={t} titles={titles} runnerUps={runnerUps} medals={mine} jersey={initials(t)} tint={TINTS[i % TINTS.length]} index={i} />
+                </Box>
+              </Box>
+            );
+          })}
+        </Box>
+      )}
+    </>
+  );
+}
+

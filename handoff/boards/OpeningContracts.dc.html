@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opening contracts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="background:#121316;min-height:100%;color:#F4E9D2;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.45">
+<div style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="color:#9aa0ad;font-size:13px">Atlanta Colts · Opening contracts</div>
+<h1 style="margin:0;font-family:'Lilita One',sans-serif;font-size:28px;letter-spacing:.03em;font-weight:400;text-shadow:3px 3px 0 #3E6FD1,6px 6px 0 #000">Opening contracts for your roster</h1>
+</div>
+<a href="TeamOverview.dc.html" style="display:flex;align-items:center;justify-content:center;height:44px;padding:0 16px;border-radius:10px;border:2px solid #F4E9D2;background:#1A1C22;color:#F4E9D2;font-weight:500;text-decoration:none">Back to team overview</a>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<div style="flex:2 1 520px;min-width:0;background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">How your players were priced</div>
+<div style="color:#9aa0ad">Your roster carries over unchanged. Each player is priced from his last three seasons, so steady stars are paid like stars and one big year does not.</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:12px"><span style="flex:0 0 60px;font-weight:700">2026</span><div style="flex:1;height:12px;background:#121316;border-radius:999px;overflow:hidden"><div style="width:50%;height:100%;background:#3DDC97"></div></div><span style="flex:0 0 40px;text-align:right">50%</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span style="flex:0 0 60px;font-weight:700">2025</span><div style="flex:1;height:12px;background:#121316;border-radius:999px;overflow:hidden"><div style="width:30%;height:100%;background:#3DDC97"></div></div><span style="flex:0 0 40px;text-align:right">30%</span></div>
+<div style="display:flex;align-items:center;gap:12px"><span style="flex:0 0 60px;font-weight:700">2024</span><div style="flex:1;height:12px;background:#121316;border-radius:999px;overflow:hidden"><div style="width:20%;height:100%;background:#3DDC97"></div></div><span style="flex:0 0 40px;text-align:right">20%</span></div>
+</div>
+<div style="color:#9aa0ad;font-size:13px">Then players are ranked within their position, and the rank maps onto that position's salary scale. Rookies get a slot salary, and players with fewer than three seasons use a shorter window. Age shapes the player's ask in negotiation but never blocks a deal.</div>
+</div>
+
+<div style="flex:1 1 300px;max-width:420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Consistency check</div>
+<div style="color:#9aa0ad;font-size:13px">When one season is 15 or more ranks better than his next best, that spike is pulled halfway toward the middle. Turn it off to see the difference.</div>
+<button onClick="{{ toggleCheck }}" aria-pressed="{{ checkOn }}" style="height:44px;padding:0 16px;border-radius:10px;border:1px solid {{ checkBorder }};background:{{ checkBg }};color:{{ checkColor }};font-size:14px;font-weight:700">{{ checkLabel }}</button>
+</div>
+<div style="background:#1A1C22;border:1px solid #FFC93C;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;color:#FFC93C;letter-spacing:.03em;font-weight:400">Your renegotiation window</div>
+<div style="color:#9aa0ad;font-size:13px">You get one window to renegotiate a few players through the normal offer form. Contract length: [SET BY COMMISSIONER]. Players per owner: [SET BY COMMISSIONER].</div>
+<div style="display:flex;justify-content:space-between"><span>Queued</span><span style="font-weight:700;color:#FFC93C">{{ queued }}</span></div>
+<a href="Negotiation.dc.html" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:10px;background:#FFC93C;color:#121316;font-weight:700;text-decoration:none;margin-top:4px">Open negotiation</a>
+</div>
+</div>
+
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;overflow-x:auto;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;margin-bottom:6px;letter-spacing:.03em;font-weight:400">Your opening salaries</div>
+<div style="min-width:760px;display:flex;flex-direction:column;gap:0">
+<div style="display:flex;gap:12px;color:#9aa0ad;font-size:12px;padding:0 0 4px 60px"><span style="flex:1 1 170px">Player</span><span style="flex:0 0 40px">Age</span><span style="flex:0 0 52px">2026</span><span style="flex:0 0 52px">2025</span><span style="flex:0 0 52px">2024</span><span style="flex:0 0 70px">Blended</span><span style="flex:1 1 130px">Opening salary</span><span style="flex:0 0 130px">Renegotiate</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1.5px dashed #3A3D46">
+<svg width="48" height="48" viewBox="0 0 120 120" role="img" aria-label="{{ r.alt }}" style="flex:none">
+<circle cx="60" cy="60" r="60" fill="#262932"/>
+<path d="M14 120 C14 94 34 82 60 82 C86 82 106 94 106 120 Z" fill="#3E6FD1"/>
+<rect x="52" y="68" width="16" height="16" fill="{{ r.skin }}"/>
+<circle cx="60" cy="54" r="22" fill="{{ r.skin }}"/>
+<path d="M36 54 A24 24 0 0 1 84 54 L84 58 L36 58 Z" fill="#1B2A5C"/>
+<path d="M42 62 H78 M46 70 H74" stroke="#cfc8b8" stroke-width="3" stroke-linecap="round"/>
+<text x="60" y="112" text-anchor="middle" font-family="Lilita One" font-weight="700" font-size="18" fill="#FFFFFF">{{ r.num }}</text>
+</svg>
+<div style="flex:1 1 170px;min-width:0;display:flex;flex-direction:column"><span style="font-weight:700">{{ r.name }}</span><span style="color:{{ r.tagColor }};font-size:12px;font-weight:700">{{ r.tag }}</span></div>
+<span style="flex:0 0 40px">{{ r.age }}</span>
+<span style="flex:0 0 52px">{{ r.y0 }}</span>
+<span style="flex:0 0 52px">{{ r.y1 }}</span>
+<span style="flex:0 0 52px">{{ r.y2 }}</span>
+<span style="flex:0 0 70px">{{ r.blend }}</span>
+<span style="flex:1 1 130px;display:flex;flex-direction:column"><span style=";font-family:'Lilita One',sans-serif;font-size:16px;letter-spacing:.03em;font-weight:400">{{ r.salary }}</span><span style="color:#9aa0ad;font-size:12px">{{ r.salaryNote }}</span></span>
+<button onClick="{{ r.pick }}" aria-pressed="{{ r.queued }}" style="flex:0 0 130px;height:44px;border-radius:10px;border:1px solid {{ r.btnBorder }};background:{{ r.btnBg }};color:{{ r.btnColor }};font-size:14px;font-weight:700">{{ r.btnLabel }}</button>
+</div>
+</sc-for>
+</div>
+<div style="color:#9aa0ad;font-size:12px;padding-top:6px">Finishes are position ranks, so 4 means the fourth best at his position. Salary scales and weights are starting values to tune.</div>
+</div>
+
+<div style="color:#9aa0ad;font-size:12px">Sample data for design review.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { check: true, queued: {} };
+  }
+  renderVals() {
+    const s = this.state;
+    const scale = { QB: [32, 1.5], RB: [16, 0.6], WR: [18, 0.5], TE: [12, 0.5] };
+    const players = [
+      { name: 'Jaylen Marsh', pos: 'WR', age: 27, num: '4', skin: '#6B4429', ranks: [4, 2, 3] },
+      { name: 'Rory Dunmore', pos: 'WR', age: 24, num: '15', skin: '#D2A074', ranks: [3, 24, 30] },
+      { name: 'Cam Okafor', pos: 'QB', age: 29, num: '7', skin: '#5C3A25', ranks: [6, 5, 9] },
+      { name: 'Jamal Ridley', pos: 'RB', age: 25, num: '24', skin: '#8A5A3C', ranks: [8, 4, 5] },
+      { name: 'Mason Greer', pos: 'RB', age: 31, num: '28', skin: '#C58C5E', ranks: [12, 10, 6] },
+      { name: 'Luca Marchetti', pos: 'TE', age: 26, num: '88', skin: '#C58C5E', ranks: [5, 7, 11] },
+      { name: 'Andre Kincaid', pos: 'QB', age: 27, num: '12', skin: '#6B4429', ranks: [18, 15, 20] },
+      { name: 'Nico Fairbanks', pos: 'QB', age: 23, num: '3', skin: '#8A5A3C', ranks: [11, 22], short: true },
+      { name: 'Kai Brennan', pos: 'WR', age: 21, num: '81', skin: '#6B4429', rookie: true, slot: 9.0 }
+    ];
+    const money = (n) => '$' + n.toFixed(1) + 'M';
+    const rows = players.map((p, i) => {
+      const base = { name: p.name, num: p.num, skin: p.skin, age: String(p.age), alt: 'Avatar of ' + p.name + ', number ' + p.num };
+      const q = !!s.queued[i];
+      const btn = {
+        queued: q,
+        btnLabel: q ? 'Queued' : 'Renegotiate',
+        btnBorder: q ? '#FFC93C' : '#3A3D46',
+        btnBg: q ? '#3A2F14' : '#262932',
+        btnColor: q ? '#FFC93C' : '#F4E9D2',
+        pick: () => this.setState({ queued: Object.assign({}, this.state.queued, { [i]: !this.state.queued[i] }) })
+      };
+      if (p.rookie) {
+        return Object.assign(base, btn, { y0: '-', y1: '-', y2: '-', blend: 'Rookie', tag: 'Rookie · slot salary', tagColor: '#5FA8FF', salary: money(p.slot), salaryNote: 'Round 1 slot, fixed' });
+      }
+      const w = p.short ? [0.625, 0.375] : [0.5, 0.3, 0.2];
+      let r = p.ranks.slice();
+      let spiked = false;
+      if (s.check && r.length > 1) {
+        const sorted = r.slice().sort((a, b) => a - b);
+        if (sorted[1] - sorted[0] >= 15) {
+          const k = r.indexOf(sorted[0]);
+          r[k] = (sorted[0] + sorted[1]) / 2;
+          spiked = true;
+        }
+      }
+      const blend = r.reduce((t, x, k) => t + x * w[k], 0);
+      const sc = scale[p.pos];
+      const sal = Math.max(1.0, sc[0] - sc[1] * (blend - 1));
+      const raw = p.ranks.reduce((t, x, k) => t + x * w[k], 0);
+      const rawSal = Math.max(1.0, sc[0] - sc[1] * (raw - 1));
+      const lead = p.ranks.slice().sort((a, b) => a - b);
+      const oneYear = lead[1] - lead[0] >= 15;
+      let tag = p.pos + ' · 3 seasons';
+      let tagColor = '#9aa0ad';
+      if (p.short) { tag = p.pos + ' · 2 seasons, shorter window'; tagColor = '#5FA8FF'; }
+      else if (oneYear && spiked) { tag = p.pos + ' · one big year, pulled back'; tagColor = '#FFC93C'; }
+      else if (oneYear) { tag = p.pos + ' · one big year, check off'; tagColor = '#FFC93C'; }
+      else if (lead[2] <= 10) { tag = p.pos + ' · consistent top finisher'; tagColor = '#3DDC97'; }
+      return Object.assign(base, btn, {
+        y0: '#' + p.ranks[0], y1: '#' + p.ranks[1], y2: p.ranks[2] ? '#' + p.ranks[2] : '-',
+        blend: blend.toFixed(1), tag, tagColor,
+        salary: money(sal),
+        salaryNote: (oneYear && spiked) ? 'Would be ' + money(rawSal) + ' without the check' : (p.age >= 30 ? 'Age 31: ask leans shorter' : 'Scale for ' + p.pos)
+      });
+    });
+    const n = Object.keys(s.queued).filter((k) => s.queued[k]).length;
+    return {
+      rows,
+      queued: n + ' of [SET BY COMMISSIONER]',
+      checkOn: s.check,
+      checkLabel: s.check ? 'Consistency check is on' : 'Consistency check is off',
+      checkBorder: s.check ? '#3DDC97' : '#3A3D46',
+      checkBg: s.check ? '#123A36' : '#262932',
+      checkColor: s.check ? '#3DDC97' : '#F4E9D2',
+      toggleCheck: () => this.setState({ check: !this.state.check })
+    };
+  }
+}
+</script>
+</body>
+</html>

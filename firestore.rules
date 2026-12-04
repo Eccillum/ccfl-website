@@ -1,0 +1,58 @@
+rules_version = '2';
+
+// CCFL Firestore rules.
+//  - Site content (news, awards, champions, ...) is public to read, commissioner-only to write.
+//  - signupRequests: anyone can create a pending request; only commissioners can read/review.
+//  - approvedUsers/{email}: a signed-in user can read their own record; commissioners manage them.
+//
+// Bootstrap: add your Google email to BOOTSTRAP_COMMISSIONERS (or create approvedUsers/<email>
+// with role "commissioner" in the console), then deploy: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function email() {
+      return request.auth.token.email.lower();
+    }
+
+    function bootstrapCommissioner() {
+      return email() in [
+        'newt0nmatth3w@gmail.com'
+      ];
+    }
+
+    function isCommissioner() {
+      return signedIn() && (
+        bootstrapCommissioner() ||
+        (exists(/databases/$(database)/documents/approvedUsers/$(email())) &&
+         get(/databases/$(database)/documents/approvedUsers/$(email())).data.role == 'commissioner')
+      );
+    }
+
+    match /{collection}/{docId} {
+      allow read: if collection in ['news', 'champions', 'rivalries'];
+      allow write: if isCommissioner() && collection in ['news', 'champions', 'rivalries'];
+    }
+
+    match /signupRequests/{requestId} {
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.email is string
+        && request.resource.data.email.size() < 200
+        && request.resource.data.email.matches('.+@.+')
+        && request.resource.data.username is string
+        && request.resource.data.username.size() > 0 && request.resource.data.username.size() < 80
+        && (!('displayName' in request.resource.data) || (request.resource.data.displayName is string && request.resource.data.displayName.size() < 80))
+        && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() < 1000))
+        && request.resource.data.keys().hasOnly(['username', 'email', 'displayName', 'note', 'status', 'createdAt']);
+      allow read, update, delete: if isCommissioner();
+    }
+
+    match /approvedUsers/{userEmail} {
+      allow read: if signedIn() && (email() == userEmail || isCommissioner());
+      allow write: if isCommissioner();
+    }
+  }
+}

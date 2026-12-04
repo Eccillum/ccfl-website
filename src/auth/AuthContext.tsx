@@ -1,62 +1,96 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { Amplify } from 'aws-amplify';
-import awsExports from '../aws-exports';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
+import { auth, googleProvider, isFirebaseConfigured } from '../lib/firebase';
+import { getApprovedUser, type Role } from '../lib/store/collections';
 
-type User = {
-  username: string;
-  roles: string[]; // e.g., ['commissioner']
-};
+type User = { uid: string; displayName: string | null; email: string | null; photoURL: string | null };
 
 type AuthContextType = {
   user: User | null;
+  /** True once Firebase has reported the initial auth state. */
+  ready: boolean;
+  /** False when VITE_FIREBASE_* values are missing; sign-in is disabled. */
+  configured: boolean;
+  role: Role | null;
+  isMember: boolean;
   isCommissioner: boolean;
-  login: (username: string, password: string) => Promise<void>;
+  login: () => Promise<void>;
   logout: () => Promise<void>;
+  /** Firebase ID token for authenticating calls to protected backends. */
+  getIdToken: () => Promise<string | null>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+// Bootstrap commissioners (env allowlist) work before any Firestore records exist.
+const bootstrapCommissioners = (import.meta.env.VITE_COMMISSIONERS ?? '')
+  .split(',')
+  .map(s => s.trim().toLowerCase())
+  .filter(Boolean);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [role, setRole] = useState<Role | null>(null);
+  const [ready, setReady] = useState(!auth);
 
   useEffect(() => {
-    // Configure Amplify if aws-exports is filled; this is safe even if placeholders
-    try {
-      Amplify.configure(awsExports as any);
-    } catch (e) {
-      // ignore in dev placeholder
-    }
-    // TODO: replace with Amplify Auth currentAuthenticatedUser when Cognito is configured
-    const persisted = sessionStorage.getItem('mockUser');
-    if (persisted) setUser(JSON.parse(persisted));
+    if (!auth) return;
+    return onAuthStateChanged(auth, async fbUser => {
+      if (!fbUser) {
+        setUser(null);
+        setRole(null);
+        setReady(true);
+        return;
+      }
+      setUser({
+        uid: fbUser.uid,
+        displayName: fbUser.displayName,
+        email: fbUser.email,
+        photoURL: fbUser.photoURL,
+      });
+      try {
+        const approved = fbUser.email ? await getApprovedUser(fbUser.email) : null;
+        setRole(approved?.role ?? null);
+      } catch {
+        setRole(null); // rules not deployed yet, or offline: fall back to the env allowlist
+      }
+      setReady(true);
+    });
   }, []);
 
-  const login = async (username: string, _password: string) => {
-    // TODO: replace with Amplify Auth.signIn
-    const mock: User = {
-      username,
-      roles: username.toLowerCase() === 'commish' ? ['commissioner'] : [],
+  const login = useCallback(async () => {
+    if (!auth) throw new Error('Sign-in is unavailable: Firebase is not configured.');
+    await signInWithPopup(auth, googleProvider);
+  }, []);
+
+  const logout = useCallback(async () => {
+    if (auth) await signOut(auth);
+  }, []);
+
+  const getIdToken = useCallback(async () => (auth?.currentUser ? auth.currentUser.getIdToken() : null), []);
+
+  const value = useMemo<AuthContextType>(() => {
+    const email = user?.email?.toLowerCase();
+    const isCommissioner = role === 'commissioner' || (!!email && bootstrapCommissioners.includes(email));
+    return {
+      user,
+      ready,
+      configured: isFirebaseConfigured,
+      role: isCommissioner ? 'commissioner' : role,
+      isMember: isCommissioner || role !== null,
+      isCommissioner,
+      login,
+      logout,
+      getIdToken,
     };
-    setUser(mock);
-    sessionStorage.setItem('mockUser', JSON.stringify(mock));
-  };
-
-  const logout = async () => {
-    // TODO: replace with Amplify Auth.signOut
-    setUser(null);
-    sessionStorage.removeItem('mockUser');
-  };
-
-  const value = useMemo(
-    () => ({ user, isCommissioner: !!user?.roles.includes('commissioner'), login, logout }),
-    [user]
-  );
+  }, [user, role, ready, login, logout, getIdToken]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
+}
 
-export const useAuth = () => {
+// eslint-disable-next-line react-refresh/only-export-components
+export function useAuth() {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used within AuthProvider');
   return ctx;
-};
+}

@@ -1,47 +1,58 @@
-import React, { useState } from 'react';
-import { Box, Button, Paper, TextField, Typography } from '@mui/material';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import Box from '@mui/material/Box';
+import { Link as RouterLink, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
+import { color } from '../theme/tokens';
+import { Card, DisplayTitle, ErrorState, Loading, Pill } from '../ui';
 
-const Login: React.FC = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const { login } = useAuth();
-  const navigate = useNavigate();
+export default function Login() {
+  const { user, ready, configured, isMember, login } = useAuth();
   const location = useLocation();
+  const [error, setError] = useState<unknown>(null);
+  const [busy, setBusy] = useState(false);
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  if (!ready) return <Loading />;
+  if (user && isMember) {
+    const from = (location.state as { from?: string } | null)?.from;
+    return <Navigate to={from ?? '/'} replace />;
+  }
+
+  const signIn = async () => {
+    setBusy(true);
+    setError(null);
     try {
-      await login(username, password);
-      const redirectTo = (location.state as any)?.from || '/';
-      navigate(redirectTo, { replace: true });
-    } catch (err: any) {
-      setError(err?.message || 'Login failed');
+      await login();
+    } catch (e) {
+      setError(e);
+    } finally {
+      setBusy(false);
     }
   };
 
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-      <Paper sx={{ p: 3, maxWidth: 420, width: '100%' }}>
-        <Typography variant="h5" gutterBottom>Login</Typography>
-        <Typography variant="body2" sx={{ mb: 2 }}>
-          Tip: use username "commish" for commissioner access (mock until Cognito is set up).
-        </Typography>
-        <Box component="form" onSubmit={onSubmit}>
-          <TextField label="Username" value={username} onChange={(e) => setUsername(e.target.value)} fullWidth margin="normal" required />
-          <TextField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} fullWidth margin="normal" required />
-          {error && (
-            <Typography color="error" variant="body2">{error}</Typography>
-          )}
-          <Button type="submit" variant="contained" sx={{ mt: 2 }} fullWidth>
-            Sign In
-          </Button>
-        </Box>
-      </Paper>
+    <Box sx={{ maxWidth: 480, mx: 'auto' }}>
+      <DisplayTitle accent="gold" size={56}>Log in</DisplayTitle>
+      <Card sx={{ mt: 4, display: 'grid', gap: 2, textAlign: 'center' }}>
+        {user ? (
+          <>
+            <Box sx={{ fontWeight: 700 }}>Signed in as {user.email}</Box>
+            <Box sx={{ color: color.muted }}>This account isn&apos;t approved yet. Request access and the commissioner will review it.</Box>
+            <Pill to="/signup" variant="primary">Request access</Pill>
+          </>
+        ) : (
+          <>
+            <Box sx={{ color: color.muted }}>Sign in with the Google account you use for the league.</Box>
+            <Pill variant="primary" onClick={() => void signIn()} disabled={busy || !configured}>
+              {busy ? 'Opening Google…' : 'Continue with Google'}
+            </Pill>
+            {!configured && <Box sx={{ color: color.muted, fontSize: 12 }}>Sign-in isn&apos;t configured for this deployment.</Box>}
+            <Box sx={{ fontSize: 13, color: color.muted }}>
+              New here? <Box component={RouterLink} to="/signup" sx={{ color: color.gold, fontWeight: 800 }}>Request access</Box>
+            </Box>
+          </>
+        )}
+        {error !== null && <ErrorState error={error} title="Couldn't sign in" />}
+      </Card>
     </Box>
   );
-};
-
-export default Login;
+}

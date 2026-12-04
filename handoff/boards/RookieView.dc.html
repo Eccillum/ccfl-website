@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rookie contract and taxi squad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+</style>
+</helmet>
+<div style="background:#121316;min-height:100%;color:#F4E9D2;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.45">
+<div style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="color:#9aa0ad;font-size:13px">Atlanta Colts · Roster · Kai Brennan</div>
+<h1 style="margin:0;font-family:'Lilita One',sans-serif;font-size:28px;letter-spacing:.03em;font-weight:400;text-shadow:3px 3px 0 #3E6FD1,6px 6px 0 #000">Rookie contract and taxi squad</h1>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px">
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:999px;padding:8px 14px;font-size:13px;color:#9aa0ad;box-shadow:4px 4px 0 #000">Cap used: <span style="color:#F4E9D2;font-weight:700">{{ used }}</span> of $200M</div>
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:999px;padding:8px 14px;font-size:13px;color:#9aa0ad;box-shadow:4px 4px 0 #000">Cap room: <span style="color:{{ roomColor }};font-weight:700">{{ room }}</span></div>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<div style="flex:1 1 300px;max-width:360px;min-width:0;background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;box-shadow:4px 4px 0 #000">
+<div style="display:flex;gap:16px;align-items:center">
+<svg width="104" height="104" viewBox="0 0 120 120" role="img" aria-label="Avatar of Kai Brennan, number 81" style="flex:none">
+<circle cx="60" cy="60" r="60" fill="#262932"/>
+<path d="M14 120 C14 94 34 82 60 82 C86 82 106 94 106 120 Z" fill="#3E6FD1"/>
+<rect x="52" y="68" width="16" height="16" fill="#6B4429"/>
+<circle cx="60" cy="54" r="22" fill="#6B4429"/>
+<path d="M36 54 A24 24 0 0 1 84 54 L84 58 L36 58 Z" fill="#1B2A5C"/>
+<path d="M42 62 H78 M46 70 H74" stroke="#cfc8b8" stroke-width="3" stroke-linecap="round"/>
+<text x="60" y="110" text-anchor="middle" font-family="Lilita One" font-weight="700" font-size="16" fill="#FFFFFF">81</text>
+</svg>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="font-family:'Lilita One',sans-serif;font-size:22px;line-height:1.15;letter-spacing:.03em;font-weight:400">Kai Brennan</div>
+<div style="color:#9aa0ad">WR · Age 21 · Round 1 pick</div>
+<div style="display:inline-flex;align-self:flex-start;background:{{ badgeBg }};border:1px solid {{ badgeColor }};color:{{ badgeColor }};border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">{{ badge }}</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+<div style="background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Slot salary</div><div style="font-family:'Lilita One',sans-serif;font-size:22px;letter-spacing:.03em;font-weight:400">$9.0M</div></div>
+<div style="background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Cap hit now</div><div style="font-family:'Lilita One',sans-serif;font-size:22px;color:{{ hitColor }};letter-spacing:.03em;font-weight:400">{{ hit }}</div></div>
+<div style="background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Taxi season</div><div style="font-family:'Lilita One',sans-serif;font-size:22px;letter-spacing:.03em;font-weight:400">{{ taxiSeason }}</div></div>
+<div style="background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Can start</div><div style="font-family:'Lilita One',sans-serif;font-size:22px;letter-spacing:.03em;font-weight:400">{{ canStart }}</div></div>
+</div>
+<div style="border-top:1.5px dashed #3A3D46;padding-top:14px;display:flex;flex-direction:column;gap:8px">
+<div style="font-weight:700">Fifth-year option</div>
+<div style="color:#9aa0ad;font-size:13px">As a first-round pick he qualifies. You decide by the commissioner's deadline, and the price is the average of the top salaries at his position.</div>
+</div>
+</div>
+
+<div style="flex:2 1 440px;min-width:0;background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px;box-sizing:border-box;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Where does he play this season?</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<button onClick="{{ pickTaxi }}" disabled="{{ locked }}" aria-pressed="{{ isTaxi }}" style="flex:1 1 240px;text-align:left;padding:16px;border-radius:14px;border:1px solid {{ taxiBorder }};background:{{ taxiBg }};color:#F4E9D2;display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:700;font-size:16px">Keep on taxi squad</span>
+<span style="font-family:'Lilita One',sans-serif;font-size:24px;color:#5FA8FF;letter-spacing:.03em;font-weight:400">$0.25M</span>
+<span style="color:#9aa0ad;font-size:13px">A flat $250K no matter where he was drafted. He cannot start, and he can be promoted at any time.</span>
+</button>
+<button onClick="{{ pickActive }}" disabled="{{ locked }}" aria-pressed="{{ isActive }}" style="flex:1 1 240px;text-align:left;padding:16px;border-radius:14px;border:1px solid {{ activeBorder }};background:{{ activeBg }};color:#F4E9D2;display:flex;flex-direction:column;gap:6px">
+<span style="font-weight:700;font-size:16px">Promote to active roster</span>
+<span style="font-family:'Lilita One',sans-serif;font-size:24px;color:#FFC93C;letter-spacing:.03em;font-weight:400">$9.0M</span>
+<span style="color:#9aa0ad;font-size:13px">He counts at the full slot salary he was drafted at, and he can never go back to taxi.</span>
+</button>
+</div>
+
+<div style="background:#121316;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between"><span style="color:#9aa0ad">Cap room after this choice</span><span style="font-weight:700;color:{{ roomColor }}">{{ room }}</span></div>
+<div style="height:14px;background:#1A1C22;border-radius:999px;overflow:hidden"><div style="width:{{ usedPct }};height:100%;background:{{ barColor }}"></div></div>
+<div style="color:#9aa0ad;font-size:13px">{{ previewNote }}</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+<button onClick="{{ confirm }}" disabled="{{ confirmDisabled }}" style="height:44px;padding:0 20px;border-radius:10px;border:0;background:#FFC93C;color:#121316;font-size:14px;font-weight:700">{{ confirmLabel }}</button>
+<span style="color:{{ resultColor }};font-size:13px;font-weight:700">{{ result }}</span>
+</div>
+
+<div style="border-top:1.5px dashed #3A3D46;padding-top:14px;display:flex;flex-direction:column;gap:10px">
+<div style="font-weight:700">Taxi rules</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<div style="flex:1 1 180px;background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Who</div><div>Rookies only</div></div>
+<div style="flex:1 1 180px;background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">How long</div><div>One season</div></div>
+<div style="flex:1 1 180px;background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Deadline</div><div>Promote or release before his second season starts</div></div>
+</div>
+<div style="color:#9aa0ad;font-size:13px">If a rookie with one year of experience is still on taxi, your roster is ineligible and the lock rule applies.</div>
+</div>
+</div>
+
+</div>
+<div style="color:#9aa0ad;font-size:12px">Sample data for design review. <a href="TeamOverview.dc.html" style="color:#9aa0ad">Back to team overview</a></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { choice: 'taxi', promoted: false };
+  }
+  renderVals() {
+    const s = this.state;
+    const active = s.choice === 'active';
+    const baseUsed = 184.5;
+    const used = baseUsed + (active ? 8.75 : 0);
+    const room = 200 - used;
+    const money = (n) => (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(1) + 'M';
+    const locked = s.promoted;
+    const over = room < 0;
+    let result = '';
+    if (locked) result = 'Promoted. He counts at $9.0M and cannot return to taxi.';
+    return {
+      used: money(used), room: money(room),
+      roomColor: over ? '#FF6B6B' : '#3DDC97',
+      barColor: over ? '#FF6B6B' : (active ? '#FFC93C' : '#5FA8FF'),
+      usedPct: Math.min(100, Math.round(used / 200 * 100)) + '%',
+      badge: locked ? 'Active roster' : 'On taxi squad',
+      badgeColor: locked ? '#FFC93C' : '#5FA8FF',
+      badgeBg: locked ? '#3A2F14' : '#1B2A5C',
+      hit: locked ? '$9.0M' : '$0.25M',
+      hitColor: locked ? '#FFC93C' : '#5FA8FF',
+      taxiSeason: locked ? 'Over' : '1 of 1',
+      canStart: locked ? 'Yes' : 'No',
+      isTaxi: s.choice === 'taxi', isActive: active, locked,
+      taxiBorder: s.choice === 'taxi' ? '#5FA8FF' : '#3A3D46',
+      taxiBg: s.choice === 'taxi' ? '#1B2A5C' : '#121316',
+      activeBorder: active ? '#FFC93C' : '#3A3D46',
+      activeBg: active ? '#3A2F14' : '#121316',
+      previewNote: active
+        ? 'Promoting adds $8.75M to your cap hit, from $0.25M to $9.0M. This is one way only.'
+        : 'He counts only $0.25M while he stays on taxi. He must be promoted or released before his second season starts.',
+      pickTaxi: () => this.setState({ choice: 'taxi' }),
+      pickActive: () => this.setState({ choice: 'active' }),
+      confirmDisabled: locked || !active || over,
+      confirmLabel: locked ? 'Promoted' : (over ? 'Not enough cap room' : 'Confirm promotion'),
+      confirm: () => this.setState({ promoted: true }),
+      result,
+      resultColor: '#FFC93C'
+    };
+  }
+}
+</script>
+</body>
+</html>

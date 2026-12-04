@@ -1,0 +1,94 @@
+import { Suspense } from 'react';
+import Box from '@mui/material/Box';
+import { Link as RouterLink, Outlet, useLocation } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import { color, font } from '../theme/tokens';
+import { MAIN_NAV } from './nav';
+import { Dash, Loading, LogoLockup, NavPill, Pill, Shell } from '../ui';
+
+const FOOTER_LINKS = [
+  { label: 'Standings', to: '/standings' },
+  { label: 'Champions', to: '/champions' },
+  { label: 'Updates', to: '/updates' },
+  { label: 'Records', to: '/records' },
+  { label: 'The Draft', to: '/draft' },
+  { label: 'Rivalry Week', to: '/rivalry' },
+  { label: 'Medals', to: '/medals' },
+  { label: 'Constitution', to: '/constitution' },
+  { label: 'Trophy Room', to: '/trophy-room' },
+  { label: 'Illustrations', to: '/illustrations' },
+] as const;
+
+function AuthPills() {
+  const { user, ready, logout } = useAuth();
+  if (!ready) return null;
+  return (
+    <>
+      <Pill size="sm" to="/admin">Commissioner</Pill>
+      {user ? (
+        <Pill size="sm" onClick={() => void logout()} title={user.email ?? undefined}>Log out</Pill>
+      ) : (
+        <Pill size="sm" to="/login">Log in</Pill>
+      )}
+    </>
+  );
+}
+
+function Header() {
+  return (
+    <Box component="header" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.75, pt: 2.75, pb: 0.75 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', width: '100%', alignItems: 'center' }}>
+        <Box />
+        <Box component={RouterLink} to="/" aria-label="CCFL home">
+          <LogoLockup />
+        </Box>
+        <Box sx={{ display: 'flex', gap: 1.25, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+          <AuthPills />
+        </Box>
+      </Box>
+      <Box component="nav" aria-label="Main" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, justifyContent: 'center', mt: 0.75 }}>
+        {MAIN_NAV.map(item => (
+          <NavPill key={item.to} to={item.to}>{item.label}</NavPill>
+        ))}
+      </Box>
+    </Box>
+  );
+}
+
+function Footer() {
+  return (
+    <Box component="footer" sx={{ mt: 4.25, background: color.footer, borderRadius: '26px', px: { xs: 2.5, md: 3.75 }, py: 3.25 }}>
+      <Box sx={{ borderTop: `3px dashed ${color.line}`, mb: 2.5 }} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, auto)', sm: 'repeat(3, auto)', md: 'repeat(5, auto)' }, gap: '16px 28px', justifyContent: 'space-between' }}>
+        {FOOTER_LINKS.map(l => (
+          <Box key={l.to} component={RouterLink} to={l.to} sx={{ fontFamily: font.display, fontSize: 14, letterSpacing: '0.08em', textTransform: 'uppercase', '&:hover': { color: color.gold } }}>
+            {l.label}
+          </Box>
+        ))}
+      </Box>
+      <Box sx={{ mt: 2.5, color: color.muted, fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1 }}>
+        <span>&copy; {new Date().getFullYear()} CCFL. Fantasy data provided by Sleeper.</span>
+        <span>Created by Newton</span>
+      </Box>
+    </Box>
+  );
+}
+
+/** Public site frame: header, page shell, footer. Pages render into the Outlet. */
+export default function SiteLayout() {
+  const { pathname } = useLocation();
+  return (
+    <Box sx={{ background: color.ground, color: color.cream, minHeight: '100vh' }}>
+      <Box sx={{ maxWidth: 980, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, pb: 7 }}>
+        <Header />
+        <Dash margin="14px 0 28px" />
+        <Shell key={pathname}>
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
+        </Shell>
+        <Footer />
+      </Box>
+    </Box>
+  );
+}

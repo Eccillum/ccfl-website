@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trade review</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+</style>
+</helmet>
+<div style="background:#121316;min-height:100%;color:#F4E9D2;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.45">
+<div style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="color:#9aa0ad;font-size:13px">Couch Coaching Football League · Commissioner</div>
+<h1 style="margin:0;font-family:'Lilita One',sans-serif;font-size:28px;letter-spacing:.03em;font-weight:400;text-shadow:3px 3px 0 #3E6FD1,6px 6px 0 #000">Trade review</h1>
+</div>
+<a href="CapCommissioner.dc.html" style="display:flex;align-items:center;justify-content:center;height:44px;padding:0 16px;border-radius:10px;border:2px solid #F4E9D2;background:#1A1C22;color:#F4E9D2;font-weight:500;text-decoration:none">Back to dashboard</a>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:4px;box-shadow:4px 4px 0 #000">
+<div style="font-weight:700">Trades happen in Sleeper, and you act as the league office.</div>
+<div style="color:#9aa0ad;font-size:13px">Owners propose and accept trades in Sleeper. Each one sits in a 48-hour review with veto votes turned off. This page checks it against the cap rules so you can approve or reject it in Sleeper before the clock runs out. Nothing here moves a player.</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<div style="flex:1 1 300px;max-width:380px;min-width:0;background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">In review</div>
+<sc-for list="{{queue}}" as="q" hint-placeholder-count="3">
+<button onClick="{{ q.pick }}" aria-pressed="{{ q.selected }}" style="text-align:left;width:100%;box-sizing:border-box;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid {{ q.border }};background:{{ q.bg }};color:#F4E9D2;display:flex;flex-direction:column;gap:4px">
+<span style="font-weight:700">{{ q.title }}</span>
+<span style="display:flex;justify-content:space-between;gap:8px;font-size:12px"><span style="color:{{ q.verdictColor }};font-weight:700">{{ q.verdict }}</span><span style="color:#9aa0ad">{{ q.clock }}</span></span>
+</button>
+</sc-for>
+<div style="color:#9aa0ad;font-size:12px">Trades are read in from Sleeper.</div>
+</div>
+
+<div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column;gap:20px">
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;box-shadow:4px 4px 0 #000">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">{{ t.title }}</div>
+<div style="background:#3A2F14;border:1px solid #FFC93C;color:#FFC93C;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700">{{ t.clockLong }}</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<div style="flex:1 1 240px;background:#121316;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><div style="color:#9aa0ad;font-size:12px">{{ t.aName }} send</div><div>{{ t.aSends }}</div></div>
+<div style="flex:1 1 240px;background:#121316;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px"><div style="color:#9aa0ad;font-size:12px">{{ t.bName }} send</div><div>{{ t.bSends }}</div></div>
+</div>
+<div style="color:#9aa0ad;font-size:13px">{{ t.note }}</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<sc-for list="{{teams}}" as="c" hint-placeholder-count="2">
+<div style="flex:1 1 260px;min-width:0;background:#1A1C22;border:1px solid {{ c.border }};border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+<div style="font-weight:700">{{ c.name }}</div>
+<div style="border:1px solid {{ c.border }};color:{{ c.color }};border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700">{{ c.verdict }}</div>
+</div>
+<div style="display:flex;justify-content:space-between"><span style="color:#9aa0ad">Cap used now</span><span>{{ c.before }}</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#9aa0ad">Salary leaving</span><span>{{ c.out }}</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#9aa0ad">Restructure bonus kept</span><span>{{ c.dead }}</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#9aa0ad">Salary arriving</span><span>{{ c.incoming }}</span></div>
+<div style="display:flex;justify-content:space-between;border-top:1.5px dashed #3A3D46;padding-top:8px"><span style="font-weight:700">Cap used after</span><span style="font-weight:700;color:{{ c.color }}">{{ c.after }}</span></div>
+<div style="display:flex;justify-content:space-between"><span style="color:#9aa0ad">Cap room after</span><span style="font-weight:700;color:{{ c.color }}">{{ c.room }}</span></div>
+</div>
+</sc-for>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Compliance checks</div>
+<sc-for list="{{checks}}" as="k" hint-placeholder-count="5">
+<div style="display:flex;gap:10px;align-items:flex-start"><span style="flex:none;min-width:64px;color:{{ k.color }};font-weight:700">{{ k.mark }}</span><span style="color:{{ k.textColor }}">{{ k.text }}</span></div>
+</sc-for>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-wrap:wrap;align-items:center;gap:12px;box-shadow:4px 4px 0 #000">
+<div style="flex:1 1 320px;display:flex;flex-direction:column;gap:4px">
+<div style="font-weight:700;color:{{ t.decisionColor }}">{{ t.decisionTitle }}</div>
+<div style="color:#9aa0ad;font-size:13px">{{ t.decisionNote }}</div>
+</div>
+<button onClick="{{ clearIt }}" disabled="{{ t.noClear }}" style="flex:none;height:44px;padding:0 18px;border-radius:10px;border:0;background:#3DDC97;color:#121316;font-size:14px;font-weight:700">Mark compliance cleared</button>
+<button onClick="{{ flagIt }}" style="flex:none;height:44px;padding:0 18px;border-radius:10px;border:1px solid #FF6B6B;background:transparent;color:#FF6B6B;font-size:14px;font-weight:700">Flag a problem</button>
+</div>
+
+</div>
+</div>
+
+<div style="color:#9aa0ad;font-size:12px">Sample data for design review. Approving or rejecting always happens in Sleeper.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { sel: 0, marks: {} };
+  }
+  renderVals() {
+    const s = this.state;
+    const cap = 200.0;
+    const money = (n) => (n < 0 ? '-$' : '$') + Math.abs(n).toFixed(1) + 'M';
+    const trades = [
+      { a: 'Atlanta Colts', b: 'Team cjsnavy13', hoursLeft: 31,
+        aSends: 'Jamal Ridley (RB, $17.5M hit) and a 2029 round 2 pick', bSends: 'Dre Whitlock (RB, $9.5M hit) and a 2028 round 2 pick',
+        note: 'Ridley was restructured, so the Colts keep $10.0M of unamortized restructure bonus as dead money this season. Team cjsnavy13 takes his $15.0M base salary.',
+        aBase: 184.5, aOut: 17.5, aDead: 10.0, aIn: 9.5, bBase: 190.0, bOut: 9.5, bDead: 0, bIn: 15.0, aHead: 18, bHead: 18, pickYears: [2029, 2028] },
+      { a: 'PCP', b: 'Team SulsDaddy', hoursLeft: 12,
+        aSends: 'Ben Castellano (TE, $6.0M hit)', bSends: 'Marcus Hale (WR, $14.0M hit)',
+        note: 'PCP is already over the cap and this trade adds $8.0M more.',
+        aBase: 204.2, aOut: 6.0, aDead: 0, aIn: 14.0, bBase: 188.0, bOut: 14.0, bDead: 0, bIn: 6.0, aHead: 18, bHead: 18, pickYears: [] },
+      { a: '9-1-Won', b: 'RPO - Run Power Only', hoursLeft: 40,
+        aSends: 'Eli Parrish (QB, $20.0M hit) and a 2030 round 1 pick', bSends: 'Quinn Adeyemi (RB, $10.0M hit)',
+        note: 'Parrish was restructured, so 9-1-Won keeps $8.0M of restructure bonus as dead money. RPO takes his $16.0M base salary.',
+        aBase: 192.0, aOut: 20.0, aDead: 8.0, aIn: 10.0, bBase: 191.0, bOut: 10.0, bDead: 0, bIn: 16.0, aHead: 18, bHead: 18, pickYears: [2030] }
+    ];
+    const calc = (base, out, dead, inc) => { const after = base - out + dead + inc; return { after, room: cap - after }; };
+    const info = trades.map((t) => {
+      const ca = calc(t.aBase, t.aOut, t.aDead, t.aIn), cb = calc(t.bBase, t.bOut, t.bDead, t.bIn);
+      const farPick = t.pickYears.some((y) => y > 2029);
+      const ok = ca.room >= 0 && cb.room >= 0 && !farPick;
+      return { t, ca, cb, ok, farPick };
+    });
+    const cur = info[s.sel];
+    const t = cur.t;
+    const mark = s.marks[s.sel];
+    const queue = info.map((x, i) => {
+      const m = s.marks[i];
+      const label = m === 'cleared' ? 'Cleared' : (m === 'flagged' ? 'Flagged' : (x.ok ? 'Looks compliant' : 'Problem found'));
+      return {
+        title: x.t.a + ' and ' + x.t.b,
+        verdict: label,
+        verdictColor: m === 'flagged' ? '#FF6B6B' : (m === 'cleared' ? '#3DDC97' : (x.ok ? '#3DDC97' : '#FF6B6B')),
+        clock: x.t.hoursLeft + ' of 48 hours left',
+        selected: i === s.sel,
+        border: i === s.sel ? '#FFC93C' : '#3A3D46',
+        bg: i === s.sel ? '#3A2F14' : '#121316',
+        pick: () => this.setState({ sel: i })
+      };
+    });
+    const teamCard = (name, c, base, out, dead, inc) => ({
+      name,
+      border: c.room >= 0 ? '#3A3D46' : '#FF6B6B',
+      color: c.room >= 0 ? '#3DDC97' : '#FF6B6B',
+      verdict: c.room >= 0 ? 'Compliant' : 'Over the cap',
+      before: money(base), out: '-' + money(out), dead: '+' + money(dead), incoming: '+' + money(inc),
+      after: money(c.after), room: money(c.room)
+    });
+    const checks = [];
+    checks.push(cur.ca.room >= 0
+      ? { mark: 'Pass', color: '#3DDC97', textColor: '#F4E9D2', text: t.a + ' stays under the cap after the trade.' }
+      : { mark: 'Fail', color: '#FF6B6B', textColor: '#F4E9D2', text: t.a + ' would be ' + money(-cur.ca.room) + ' over the cap. A cut or restructure has to fix it first.' });
+    checks.push(cur.cb.room >= 0
+      ? { mark: 'Pass', color: '#3DDC97', textColor: '#F4E9D2', text: t.b + ' stays under the cap after the trade.' }
+      : { mark: 'Fail', color: '#FF6B6B', textColor: '#F4E9D2', text: t.b + ' would be ' + money(-cur.cb.room) + ' over the cap.' });
+    checks.push(cur.farPick
+      ? { mark: 'Fail', color: '#FF6B6B', textColor: '#F4E9D2', text: 'A pick in the trade is more than 3 years out.' }
+      : { mark: 'Pass', color: '#3DDC97', textColor: '#F4E9D2', text: 'Every pick is within 3 years.' });
+    checks.push({ mark: 'Pass', color: '#3DDC97', textColor: '#F4E9D2', text: 'No cap space is included. Only players and picks move.' });
+    checks.push({ mark: 'Note', color: '#FFC93C', textColor: '#9aa0ad', text: 'Both rosters stay at 18 players. A team that ends up short fills from free agency at $1.0M before the lineup lock.' });
+    const decisionTitle = mark === 'cleared' ? 'Compliance cleared' : (mark === 'flagged' ? 'Flagged for rejection' : (cur.ok ? 'Ready for your decision' : 'This trade has a problem'));
+    const decisionNote = mark === 'cleared' ? 'Now approve it in Sleeper before the 48 hours end.' : (mark === 'flagged' ? 'Reject it in Sleeper and message both owners. The audit log records your note.' : (cur.ok ? 'Nothing blocks it. Mark it cleared, then approve it in Sleeper.' : 'Flag it, then reject it in Sleeper unless the owners fix the cap problem in time.'));
+    return {
+      queue,
+      t: { title: t.a + ' and ' + t.b, aName: t.a, bName: t.b, aSends: t.aSends, bSends: t.bSends, note: t.note, clockLong: t.hoursLeft + ' of 48 hours left',
+        decisionTitle, decisionNote,
+        decisionColor: mark === 'cleared' ? '#3DDC97' : (mark === 'flagged' || !cur.ok ? '#FF6B6B' : '#F4E9D2'),
+        noClear: !cur.ok },
+      teams: [teamCard(t.a, cur.ca, t.aBase, t.aOut, t.aDead, t.aIn), teamCard(t.b, cur.cb, t.bBase, t.bOut, t.bDead, t.bIn)],
+      checks,
+      clearIt: () => this.setState({ marks: Object.assign({}, this.state.marks, { [this.state.sel]: 'cleared' }) }),
+      flagIt: () => this.setState({ marks: Object.assign({}, this.state.marks, { [this.state.sel]: 'flagged' }) })
+    };
+  }
+}
+</script>
+</body>
+</html>

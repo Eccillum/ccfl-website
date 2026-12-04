@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Team overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="background:#121316;min-height:100%;color:#F4E9D2;font-family:'DM Sans',system-ui,sans-serif;font-size:14px;line-height:1.45">
+<div style="max-width:1280px;margin:0 auto;box-sizing:border-box;padding:24px;display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+<div style="font-family:'Lilita One',sans-serif;font-size:16px;color:#9aa0ad;letter-spacing:.03em;font-weight:400">Couch Coaching Football League</div>
+<div style="display:flex;align-items:center;gap:10px">
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:999px;padding:8px 14px;font-size:13px;color:#9aa0ad;box-shadow:4px 4px 0 #000">Signed in as <span style="color:#F4E9D2;font-weight:700">@MDN97</span></div>
+<button style="height:44px;padding:0 16px;border-radius:10px;border:2px solid #F4E9D2;background:transparent;color:#F4E9D2;font-size:14px;font-weight:500">Sign out</button>
+</div>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-wrap:wrap;align-items:center;gap:20px;box-shadow:4px 4px 0 #000">
+<svg width="88" height="88" viewBox="0 0 120 120" role="img" aria-label="Atlanta Colts team emblem" style="flex:none">
+<circle cx="60" cy="60" r="58" fill="#1B2A5C" stroke="#5FA8FF" stroke-width="4"/>
+<path d="M60 22 L92 38 V68 C92 86 76 98 60 104 C44 98 28 86 28 68 V38 Z" fill="#3E6FD1"/>
+<text x="60" y="76" text-anchor="middle" font-family="Lilita One" font-weight="700" font-size="30" fill="#FFFFFF">AC</text>
+</svg>
+<div style="flex:1 1 240px;display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-family:'Lilita One',sans-serif;font-size:30px;letter-spacing:.03em;font-weight:400;text-shadow:3px 3px 0 #3E6FD1,6px 6px 0 #000">Atlanta Colts</h1>
+<div style="color:#9aa0ad">NFC East · 4-8 · Owner @MDN97</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;flex:2 1 520px">
+<div style="background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">League cap</div><div style="font-family:'Lilita One',sans-serif;font-size:22px;letter-spacing:.03em;font-weight:400">$200.0M</div></div>
+<div style="background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Cap used</div><div style="font-family:'Lilita One',sans-serif;font-size:22px;letter-spacing:.03em;font-weight:400">{{ capUsed }}</div></div>
+<div style="background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Cap room</div><div style="font-family:'Lilita One',sans-serif;font-size:22px;color:{{ roomColor }};letter-spacing:.03em;font-weight:400">{{ capRoom }}</div></div>
+<div style="background:#121316;border-radius:12px;padding:12px"><div style="color:#9aa0ad;font-size:12px">Dead money</div><div style="font-family:'Lilita One',sans-serif;font-size:22px;letter-spacing:.03em;font-weight:400">$0.0M</div></div>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
+<span style="color:#9aa0ad;font-size:12px">Preview for design review</span>
+<sc-for list="{{capStates}}" as="cs" hint-placeholder-count="2">
+<button onClick="{{ cs.pick }}" style="height:44px;padding:0 16px;border-radius:999px;border:1px solid {{ cs.border }};background:{{ cs.bg }};color:{{ cs.color }};font-size:13px;font-weight:700">{{ cs.label }}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{ over }}" hint-placeholder-val="{{ false }}">
+<div style="background:#2A1416;border:1px solid #FF6B6B;border-radius:16px;padding:20px;display:flex;flex-wrap:wrap;align-items:center;gap:16px" role="alert">
+<div style="flex:1 1 420px;display:flex;flex-direction:column;gap:6px">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;color:#FF6B6B;letter-spacing:.03em;font-weight:400">You are $4.2M over the cap</div>
+<div>Get under the cap within 48 hours or before the next lineup lock, whichever comes first. You have 31 hours left. Cut, trade or restructure to fix it.</div>
+<div style="color:#FFB3B3;font-size:13px">If you are still over when the window ends, your entire roster locks at the next lineup deadline: no adds, no trades and no lineup changes until you are compliant. Reminders go out halfway through and one hour before the lock.</div>
+</div>
+<a href="ContractView.dc.html" style="flex:none;display:flex;align-items:center;justify-content:center;height:44px;padding:0 18px;border-radius:10px;background:#FF6B6B;color:#121316;font-weight:700;text-decoration:none">Restructure or cut</a>
+</div>
+</sc-if>
+
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+
+<div style="flex:2 1 600px;min-width:0;background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;box-shadow:4px 4px 0 #000">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Roster and contracts</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{filters}}" as="f" hint-placeholder-count="5">
+<button onClick="{{ f.pick }}" style="height:44px;padding:0 16px;border-radius:999px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.color }};font-size:13px;font-weight:700">{{ f.label }}</button>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;gap:12px;color:#9aa0ad;font-size:12px;padding:0 0 4px 60px"><span style="flex:1 1 140px">Player</span><span style="flex:1 1 80px">2026 cap hit</span><span style="flex:1 1 80px">2027 cap hit</span><span style="flex:1 1 80px">Years left</span><span style="flex:1 1 90px">Guaranteed</span><span style="flex:1 1 130px">Action</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:10px 0;border-top:1.5px dashed #3A3D46">
+<svg width="48" height="48" viewBox="0 0 120 120" role="img" aria-label="{{ r.alt }}" style="flex:none">
+<circle cx="60" cy="60" r="60" fill="#262932"/>
+<path d="M14 120 C14 94 34 82 60 82 C86 82 106 94 106 120 Z" fill="#3E6FD1"/>
+<rect x="52" y="68" width="16" height="16" fill="{{ r.skin }}"/>
+<circle cx="60" cy="54" r="22" fill="{{ r.skin }}"/>
+<path d="M36 54 A24 24 0 0 1 84 54 L84 58 L36 58 Z" fill="#1B2A5C"/>
+<path d="M42 62 H78 M46 70 H74" stroke="#cfc8b8" stroke-width="3" stroke-linecap="round"/>
+<text x="60" y="112" text-anchor="middle" font-family="Lilita One" font-weight="700" font-size="18" fill="#FFFFFF">{{ r.num }}</text>
+</svg>
+<div style="flex:1 1 140px;min-width:0;display:flex;flex-direction:column"><span style="font-weight:700">{{ r.name }}</span><span style="color:{{ r.statusColor }};font-size:13px;font-weight:700">{{ r.status }}</span></div>
+<div style="flex:1 1 80px;display:flex;flex-direction:column"><span style="font-weight:700">{{ r.hit26 }}</span><span style="color:#9aa0ad;font-size:12px">{{ r.hit26note }}</span></div>
+<div style="flex:1 1 80px;font-weight:700">{{ r.hit27 }}</div>
+<div style="flex:1 1 80px;color:{{ r.yearsColor }};font-weight:{{ r.yearsWeight }}">{{ r.years }}</div>
+<div style="flex:1 1 90px">{{ r.guar }}</div>
+<a href="{{ r.href }}" style="flex:1 1 130px;display:flex;align-items:center;justify-content:center;height:44px;border-radius:10px;background:{{ r.btnBg }};color:{{ r.btnColor }};border:1px solid {{ r.btnBorder }};font-weight:700;text-decoration:none">{{ r.action }}</a>
+</div>
+</sc-for>
+<div style="color:#9aa0ad;font-size:12px;padding-top:6px">Showing 10 of 18 roster spots. Cap hits already include IR, suspension and taxi adjustments.</div>
+</div>
+
+<div style="flex:1 1 300px;max-width:420px;min-width:0;display:flex;flex-direction:column;gap:20px">
+<div style="background:#1A1C22;border:1px solid #FFC93C;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;color:#FFC93C;letter-spacing:.03em;font-weight:400">Needs your attention</div>
+<div>Terrell Voss's contract is expiring. Talks are open: counter 1 of 3, patience 100%.</div>
+<a href="Negotiation.dc.html" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:10px;background:#FFC93C;color:#121316;font-weight:700;text-decoration:none;margin-top:4px">Continue negotiation</a>
+<div style="border-top:1.5px dashed #3A3D46;margin-top:8px;padding-top:10px;color:#9aa0ad;font-size:13px">Your opening contracts were priced from three seasons of results. You have one renegotiation window.</div>
+<a href="OpeningContracts.dc.html" style="display:flex;align-items:center;justify-content:center;height:44px;border-radius:10px;background:#262932;color:#F4E9D2;border:2px solid #F4E9D2;font-weight:700;text-decoration:none">Review opening contracts</a>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Roster check</div>
+<div style="display:flex;justify-content:space-between"><span>Players on roster</span><span style="color:#3DDC97;font-weight:700">18 of 18 minimum</span></div>
+<div style="display:flex;justify-content:space-between"><span>IR slots used</span><span style="color:#9aa0ad">1 of 3 · 75% counts</span></div>
+<div style="display:flex;justify-content:space-between"><span>Taxi squad</span><span style="color:#9aa0ad">1 rookie · $0.25M each</span></div>
+<div style="display:flex;justify-content:space-between"><span>Minimum salary</span><span style="color:#9aa0ad">$1.0M</span></div>
+<div style="color:#9aa0ad;font-size:13px">You need 18 players by each weekly lineup lock, by headcount only. There is no position minimum.</div>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Fifth-year option</div>
+<div>Jalen Whitmore, WR, a first-round pick, is eligible for his fifth-year option.</div>
+<div style="display:flex;justify-content:space-between"><span style="color:#9aa0ad">Option price</span><span style="font-weight:700">$17.0M</span></div>
+<div style="color:#9aa0ad;font-size:13px">The price is the average of the top salaries at his position. Decide by the deadline the commissioner sets.</div>
+<div style="display:flex;gap:8px;margin-top:4px">
+<button onClick="{{ acceptOption }}" style="flex:1 1 0;height:44px;border-radius:10px;border:0;background:#3DDC97;color:#121316;font-size:14px;font-weight:700">Accept option</button>
+<button onClick="{{ declineOption }}" style="flex:1 1 0;height:44px;border-radius:10px;border:2px solid #F4E9D2;background:#262932;color:#F4E9D2;font-size:14px;font-weight:700">Decline</button>
+</div>
+<div style="color:{{ optionColor }};font-size:13px;font-weight:700">{{ optionText }}</div>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Trades</div>
+<div>Your trade with Team cjsnavy13 is in the league's 48-hour review: Jamal Ridley and a 2029 round 2 pick for Dre Whitlock and a 2028 round 2 pick.</div>
+<div style="color:{{ reviewColor }};font-size:13px;font-weight:700">{{ reviewText }}</div>
+<div style="color:#9aa0ad;font-size:13px">You propose and accept trades in Sleeper. The commissioner checks each one for cap compliance during the review. Cap space cannot be traded, and picks can go up to 3 years out.</div>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Your draft picks</div>
+<div style="display:flex;justify-content:space-between"><span>Round 1</span><span style="color:#9aa0ad">$9.0M slot</span></div>
+<div style="display:flex;justify-content:space-between"><span>Round 2</span><span style="color:#9aa0ad">$6.5M slot</span></div>
+<div style="display:flex;justify-content:space-between"><span>Round 3</span><span style="color:#9aa0ad">$4.0M slot</span></div>
+<div style="display:flex;justify-content:space-between"><span>Round 4</span><span style="color:#9aa0ad">$2.5M slot</span></div>
+<div style="border-top:1.5px dashed #3A3D46;padding-top:10px;color:#FF6B6B;font-size:13px;font-weight:700">To sign all four picks you need to be at $178.0M or less. You are $6.5M over, so restructure or cut before the draft.</div>
+</div>
+
+<div style="background:#1A1C22;border:2.5px solid #F4E9D2;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 #000">
+<div style="font-family:'Lilita One',sans-serif;font-size:18px;letter-spacing:.03em;font-weight:400">Cap checkpoints</div>
+<div style="color:#9aa0ad;font-size:13px">You can be over the cap while negotiating, but you must be compliant at the start of the new league year and again before Week 1. Over the cap, you get a warning and a 48-hour grace window, then a full roster lock.</div>
+<div style="display:flex;justify-content:space-between"><span>Restructures used</span><span style="color:#9aa0ad">0 of 1 per player</span></div>
+<div style="display:flex;justify-content:space-between"><span>FAAB left</span><span style="color:#9aa0ad">$75</span></div>
+</div>
+</div>
+
+</div>
+<div style="color:#9aa0ad;font-size:12px">Sample data for design review. Each owner sees only their own team's private negotiations.</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(...a) {
+    super(...a);
+    this.state = { filter: 'all', over: false, option: 'open' };
+  }
+  renderVals() {
+    const s = this.state;
+    const all = [
+      { name: 'Cam Okafor', num: '7', skin: '#5C3A25', hit26: '$22.0M', note: '', hit27: '$22.0M', years: '3', guar: '$30.0M', st: 'ok' },
+      { name: 'Jamal Ridley', num: '24', skin: '#8A5A3C', hit26: '$17.5M', note: '', hit27: '$17.5M', years: '4', guar: '$20.0M', st: 'ok', tag: 'Under contract · restructured' },
+      { name: 'Owen Pratt', num: '18', skin: '#D2A074', hit26: '$12.0M', note: '75% of $16.0M', hit27: '$16.0M', years: '2', guar: '$8.0M', st: 'ir', tag: 'In IR slot 1 of 3' },
+      { name: 'Luca Marchetti', num: '88', skin: '#C58C5E', hit26: '$12.5M', note: '', hit27: '$12.5M', years: '3', guar: '$10.0M', st: 'ok' },
+      { name: 'Terrell Voss', num: '11', skin: '#8A5A3C', hit26: '$12.0M', note: '', hit27: '$0.0M', years: 'Expiring', guar: '$0.0M', st: 'exp' },
+      { name: 'Andre Kincaid', num: '12', skin: '#6B4429', hit26: '$11.0M', note: '', hit27: '$11.0M', years: '1', guar: '$0.0M', st: 'ok' },
+      { name: 'Theo Banks', num: '31', skin: '#8A5A3C', hit26: '$9.0M', note: '', hit27: '$9.0M', years: '2', guar: '$4.0M', st: 'ok' },
+      { name: 'Devon Pike', num: '19', skin: '#C58C5E', hit26: '$4.0M', note: '50% of $8.0M', hit27: '$8.0M', years: '2', guar: '$4.0M', st: 'susp', tag: 'Season-ending ban · relief' },
+      { name: 'Sam Delacroix', num: '10', skin: '#D2A074', hit26: '$6.5M', note: '', hit27: '$6.5M', years: '2', guar: '$0.0M', st: 'ok' },
+      { name: 'Kai Brennan', num: '81', skin: '#6B4429', hit26: '$0.25M', note: 'Taxi, flat', hit27: '$9.0M', years: '4', guar: '$0.0M', st: 'taxi', tag: 'Rookie on taxi squad' }
+    ];
+    const relief = (st) => st === 'ir' || st === 'susp';
+    const list = all.filter((p) => {
+      if (s.filter === 'all') return true;
+      if (s.filter === 'exp') return p.st === 'exp';
+      if (s.filter === 'relief') return relief(p.st);
+      if (s.filter === 'taxi') return p.st === 'taxi';
+      return p.st === 'ok';
+    });
+    const rows = list.map((p) => {
+      const exp = p.st === 'exp';
+      const taxi = p.st === 'taxi';
+      const rel = relief(p.st);
+      const statusDefault = exp ? 'Contract expiring' : 'Under contract';
+      return {
+        name: p.name, num: p.num, skin: p.skin, hit26: p.hit26, hit26note: p.note, hit27: p.hit27, years: p.years, guar: p.guar,
+        yearsColor: exp ? '#FFC93C' : '#F4E9D2',
+        yearsWeight: exp ? '600' : '400',
+        alt: 'Avatar of ' + p.name + ', number ' + p.num,
+        status: p.tag || statusDefault,
+        statusColor: exp ? '#FFC93C' : (rel ? '#3DDC97' : (taxi ? '#5FA8FF' : '#3DDC97')),
+        href: exp ? 'Main.dc.html' : (taxi ? 'RookieView.dc.html' : 'ContractView.dc.html'),
+        action: exp ? 'Negotiate' : (taxi ? 'Manage rookie' : 'View contract'),
+        btnBg: exp ? '#FFC93C' : '#262932',
+        btnColor: exp ? '#121316' : '#F4E9D2',
+        btnBorder: exp ? '#FFC93C' : '#3A3D46'
+      };
+    });
+    const defs = [['all', 'All players'], ['ok', 'Under contract'], ['exp', 'Expiring'], ['relief', 'Cap relief'], ['taxi', 'Taxi']];
+    const filters = defs.map((d) => ({
+      label: d[1],
+      border: s.filter === d[0] ? '#FFC93C' : '#3A3D46',
+      bg: s.filter === d[0] ? '#3A2F14' : 'transparent',
+      color: s.filter === d[0] ? '#FFC93C' : '#9aa0ad',
+      pick: () => this.setState({ filter: d[0] })
+    }));
+    const stateDefs = [[false, 'Within the cap'], [true, 'Over the cap']];
+    const capStates = stateDefs.map((d) => ({
+      label: d[1],
+      border: s.over === d[0] ? '#3DDC97' : '#3A3D46',
+      bg: s.over === d[0] ? '#123A36' : 'transparent',
+      color: s.over === d[0] ? '#3DDC97' : '#9aa0ad',
+      pick: () => this.setState({ over: d[0] })
+    }));
+    const optionText = s.option === 'accepted' ? 'Accepted: $17.0M counts on his 2027 cap hit.' : (s.option === 'declined' ? 'Declined: his contract ends and he goes to the draft pool.' : '');
+    return {
+      rows, filters, capStates,
+      over: s.over,
+      capUsed: s.over ? '$204.2M' : '$184.5M',
+      capRoom: s.over ? '-$4.2M' : '$15.5M',
+      roomColor: s.over ? '#FF6B6B' : '#3DDC97',
+      optionText,
+      reviewText: s.over ? 'The commissioner will check this against your cap. You are over the cap now.' : 'Review clock: 31 of 48 hours left.',
+      reviewColor: s.over ? '#FF6B6B' : '#FFC93C',
+      optionColor: s.option === 'accepted' ? '#3DDC97' : '#FFC93C',
+      acceptOption: () => this.setState({ option: 'accepted' }),
+      declineOption: () => this.setState({ option: 'declined' })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -57,10 +57,10 @@ function situation(winPct: number, games: number, h?: TeamHistory | null): numbe
   return clamp01(now * 0.5 + allTime * 0.3 + Math.min(1, h.titles / 3) * 0.2);
 }
 
-/** How he is used: how often he starts, blended with how well his manager sets lineups (75% of the best lineup scores 0, 95% scores 1). */
+/** How he is used: how often he starts, blended with how well his manager sets lineups (under 80% of the best lineup scores 0, 90% and up scores 1). */
 function role(usage: number | null, accuracy?: number): number {
   const u = usage ?? 0.5;
-  return accuracy === undefined ? u : clamp01(u * 0.7 + clamp01((accuracy - 0.75) / 0.2) * 0.3);
+  return accuracy === undefined ? u : clamp01(u * 0.7 + clamp01((accuracy - 0.8) / 0.1) * 0.3);
 }
 
 export function assessPlayer(i: AssessmentInput, cfg: CapConfig): Assessment {
@@ -111,8 +111,11 @@ export function assessPlayer(i: AssessmentInput, cfg: CapConfig): Assessment {
   }
   if (h?.accuracy !== undefined) {
     const a = h.accuracy;
-    if (a >= 0.88) likes.push(`You set sharp lineups: they score ${pct(a)} of the best possible`);
-    else dislikes.push(`You leave points on the bench: your lineups score ${pct(a)} of the best possible`);
+    // Benchmarks: 90%+ elite, 85-89% good, 80-84% average, under 80% needs improvement.
+    if (a >= 0.9) likes.push(`Elite lineups: you score ${pct(a)} of the best possible, and rarely leave big points on the bench`);
+    else if (a >= 0.85) likes.push(`Strong lineups: you score ${pct(a)} of the best possible`);
+    else if (a >= 0.8) dislikes.push(`Average lineups: you score ${pct(a)} of the best possible, so points are left on the bench`);
+    else dislikes.push(`Sloppy lineups: you score only ${pct(a)} of the best possible, which looks like starting hurt or bye-week players`);
   }
   const label = usageLabel(i.usage);
   if (i.usage !== null) {

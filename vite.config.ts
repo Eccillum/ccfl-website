@@ -9,6 +9,8 @@ export default defineConfig({
     strictPort: true,
   },
   build: {
+    // firebase alone is ~570 kB; it is needed on every page and is cached long-term.
+    chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
         // Keep the heavy vendor libraries in their own long-cached chunks.
@@ -16,7 +18,7 @@ export default defineConfig({
           if (!id.includes('node_modules')) return undefined
           if (id.includes('firebase') || id.includes('@firebase')) return 'firebase'
           if (id.includes('@mui') || id.includes('@emotion')) return 'mui'
-          if (id.includes('react-router') || id.includes('react-dom') || id.includes('/react/')) return 'react'
+          if (id.includes('/node_modules/react-router') || id.includes('/node_modules/react-dom/') || id.includes('/node_modules/react/') || id.includes('/node_modules/scheduler/')) return 'react'
           return undefined
         },
       },

@@ -51,7 +51,7 @@ const FAQ: Array<{ q: string; a: string[] }> = [
     q: 'What is willingness, and what moves it?',
     a: [
       'Willingness is how much he wants to stay with you, from 0 to 100. The higher it is, the less he needs to accept. Tap his name on your roster to see what he likes and doesn’t about your team.',
-      'It comes from five things: his production and market value (40%), your franchise (this season’s record, all-time record and championships, 20%), how often you start him (15%), his age and health (15%), and your cap room and loyalty (10%).',
+      'It comes from five things: his production and market value (40%), your franchise (this season’s record, all-time record and championships, 20%), how often you start him and how sharp your lineups are (15%), his age and health (15%), and your cap room and loyalty (10%).',
     ],
   },
   {

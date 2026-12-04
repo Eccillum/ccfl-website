@@ -57,6 +57,12 @@ function situation(winPct: number, games: number, h?: TeamHistory | null): numbe
   return clamp01(now * 0.5 + allTime * 0.3 + Math.min(1, h.titles / 3) * 0.2);
 }
 
+/** How he is used: how often he starts, blended with how well his manager sets lineups (75% of the best lineup scores 0, 95% scores 1). */
+function role(usage: number | null, accuracy?: number): number {
+  const u = usage ?? 0.5;
+  return accuracy === undefined ? u : clamp01(u * 0.7 + clamp01((accuracy - 0.75) / 0.2) * 0.3);
+}
+
 export function assessPlayer(i: AssessmentInput, cfg: CapConfig): Assessment {
   const depth = cfg.opening.depth[i.position as keyof typeof cfg.opening.depth] ?? 24;
   const games = i.team.wins + i.team.losses + i.team.ties;
@@ -64,7 +70,7 @@ export function assessPlayer(i: AssessmentInput, cfg: CapConfig): Assessment {
   const factors: WillingnessFactors = {
     production: i.positionRank ? clamp01(1 - (i.positionRank - 1) / depth) : 0.2,
     situation: situation(winPct, games, i.history),
-    role: i.usage ?? 0.5,
+    role: role(i.usage, i.history?.accuracy),
     ageInjury: ageInjuryFactor(i.age, i.injury),
     capLoyalty: 0.5 * clamp01(Math.max(0, i.capRoom) / (cfg.cap * 0.15)) + 0.25,
   };
@@ -102,6 +108,11 @@ export function assessPlayer(i: AssessmentInput, cfg: CapConfig): Assessment {
     const room = ({ QB: 1, RB: 2, WR: 3, TE: 1 } as Record<string, number>)[i.position] ?? 1;
     if (i.positionMates < room) likes.push(`Clear path to starting: you have few ${i.position}s`);
     else if (i.positionMates > room) dislikes.push(`A crowded ${i.position} room: ${i.positionMates} others compete with him`);
+  }
+  if (h?.accuracy !== undefined) {
+    const a = h.accuracy;
+    if (a >= 0.88) likes.push(`You set sharp lineups: they score ${pct(a)} of the best possible`);
+    else dislikes.push(`You leave points on the bench: your lineups score ${pct(a)} of the best possible`);
   }
   const label = usageLabel(i.usage);
   if (i.usage !== null) {

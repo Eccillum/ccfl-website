@@ -21,7 +21,9 @@ export type MarketPlayer = {
 };
 
 /** A franchise's record across every CCFL season, for how a player feels about the manager. */
-export type TeamHistory = { wins: number; losses: number; ties: number; seasons: number; titles: number; runnerUps: number; playoffs?: number };
+export type TeamHistory = { wins: number; losses: number; ties: number; seasons: number; titles: number; runnerUps: number; playoffs?: number;
+  /** Points started as a share of the best possible lineup, over the recent seasons (0 to 1). */
+  accuracy?: number };
 
 export type MarketDoc = {
   season: number;

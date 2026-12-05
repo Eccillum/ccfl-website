@@ -23,7 +23,7 @@ export const pollTestArticle = (pollId: string): ArticleData => ({
     { type: 'Prose', props: { id: 'pt-1', headline: 'Two teams could finish level for the last playoff spot', body: '<p>The charter is clear about who gets in on record, but it says less about what happens when two teams finish with the same record. Before it comes up for real, tell us how you would settle it.</p><p>Vote below. You can change your answer until the poll closes, and results are revealed once it does.</p>', textColor: '', headlineColor: '', size: 'm', align: 'left' } },
     { type: 'SectionHeading', props: { id: 'pt-2', text: 'Cast your vote', textColor: '', lineColor: '' } },
     { type: 'Poll', props: { id: 'pt-3', pollId } },
-    { type: 'ClosingCard', props: { id: 'pt-4', text: 'Polls close in 3 days.', sub: 'One vote per owner.', bgColor: '', textColor: '' } },
+    { type: 'ClosingCard', props: { id: 'pt-4', text: 'Polls close in {time}.', sub: 'One vote per owner.', bgColor: '', textColor: '', countdownPollId: pollId } },
   ],
   root: { props: {} },
 } as ArticleData);

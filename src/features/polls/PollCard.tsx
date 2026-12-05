@@ -1,11 +1,23 @@
+import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../auth/AuthContext';
 import { color, font } from '../../theme/tokens';
 import { Card, ErrorState, Pill, Tag } from '../../ui';
+import { formatRemaining } from './time';
 import { castVote, fetchResults, isPollClosed, type Poll } from './store';
 
 const when = (d: Date) => d.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+function useNow(live: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!live) return;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [live]);
+  return now;
+}
 
 function Bar({ share, lead }: { share: number; lead: boolean }) {
   return (
@@ -16,10 +28,17 @@ function Bar({ share, lead }: { share: number; lead: boolean }) {
 }
 
 /** One poll: vote while it is open, see tallies when the rules allow, final results once it closes. */
-export default function PollCard({ poll, onClose, onDelete }: { poll: Poll; onClose?: () => void; onDelete?: () => void }) {
+export default function PollCard({ poll, onClose, onDelete, showVoters, resultsOnly }: {
+  poll: Poll; onClose?: () => void; onDelete?: () => void;
+  /** Names of who voted for what. Only the commissioner page passes this: nowhere else ever shows names. */
+  showVoters?: boolean;
+  /** Show the results instead of the voting buttons (for an update, once the poll has closed). */
+  resultsOnly?: boolean;
+}) {
   const { user, isMember, isCommissioner } = useAuth();
   const qc = useQueryClient();
-  const closed = isPollClosed(poll);
+  const now = useNow(!poll.closedAt);
+  const closed = isPollClosed(poll, now);
   const canVote = (isMember || isCommissioner) && !!user;
   const results = useQuery({ queryKey: ['poll', poll.id, 'results'], queryFn: () => fetchResults(poll.id), enabled: canVote, refetchInterval: closed ? false : 30_000, retry: false });
   const vote = useMutation({ mutationFn: (optionId: string) => castVote(poll.id, optionId), onSuccess: () => qc.invalidateQueries({ queryKey: ['poll', poll.id, 'results'] }) });
@@ -35,7 +54,7 @@ export default function PollCard({ poll, onClose, onDelete }: { poll: Poll; onCl
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
         <Tag tone={closed ? 'cream' : 'green'}>{closed ? 'Closed' : 'Open'}</Tag>
         {poll.anonymous && <Tag tone="cream">Anonymous</Tag>}
-        <Box sx={{ ml: 'auto', fontSize: 11, color: color.muted, fontWeight: 700 }}>{closed ? `Ended ${when((poll.closedAt ?? poll.deadline).toDate())}` : `Closes ${when(poll.deadline.toDate())}`}</Box>
+        <Box sx={{ ml: 'auto', fontSize: 11, color: color.muted, fontWeight: 700 }}>{closed ? `Ended ${when((poll.closedAt ?? poll.deadline).toDate())}` : `${formatRemaining(poll.deadline.toMillis() - now)} left · closes ${when(poll.deadline.toDate())}`}</Box>
       </Box>
       <Box sx={{ fontFamily: font.display, fontSize: 24, lineHeight: 1.15, mb: 1.5 }}>{poll.question}</Box>
 
@@ -43,7 +62,8 @@ export default function PollCard({ poll, onClose, onDelete }: { poll: Poll; onCl
         {poll.options.map(o => {
           const n = r?.counts?.[o.id] ?? 0;
           const mine = voted === o.id;
-          const interactive = !closed && canVote;
+          const interactive = !closed && canVote && !resultsOnly;
+          const won = closed && showTally && total > 0 && n === top;
           return (
             <Box
               key={o.id}
@@ -52,7 +72,7 @@ export default function PollCard({ poll, onClose, onDelete }: { poll: Poll; onCl
               sx={{ all: 'unset', boxSizing: 'border-box', display: 'block', width: '100%', p: '10px 14px', borderRadius: '14px', border: `2px solid ${mine ? color.gold : color.line}`, background: mine ? 'rgba(255,255,255,0.05)' : 'transparent', cursor: interactive ? 'pointer' : 'default', '&:hover': interactive ? { borderColor: color.cream } : undefined, '&:focus-visible': { outline: `2px solid ${color.cream}`, outlineOffset: 2 } }}
             >
               <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, fontWeight: 700 }}>
-                <span>{mine ? '✓ ' : ''}{o.label}</span>
+                <span>{mine ? '✓ ' : ''}{o.label}{won ? ' 🏆' : ''}</span>
                 {showTally && <span style={{ color: color.muted }}>{n} · {total ? Math.round((n / total) * 100) : 0}%</span>}
               </Box>
               {showTally && <Bar share={total ? n / total : 0} lead={n > 0 && n === top} />}
@@ -65,15 +85,16 @@ export default function PollCard({ poll, onClose, onDelete }: { poll: Poll; onCl
         {!user ? 'Log in to vote.' : !canVote ? 'Only approved league members can vote.' : results.isLoading ? 'Loading…' : (
           <>
             {r ? `${r.turnout} vote${r.turnout === 1 ? '' : 's'} so far. ` : ''}
-            {!closed && voted ? 'You can change your vote until it closes. ' : ''}
-            {!closed && !voted ? 'Tap an option to vote. ' : ''}
+            {!closed && voted && !resultsOnly ? 'You can change your vote until it closes. ' : ''}
+            {!closed && !voted && !resultsOnly ? 'Tap an option to vote. ' : ''}
             {r && !r.visible ? 'Results appear when voting closes. ' : ''}
             {r?.visible && isCommissioner && !closed && poll.showResults === 'afterClose' ? 'Only you can see these live results. ' : ''}
+            {closed && showTally ? 'Final results.' : ''}
             {poll.anonymous ? 'Votes are anonymous: nobody, including the commissioner, can see who voted for what.' : ''}
           </>
         )}
       </Box>
-      {r?.voters && r.voters.length > 0 && (
+      {showVoters && r?.voters && r.voters.length > 0 && (
         <Box sx={{ mt: 1, fontSize: 12, color: color.muted }}>
           {r.voters.map(v => `${v.email.split('@')[0]}: ${poll.options.find(o => o.id === v.optionId)?.label ?? '?'}`).join(' · ')}
         </Box>

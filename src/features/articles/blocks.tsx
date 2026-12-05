@@ -2,7 +2,7 @@
 // Block library for league updates. Each block is a Puck component: `fields` is the form the
 // commissioner fills in, `render` is how it looks on the site. Rendering uses the site's own tokens,
 // so articles match the rest of the design. Add new blocks here and they appear in the editor.
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import type { Config, Data } from '@puckeditor/core';
 import type { Team } from '../../lib/league';
@@ -10,6 +10,7 @@ import { color, font } from '../../theme/tokens';
 import { Tag, TeamAvatar } from '../../ui';
 import { colorField, imageField } from './fields';
 import PollCard from '../polls/PollCard';
+import { formatRemaining } from '../polls/time';
 import { usePolls } from '../polls/usePolls';
 
 export type AwardItem = { manager: string; subtitle: string; amount: string; winner: boolean };
@@ -54,8 +55,8 @@ export type BlockProps = {
     history: Array<{ year: string; text: string }>;
     body: ReactNode;
   };
-  ClosingCard: { text: string; sub: string; bgColor: string; textColor: string };
-  Poll: { pollId: string };
+  ClosingCard: { text: string; sub: string; bgColor: string; textColor: string; countdownPollId: string };
+  Poll: { pollId: string; mode: string };
 };
 
 export type ArticleData = Data;
@@ -76,12 +77,28 @@ export function parseArticle(json: unknown): ArticleData {
 const displayText = { fontFamily: font.display, fontWeight: 400, textTransform: 'uppercase', lineHeight: 1.05 } as const;
 
 /** A league poll embedded in an update. Only signed-in members can vote; others see a prompt to log in. */
-function EmbeddedPoll({ pollId }: { pollId: string }) {
+function EmbeddedPoll({ pollId, mode }: { pollId: string; mode: string }) {
   const polls = usePolls();
   const poll = polls.data?.find(p => p.id === pollId.trim());
   if (!pollId.trim()) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>Choose a poll: paste its Poll ID from Admin &gt; Polls.</Box>;
   if (!poll) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>{polls.isLoading ? 'Loading poll…' : 'Poll not available. Log in as a league member to see it.'}</Box>;
-  return <Box sx={{ my: 2 }}><PollCard poll={poll} /></Box>;
+  return <Box sx={{ my: 2 }}><PollCard poll={poll} resultsOnly={mode === 'results'} /></Box>;
+}
+
+/** Replaces {time} in a line with the time left on a poll, counting down live ("2d 23h", "4m 09s"; "now closed" at the end). */
+function CountdownText({ text, pollId }: { text: string; pollId: string }) {
+  const polls = usePolls(!!pollId.trim());
+  const poll = polls.data?.find(p => p.id === pollId.trim());
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!poll) return;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [poll]);
+  if (!text.includes('{time}')) return <>{text}</>;
+  if (!poll) return <>{text.replace('{time}', '…')}</>;
+  const ms = (poll.closedAt?.toMillis() ?? poll.deadline.toMillis()) - now;
+  return <>{ms <= 0 || poll.closedAt ? 'The poll is now closed.' : text.replace('{time}', formatRemaining(ms))}</>;
 }
 
 function ManagerChip({ team, fallback, size = 52 }: { team?: Team; fallback: string; size?: number }) {
@@ -633,18 +650,21 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
 
       Poll: {
         label: 'League poll',
-        defaultProps: { pollId: '' },
-        fields: { pollId: { type: 'text', label: 'Poll ID (from Admin > Polls)' } },
-        render: ({ pollId }) => <EmbeddedPoll pollId={pollId} />,
+        defaultProps: { pollId: '', mode: 'vote' },
+        fields: {
+          pollId: { type: 'text', label: 'Poll ID (from Admin > Polls)' },
+          mode: { type: 'radio', label: 'Show', options: [{ label: 'Voting (turns into results when it closes)', value: 'vote' }, { label: 'Results only', value: 'results' }] },
+        },
+        render: ({ pollId, mode }) => <EmbeddedPoll pollId={pollId} mode={mode ?? 'vote'} />,
       },
 
       ClosingCard: {
         label: 'Closing card',
-        defaultProps: { text: 'This was a long one, who’s made it to the bottom?', sub: '', bgColor: '', textColor: '' },
-        fields: { text: { type: 'text', label: 'Line' }, sub: { type: 'text', label: 'Small print' }, bgColor: colorField('Background color'), textColor: colorField('Text color') },
-        render: ({ text, sub, bgColor, textColor }) => (
+        defaultProps: { text: 'This was a long one, who’s made it to the bottom?', sub: '', bgColor: '', textColor: '', countdownPollId: '' },
+        fields: { text: { type: 'text', label: 'Line (use {time} for a live poll countdown)' }, countdownPollId: { type: 'text', label: 'Poll ID for the countdown (optional)' }, sub: { type: 'text', label: 'Small print' }, bgColor: colorField('Background color'), textColor: colorField('Text color') },
+        render: ({ text, sub, bgColor, textColor, countdownPollId }) => (
           <Box sx={{ background: bgColor || color.green, color: textColor || color.ground, borderRadius: '24px', p: 3, textAlign: 'center', my: 4 }}>
-            <Box sx={{ ...displayText, fontSize: { xs: 24, md: 32 } }}>{text}</Box>
+            <Box sx={{ ...displayText, fontSize: { xs: 24, md: 32 } }}><CountdownText text={text} pollId={countdownPollId ?? ''} /></Box>
             {sub && <Box sx={{ mt: 1, fontWeight: 700, fontSize: 14 }}>{sub}</Box>}
           </Box>
         ),

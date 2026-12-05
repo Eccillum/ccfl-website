@@ -83,7 +83,7 @@ export default function AdminPolls() {
         <Box sx={{ display: 'grid', gap: 2 }}>
           {polls.data?.map(p => (
             <Box key={p.id}>
-              <PollCard poll={p} onClose={() => { if (window.confirm('Close this poll now? Owners will no longer be able to vote.')) close.mutate(p.id); }} onDelete={() => { if (window.confirm('Delete this poll and its question? This cannot be undone.')) remove.mutate(p.id); }} />
+              <PollCard poll={p} showVoters onClose={() => { if (window.confirm('Close this poll now? Owners will no longer be able to vote.')) close.mutate(p.id); }} onDelete={() => { if (window.confirm('Delete this poll and its question? This cannot be undone.')) remove.mutate(p.id); }} />
               <Box sx={{ fontSize: 11, color: color.muted, mt: 0.5, px: 1 }}>Poll ID <code>{p.id}</code> (paste it into a Poll block to embed in an update)</Box>
             </Box>
           ))}

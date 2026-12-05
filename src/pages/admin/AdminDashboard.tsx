@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
 import { formatDate, type NewsItem } from '../../features/content';
+import { usePolls } from '../../features/polls/usePolls';
+import { isPollClosed } from '../../features/polls/store';
 import { useContent } from '../../hooks/useContent';
 import { useCurrentLeague, useLeagueTeams } from '../../hooks/useSleeper';
 import { isFirebaseConfigured } from '../../lib/firebase';
@@ -42,6 +44,9 @@ export default function AdminDashboard() {
   const users = useQuery({ queryKey: ['admin', 'approved'], queryFn: listApprovedUsers, enabled: isFirebaseConfigured, retry: false });
   const requests = useQuery({ queryKey: ['admin', 'requests'], queryFn: listSignupRequests, enabled: isFirebaseConfigured, retry: false });
   const news = useContent<NewsItem>('news', []);
+  const polls = usePolls();
+  const openPolls = (polls.data ?? []).filter(p => !isPollClosed(p)).length;
+  const drafts = news.items.filter(n => n.draft).length;
 
   const pending = (requests.data ?? []).filter(r => r.status === 'pending').length;
   const posts = [...news.items].sort((a, b) => b.date.localeCompare(a.date));
@@ -64,8 +69,12 @@ export default function AdminDashboard() {
       <SectionTitle>Quick actions</SectionTitle>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: '14px' }}>
         <Tile to="/admin/updates" label="Post an update" icon="chat" />
+        <Tile to="/admin/polls" label="Polls" icon="bars" isNew />
+        <Tile to="/admin/reads" label="Reads" icon="list" />
         <Tile to="/admin/users" label="Users" icon="users" />
+        <Tile to="/admin/league" label="League" icon="gear" />
         <Tile to="/admin/labs" label="Labs" icon="bolt" />
+        {hasFlag('rivalry') && <Tile to="/rivalry" label="Rivalry Week" icon="swords" />}
         {hasFlag('cap') && <Tile to="/cap" label="Cap & Contracts" icon="coin" isNew />}
       </Box>
 
@@ -75,6 +84,8 @@ export default function AdminDashboard() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <Item ok={pending === 0} text={pending ? `${pending} sign-up request${pending > 1 ? 's' : ''} waiting` : 'No sign-up requests waiting'} to="/admin/users" action={pending ? 'Review' : 'Open'} />
             <Item ok={!stale} text={daysSince === undefined ? 'No updates published yet' : stale ? `Last update was ${daysSince} days ago` : 'An update went out this week'} to="/admin/updates" action="Write" />
+            <Item ok text={openPolls ? `${openPolls} poll${openPolls > 1 ? 's' : ''} open for voting` : 'No polls open'} to="/admin/polls" action={openPolls ? 'View' : 'New'} />
+            {drafts > 0 && <Item text={`${drafts} draft update${drafts > 1 ? 's' : ''} not published`} to="/admin/updates" action="Open" />}
             {hasFlag('cap') && <Item ok text="Trades and contracts" to="/cap" />}
             {!isFirebaseConfigured && <Item text="Firebase is not configured, so nothing can be saved" to="/admin/league" action="Check" />}
           </Box>

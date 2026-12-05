@@ -6,6 +6,7 @@ import { ARTICLE_WIDTH, buildConfig, parseArticle } from '../features/articles/b
 import { formatDate, type NewsItem } from '../features/content';
 import { useContent } from '../hooks/useContent';
 import { useAuth } from '../auth/AuthContext';
+import { useRecordRead } from '../features/reads/useRecordRead';
 import { useCurrentLeague, useLeagueTeams } from '../hooks/useSleeper';
 import { color, font } from '../theme/tokens';
 import { DisplayTitle, EmptyState, Loading, Pill, Tag } from '../ui';
@@ -20,6 +21,7 @@ export default function UpdateArticle() {
   const item = items.find(n => n.id === id);
   const config = useMemo(() => buildConfig(teams.data?.teams ?? []), [teams.data]);
   const data = useMemo(() => parseArticle(item?.blocksJson), [item]);
+  useRecordRead(item?.id, !!item && !item.draft);
 
   if (isLoading || teams.isLoading) return <Loading />;
   if (!item || (item.draft && !isCommissioner)) return <EmptyState>That update doesn&apos;t exist. <Pill size="sm" to="/updates">Back to updates</Pill></EmptyState>;

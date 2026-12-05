@@ -88,6 +88,22 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['flags', 'updatedAt']);
     }
 
+    // Read tracking for updates: a member logs their own first read (create only, never edited);
+    // owners can read their own, commissioners read everyone's and manage reminders.
+    match /articleReads/{readId} {
+      allow read: if isCommissioner() || (signedIn() && (resource == null || resource.data.email == email()));
+      allow create: if (isMember() || isCommissioner())
+        && request.resource.data.email == email()
+        && readId == request.resource.data.articleId + '__' + email()
+        && request.resource.data.keys().hasOnly(['articleId', 'email', 'displayName', 'rosterId', 'firstReadAt'])
+        && request.resource.data.firstReadAt == request.time;
+      allow update: if false;
+      allow delete: if isCommissioner();
+    }
+    match /articleNudges/{articleId} {
+      allow read, write: if isCommissioner();
+    }
+
     match /signupRequests/{requestId} {
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.email is string

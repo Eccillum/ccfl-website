@@ -31,6 +31,7 @@ const TeamOverview = lazy(() => import('./pages/cap/TeamOverview'));
 
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminUpdates = lazy(() => import('./pages/admin/AdminUpdates'));
+const AdminReads = lazy(() => import('./pages/admin/AdminReads'));
 const AdminUpdateEditor = lazy(() => import('./pages/admin/AdminUpdateEditor'));
 const Contracts = lazy(() => import('./pages/Contracts'));
 const ContractNegotiation = lazy(() => import('./pages/ContractNegotiation'));
@@ -67,7 +68,7 @@ export default function App() {
         <Route path="trophy-room" element={<TrophyRoom />} />
         <Route path="history" element={<History />} />
         <Route path="illustrations" element={<Illustrations />} />
-        <Route path="contracts" element={<ProtectedRoute requireMember requireFlag="contracts" />}>
+        <Route path="contracts" element={<ProtectedRoute requireMember requireFlag="cap" />}>
           <Route index element={<Contracts />} />
           <Route path=":playerId" element={<ContractNegotiation />} />
         </Route>
@@ -103,6 +104,7 @@ export default function App() {
           <Route index element={<AdminDashboard />} />
           <Route path="updates" element={<AdminUpdates />} />
           <Route path="updates/:id" element={<AdminUpdateEditor />} />
+          <Route path="reads" element={<AdminReads />} />
           <Route path="labs" element={<AdminLabs />} />
           <Route path="cap" element={<ProtectedRoute requireCommissioner requireFlag="cap" />}>
             <Route index element={<AdminCap />} />

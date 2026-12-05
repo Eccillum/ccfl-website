@@ -20,11 +20,10 @@ const FOOTER_LINKS = [
 ] as const;
 
 function AuthPills() {
-  const { user, ready, logout, isCommissioner, hasFlag } = useAuth();
+  const { user, ready, logout, isCommissioner } = useAuth();
   if (!ready) return null;
   return (
     <>
-      {hasFlag('contracts') && <Pill size="sm" to="/contracts">Contracts</Pill>}
       {isCommissioner && <Pill size="sm" to="/admin">Commissioner</Pill>}
       {user ? (
         <Pill size="sm" onClick={() => void logout()} title={user.email ?? undefined}>Log out</Pill>
@@ -36,6 +35,10 @@ function AuthPills() {
 }
 
 function Header() {
+  const { user, team, isCommissioner, hasFlag } = useAuth();
+  // Managers manage only their own team, so this shows for a signed-in account linked to a team.
+  // A commissioner with the flag on always sees it: the page lets them link themselves to preview.
+  const showMyTeam = hasFlag('cap') && !!user && (!!team || isCommissioner);
   return (
     <Box component="header" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.75, pt: 2.75, pb: 0.75 }}>
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', width: '100%', alignItems: 'center' }}>
@@ -43,11 +46,12 @@ function Header() {
         <Box component={RouterLink} to="/" aria-label="CCFL home">
           <LogoLockup />
         </Box>
-        <Box sx={{ display: 'flex', gap: 1.25, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 1.25, justifyContent: 'flex-end', flexWrap: 'wrap', alignSelf: 'start' }}>
           <AuthPills />
         </Box>
       </Box>
       <Box component="nav" aria-label="Main" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, justifyContent: 'center', mt: 0.75 }}>
+        {showMyTeam && <NavPill to="/contracts">My Team</NavPill>}
         {MAIN_NAV.map(item => (
           <NavPill key={item.to} to={item.to}>{item.label}</NavPill>
         ))}

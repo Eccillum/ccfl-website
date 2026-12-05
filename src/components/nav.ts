@@ -10,6 +10,7 @@ export const MAIN_NAV = [
 export const ADMIN_NAV = [
   { label: 'Dashboard', to: '/admin', end: true },
   { label: 'Updates', to: '/admin/updates' },
+  { label: 'Reads', to: '/admin/reads' },
   { label: 'League', to: '/admin/league' },
   { label: 'Users', to: '/admin/users' },
   { label: 'Cap', to: '/admin/cap', flag: 'cap' },

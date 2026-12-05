@@ -5,12 +5,7 @@ export const FLAGS = [
   {
     key: 'cap',
     label: 'Cap & Contracts',
-    description: 'Commissioner cap tool (Admin > Cap) runs on live Sleeper data. Manager pages (negotiation, rookies, trades) are still design mockups with sample numbers.',
-  },
-  {
-    key: 'contracts',
-    label: 'Manager Contracts page',
-    description: 'The Contracts button, a manager’s roster and contracts, the player overview and the negotiation page. Only you see it while this is on.',
+    description: 'The whole cap and contracts feature: the commissioner cap tool (Admin > Cap) on live Sleeper data, plus the manager Contracts page, player overview and negotiation. Only you see it while this is on.',
   },
 ] as const;
 

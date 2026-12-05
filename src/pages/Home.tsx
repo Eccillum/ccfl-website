@@ -24,6 +24,7 @@ const MENU: Array<{ label: string; icon: IconName; to: string }> = [
   { label: 'Draft', icon: 'cal', to: '/draft' },
   { label: 'Records', icon: 'bars', to: '/records' },
   { label: 'Polls', icon: 'chat', to: '/polls' },
+  { label: 'Questionnaires', icon: 'doc', to: '/questionnaires' },
   { label: 'Rivalry Week', icon: 'bolt', to: '/rivalry' },
   { label: 'Medals', icon: 'star', to: '/medals' },
   { label: 'Constitution', icon: 'doc', to: '/constitution' },

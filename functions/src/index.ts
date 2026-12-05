@@ -7,6 +7,7 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { acceptCounter, negotiate } from './negotiate';
 import { decideOption } from './option';
 import { castVote, pollResults } from './polls';
+import { submitQuestionnaire } from './questionnaires';
 import { refreshMarket } from './sleeper';
 
 initializeApp();
@@ -40,3 +41,6 @@ export const refreshMarketWeekly = onSchedule({ schedule: 'every tuesday 06:00',
 /** Polls: the browser never reads votes. These record one vote per member and return tallies only when allowed. */
 export const castPollVote = onCall({ memory: '256MiB', timeoutSeconds: 30 }, castVote);
 export const getPollResults = onCall({ memory: '256MiB', timeoutSeconds: 30 }, pollResults);
+
+/** Questionnaires: validate and record one submission per member. */
+export const submitQuestionnaireResponse = onCall({ memory: '256MiB', timeoutSeconds: 30 }, submitQuestionnaire);

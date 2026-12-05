@@ -70,6 +70,7 @@ export default function AdminDashboard() {
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: '14px' }}>
         <Tile to="/admin/updates" label="Post an update" icon="chat" />
         <Tile to="/admin/polls" label="Polls" icon="bars" isNew />
+        <Tile to="/admin/questionnaires" label="Questionnaires" icon="doc" isNew />
         <Tile to="/admin/reads" label="Reads" icon="list" />
         <Tile to="/admin/users" label="Users" icon="users" />
         <Tile to="/admin/league" label="League" icon="gear" />

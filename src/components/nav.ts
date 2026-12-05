@@ -13,6 +13,7 @@ export const ADMIN_NAV = [
   { label: 'Updates', to: '/admin/updates' },
   { label: 'Reads', to: '/admin/reads' },
   { label: 'Polls', to: '/admin/polls' },
+  { label: 'Surveys', to: '/admin/questionnaires' },
   { label: 'League', to: '/admin/league' },
   { label: 'Users', to: '/admin/users' },
   { label: 'Cap', to: '/admin/cap', flag: 'cap' },

@@ -16,6 +16,7 @@ const Draft = lazy(() => import('./pages/Draft'));
 const Records = lazy(() => import('./pages/Records'));
 const Rivalry = lazy(() => import('./pages/Rivalry'));
 const Polls = lazy(() => import('./pages/Polls'));
+const Questionnaires = lazy(() => import('./pages/Questionnaires'));
 const Medals = lazy(() => import('./pages/Medals'));
 const Constitution = lazy(() => import('./pages/Constitution'));
 const TrophyRoom = lazy(() => import('./pages/TrophyRoom'));
@@ -45,6 +46,7 @@ const AdminCapSettings = lazy(() => import('./pages/admin/AdminCapSettings'));
 const AdminLabs = lazy(() => import('./pages/admin/AdminLabs'));
 const AdminLeague = lazy(() => import('./pages/admin/AdminLeague'));
 const AdminPolls = lazy(() => import('./pages/admin/AdminPolls'));
+const AdminQuestionnaires = lazy(() => import('./pages/admin/AdminQuestionnaires'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 
 function RedirectProfile() {
@@ -70,6 +72,7 @@ export default function App() {
           <Route index element={<Rivalry />} />
         </Route>
         <Route path="polls" element={<Polls />} />
+        <Route path="questionnaires" element={<Questionnaires />} />
         <Route path="medals" element={<Medals />} />
         <Route path="constitution" element={<Constitution />} />
         <Route path="trophy-room" element={<TrophyRoom />} />
@@ -113,6 +116,7 @@ export default function App() {
           <Route path="updates/:id" element={<AdminUpdateEditor />} />
           <Route path="reads" element={<AdminReads />} />
           <Route path="polls" element={<AdminPolls />} />
+          <Route path="questionnaires" element={<AdminQuestionnaires />} />
           <Route path="labs" element={<AdminLabs />} />
           <Route path="cap" element={<ProtectedRoute requireCommissioner requireFlag="cap" />}>
             <Route index element={<AdminCap />} />

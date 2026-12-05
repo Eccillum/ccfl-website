@@ -1,41 +1,63 @@
 import Box from '@mui/material/Box';
+import { CHARTER, CHARTER_COMMISSIONERS, CHARTER_STATUS, type Clause } from '../features/constitution/charter';
 import { color, font } from '../theme/tokens';
-import { Card, DisplayTitle } from '../ui';
+import { Card, DisplayTitle, Label, Tag } from '../ui';
 
-const SECTIONS = [
-  { title: 'The League', body: 'Couch Coaching Football League, founded 2023. Twelve teams play dynasty on Sleeper, split into the AFC and the NFC with two divisions in each.' },
-  { title: 'The Schedule', body: 'Weeks 1–13 are the regular season. Week 4 is Rivalry Week: six out-of-conference games that cover all 12 teams. The rest of the slate mixes division, conference and non-conference games.' },
-  { title: 'Playoffs', body: 'Starts Week 14. Each conference sends its two division winners plus a wild card. Seed 1 gets a bye, seed 2 hosts seed 3 in Round 1 (Week 14), then the conference finals (Week 15). The championship is a two-week game played in Weeks 16 and 17, and the winner is whoever has the most combined points over the two weeks.' },
-  { title: 'Toilet Bowl', body: 'Teams that miss the playoffs play their own bracket in the same format. The winner earns the trophy nobody wants.' },
-  { title: 'Rosters', body: 'Three IR slots and a taxi squad. A taxi rookie must be promoted or released before his second season starts.' },
-  { title: 'Trades', body: 'Trades are made in Sleeper and sit in a 48-hour review with veto votes off. During the review the commissioner checks the deal for cap compliance and approves or rejects it. Cap space cannot be traded; picks can go up to three years out.' },
-  { title: 'Salary Cap', body: 'Draft rules, under review: $200M cap, numeric-only offers, and FAAB claims are the right to negotiate. If a contract falls through, the FAAB is gone and the player returns to the pool.' },
-  { title: 'Commissioners', body: 'Two commissioners run the league. Either can act, and both are pinged on every compliance, trade or contract alert.' },
-];
+function ClauseView({ c }: { c: Clause }) {
+  return (
+    <Box id={`c-${c.n}`} sx={{ display: 'flex', gap: 1.5, ml: c.sub ? { xs: 2, md: 4 } : 0, scrollMarginTop: '16px' }}>
+      <Box sx={{ flex: 'none', minWidth: 44, fontFamily: font.display, fontSize: 17, color: color.gold, pt: '2px' }}>{c.n}</Box>
+      <Box sx={{ minWidth: 0 }}>
+        <Box sx={{ lineHeight: 1.6 }}>
+          <Box component="span" sx={{ fontWeight: 800 }}>{c.title}.</Box> {c.body}
+        </Box>
+        {c.table && (
+          <Box sx={{ mt: 1.25, background: color.card2, borderRadius: '14px', p: 1.5 }}>
+            <Label>{c.table.caption}</Label>
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(120px, auto) minmax(0, 1fr)', columnGap: 2, rowGap: 0.5, mt: 0.75, fontSize: 14 }}>
+              {c.table.rows.map(([k, v]) => (
+                <Box key={k} sx={{ display: 'contents' }}>
+                  <Box sx={{ color: color.muted, fontWeight: 700 }}>{k}</Box>
+                  <Box>{v}</Box>
+                </Box>
+              ))}
+            </Box>
+          </Box>
+        )}
+      </Box>
+    </Box>
+  );
+}
 
 export default function Constitution() {
   return (
     <>
       <DisplayTitle>CONSTITUTION</DisplayTitle>
+      <Box sx={{ textAlign: 'center', mt: 1.5 }}>
+        <Tag tone="gold">{CHARTER_STATUS}</Tag>
+        <Box sx={{ mt: 1, fontSize: 13, color: color.muted }}>Commissioners: {CHARTER_COMMISSIONERS}. Replaces the 2025 Charter if approved under section 1.6.</Box>
+      </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '230px minmax(0, 1fr)' }, gap: 3, mt: 4, alignItems: 'start' }}>
-        <Card tone="card2" flat sx={{ position: { md: 'sticky' }, top: 16 }} component="nav" aria-label="Constitution sections">
+        <Card tone="card2" flat sx={{ position: { md: 'sticky' }, top: 16 }} component="nav" aria-label="Constitution articles">
           <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
-            {SECTIONS.map((s, i) => (
-              <Box component="li" key={s.title}>
-                <Box component="a" href={`#sec-${i + 1}`} sx={{ display: 'block', py: 0.75, px: 1.25, borderRadius: '10px', fontWeight: 800, fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', '&:hover': { background: color.row, color: color.gold } }}>
-                  {i + 1}. {s.title}
+            {CHARTER.map(a => (
+              <Box component="li" key={a.numeral}>
+                <Box component="a" href={`#art-${a.numeral}`} sx={{ display: 'block', py: 0.75, px: 1.25, borderRadius: '10px', fontWeight: 800, fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', '&:hover': { background: color.row, color: color.gold } }}>
+                  {a.archived ? `Archived · ${a.title}` : `${a.numeral}. ${a.title}`}
                 </Box>
               </Box>
             ))}
           </Box>
         </Card>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          {SECTIONS.map((s, i) => (
-            <Card key={s.title} id={`sec-${i + 1}`} component="section" sx={{ scrollMarginTop: '16px', display: 'flex', gap: 2.25, alignItems: 'flex-start' }}>
-              <Box sx={{ flex: 'none', width: 44, height: 44, borderRadius: '50%', display: 'grid', placeItems: 'center', background: color.gold, color: color.ground, fontFamily: font.display, fontSize: 22 }}>{i + 1}</Box>
-              <Box>
-                <Box component="h2" sx={{ m: '0 0 6px', fontFamily: font.display, fontWeight: 400, fontSize: 26, textTransform: 'uppercase' }}>{s.title}</Box>
-                <Box sx={{ lineHeight: 1.6, color: color.cream }}>{s.body}</Box>
+          {CHARTER.map(a => (
+            <Card key={a.numeral} id={`art-${a.numeral}`} component="section" sx={{ scrollMarginTop: '16px', opacity: a.archived ? 0.8 : 1 }}>
+              <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 1.5, mb: 1.75 }}>
+                <Box sx={{ fontFamily: font.display, fontSize: 18, color: color.muted, letterSpacing: '0.08em' }}>{a.archived ? 'ARCHIVED' : `ARTICLE ${a.numeral}`}</Box>
+                <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: 26, textTransform: 'uppercase' }}>{a.title}</Box>
+              </Box>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+                {a.clauses.map(c => <ClauseView key={c.n} c={c} />)}
               </Box>
             </Card>
           ))}

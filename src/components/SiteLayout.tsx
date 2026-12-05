@@ -12,6 +12,7 @@ const FOOTER_LINKS = [
   { label: 'Updates', to: '/updates' },
   { label: 'Records', to: '/records' },
   { label: 'The Draft', to: '/draft' },
+  { label: 'Polls', to: '/polls' },
   { label: 'Rivalry Week', to: '/rivalry' },
   { label: 'Medals', to: '/medals' },
   { label: 'Constitution', to: '/constitution' },
@@ -61,11 +62,12 @@ function Header() {
 }
 
 function Footer() {
+  const { hasFlag } = useAuth();
   return (
     <Box component="footer" sx={{ mt: 4.25, background: color.footer, borderRadius: '26px', px: { xs: 2.5, md: 3.75 }, py: 3.25 }}>
       <Box sx={{ borderTop: `3px dashed ${color.line}`, mb: 2.5 }} />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, auto)', sm: 'repeat(3, auto)', md: 'repeat(5, auto)' }, gap: '16px 28px', justifyContent: 'space-between' }}>
-        {FOOTER_LINKS.map(l => (
+        {FOOTER_LINKS.filter(l => l.to !== '/rivalry' || hasFlag('rivalry')).map(l => (
           <Box key={l.to} component={RouterLink} to={l.to} sx={{ fontFamily: font.display, fontSize: 14, letterSpacing: '0.08em', textTransform: 'uppercase', '&:hover': { color: color.gold } }}>
             {l.label}
           </Box>

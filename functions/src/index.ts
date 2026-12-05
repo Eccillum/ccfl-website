@@ -6,6 +6,7 @@ import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { acceptCounter, negotiate } from './negotiate';
 import { decideOption } from './option';
+import { castVote, pollResults } from './polls';
 import { refreshMarket } from './sleeper';
 
 initializeApp();
@@ -35,3 +36,7 @@ export const refreshMarketNow = onCall({ memory: '1GiB', timeoutSeconds: 300 }, 
 export const refreshMarketWeekly = onSchedule({ schedule: 'every tuesday 06:00', timeZone: 'America/New_York', memory: '1GiB', timeoutSeconds: 300 }, async () => {
   await refreshMarket();
 });
+
+/** Polls: the browser never reads votes. These record one vote per member and return tallies only when allowed. */
+export const castPollVote = onCall({ memory: '256MiB', timeoutSeconds: 30 }, castVote);
+export const getPollResults = onCall({ memory: '256MiB', timeoutSeconds: 30 }, pollResults);

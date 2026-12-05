@@ -89,7 +89,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
     return p ? [{ season: s.season, pick: p, team: s.teams.find(t => t.rosterId === p.roster_id) }] : [];
   }).reverse(), [data]);
 
-  const groups = useMemo(() => data.flatMap(s => s.drafts.filter(d => d.picks.length > 0).map(d => ratePicks(s.season, d.picks.filter(p => p.metadata.position !== 'DEF').sort((a, b) => a.pick_no - b.pick_no), points))).filter(g => g.length > 0), [data, points]);
+  const groups = useMemo(() => data.flatMap(s => s.drafts.filter(d => d.picks.length > 0).map(d => ratePicks(s.season, d.picks.filter(p => p.metadata.position !== 'DEF' && p.metadata.position !== 'K').sort((a, b) => a.pick_no - b.pick_no), points))).filter(g => g.length > 0), [data, points]);
   const rated = useMemo(() => groups.flat(), [groups]);
   const teamOf = (r: RatedPick) => data.find(s => s.season === r.season)?.teams.find(t => t.rosterId === r.pick.roster_id);
   const perRoundOf = (r: RatedPick) => Number(data.find(s => s.season === r.season)?.drafts.find(d => d.picks.includes(r.pick))?.draft.settings.teams) || 12;
@@ -118,7 +118,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
     const raw: Array<{ team: Team; season: string; avg: number }> = [];
     for (const s of data) for (const d of s.drafts) {
       if (d.draft.type === 'auction' || d.picks.length === 0) continue; // auction pick order is nomination order
-      const rows = ratePicks(s.season, d.picks.filter(p => p.metadata.position !== 'DEF').sort((a, b) => a.pick_no - b.pick_no), points);
+      const rows = ratePicks(s.season, d.picks.filter(p => p.metadata.position !== 'DEF' && p.metadata.position !== 'K').sort((a, b) => a.pick_no - b.pick_no), points);
       const by = new Map<number, number[]>();
       for (const r of rows) by.set(r.pick.roster_id, [...(by.get(r.pick.roster_id) ?? []), r.rating]);
       for (const [rosterId, ratings] of by) {

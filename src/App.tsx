@@ -15,6 +15,7 @@ const UpdateArticle = lazy(() => import('./pages/UpdateArticle'));
 const Draft = lazy(() => import('./pages/Draft'));
 const Records = lazy(() => import('./pages/Records'));
 const Rivalry = lazy(() => import('./pages/Rivalry'));
+const Polls = lazy(() => import('./pages/Polls'));
 const Medals = lazy(() => import('./pages/Medals'));
 const Constitution = lazy(() => import('./pages/Constitution'));
 const TrophyRoom = lazy(() => import('./pages/TrophyRoom'));
@@ -43,6 +44,7 @@ const AdminCapRookies = lazy(() => import('./pages/admin/AdminCapRookies'));
 const AdminCapSettings = lazy(() => import('./pages/admin/AdminCapSettings'));
 const AdminLabs = lazy(() => import('./pages/admin/AdminLabs'));
 const AdminLeague = lazy(() => import('./pages/admin/AdminLeague'));
+const AdminPolls = lazy(() => import('./pages/admin/AdminPolls'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 
 function RedirectProfile() {
@@ -64,7 +66,10 @@ export default function App() {
         <Route path="updates/:id" element={<UpdateArticle />} />
         <Route path="draft" element={<Draft />} />
         <Route path="records" element={<Records />} />
-        <Route path="rivalry" element={<Rivalry />} />
+        <Route path="rivalry" element={<ProtectedRoute requireCommissioner requireFlag="rivalry" />}>
+          <Route index element={<Rivalry />} />
+        </Route>
+        <Route path="polls" element={<Polls />} />
         <Route path="medals" element={<Medals />} />
         <Route path="constitution" element={<Constitution />} />
         <Route path="trophy-room" element={<TrophyRoom />} />
@@ -107,6 +112,7 @@ export default function App() {
           <Route path="updates" element={<AdminUpdates />} />
           <Route path="updates/:id" element={<AdminUpdateEditor />} />
           <Route path="reads" element={<AdminReads />} />
+          <Route path="polls" element={<AdminPolls />} />
           <Route path="labs" element={<AdminLabs />} />
           <Route path="cap" element={<ProtectedRoute requireCommissioner requireFlag="cap" />}>
             <Route index element={<AdminCap />} />

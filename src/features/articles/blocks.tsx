@@ -8,13 +8,17 @@ import type { Config, Data } from '@puckeditor/core';
 import type { Team } from '../../lib/league';
 import { color, font } from '../../theme/tokens';
 import { Tag, TeamAvatar } from '../../ui';
+import { colorField, imageField } from './fields';
+import PollCard from '../polls/PollCard';
+import { usePolls } from '../polls/usePolls';
 
 export type AwardItem = { manager: string; subtitle: string; amount: string; winner: boolean };
 
 export type BlockProps = {
-  TitleBanner: { season: string; date: string; titleLead: string; titleAccent: string };
-  Prose: { headline: string; body: ReactNode };
-  SectionHeading: { text: string };
+  TitleBanner: { season: string; date: string; titleLead: string; titleAccent: string; leadColor: string; accentColor: string; bgColor: string; image: string };
+  Prose: { headline: string; body: ReactNode; textColor: string; headlineColor: string; size: string; align: string };
+  SectionHeading: { text: string; textColor: string; lineColor: string };
+  Image: { src: string; caption: string; width: string; align: string; rounded: boolean; link: string };
   AwardsList: { items: AwardItem[] };
   DotPot: { items: Array<{ manager: string; score: string; label: string }> };
   Callout: { eyebrow: string; number: string; body: string };
@@ -35,6 +39,8 @@ export type BlockProps = {
     imageUrl: string;
     manager: string;
     rows: Array<{ label: string; value: string; note: string }>;
+    bgColor: string;
+    textColor: string;
   };
   RivalryCard: {
     name: string;
@@ -48,7 +54,8 @@ export type BlockProps = {
     history: Array<{ year: string; text: string }>;
     body: ReactNode;
   };
-  ClosingCard: { text: string; sub: string };
+  ClosingCard: { text: string; sub: string; bgColor: string; textColor: string };
+  Poll: { pollId: string };
 };
 
 export type ArticleData = Data;
@@ -67,6 +74,15 @@ export function parseArticle(json: unknown): ArticleData {
 }
 
 const displayText = { fontFamily: font.display, fontWeight: 400, textTransform: 'uppercase', lineHeight: 1.05 } as const;
+
+/** A league poll embedded in an update. Only signed-in members can vote; others see a prompt to log in. */
+function EmbeddedPoll({ pollId }: { pollId: string }) {
+  const polls = usePolls();
+  const poll = polls.data?.find(p => p.id === pollId.trim());
+  if (!pollId.trim()) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>Choose a poll: paste its Poll ID from Admin &gt; Polls.</Box>;
+  if (!poll) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>{polls.isLoading ? 'Loading poll…' : 'Poll not available. Log in as a league member to see it.'}</Box>;
+  return <Box sx={{ my: 2 }}><PollCard poll={poll} /></Box>;
+}
 
 function ManagerChip({ team, fallback, size = 52 }: { team?: Team; fallback: string; size?: number }) {
   return <TeamAvatar team={team ?? { name: fallback || '?', avatarUrl: undefined }} size={size} radius={12} />;
@@ -93,7 +109,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
         }
       : {}),
     categories: {
-      layout: { title: 'Page layout', components: ['TitleBanner', 'SectionHeading', 'Prose', 'ClosingCard'] },
+      layout: { title: 'Page layout', components: ['TitleBanner', 'SectionHeading', 'Prose', 'Image', 'Poll', 'ClosingCard'] },
       weekly: { title: 'Weekly recap', components: ['Callout', 'AwardsList', 'DotPot', 'MatchupList', 'PowerRankings'] },
       season: { title: 'Playoffs & league news', components: ['PlayoffWatch', 'ChampionCard', 'TradeReport', 'RuleChange', 'RivalryBanner', 'RivalryCard'] },
       custom: { title: 'Build your own', components: ['CustomBlock'], defaultExpanded: true },
@@ -101,15 +117,19 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
     components: {
       TitleBanner: {
         label: 'Title banner',
-        defaultProps: { season: '2026 Season', date: '', titleLead: 'Week 13', titleAccent: 'Update' },
+        defaultProps: { season: '2026 Season', date: '', titleLead: 'Week 13', titleAccent: 'Update', leadColor: '', accentColor: '', bgColor: '', image: '' },
         fields: {
           season: { type: 'text', label: 'Badge' },
           date: { type: 'text', label: 'Date' },
           titleLead: { type: 'text', label: 'Title (white)' },
           titleAccent: { type: 'text', label: 'Title (green)' },
+          leadColor: colorField('First part color (default white)'),
+          accentColor: colorField('Second part color (default green)'),
+          bgColor: colorField('Banner background color'),
+          image: imageField('Background image (optional)'),
         },
-        render: ({ season, date, titleLead, titleAccent }) => (
-          <Box sx={{ background: color.card, border: `2.5px solid ${color.line}`, borderRadius: '24px', p: { xs: 2.5, md: 3.5 }, my: 2 }}>
+        render: ({ season, date, titleLead, titleAccent, leadColor, accentColor, bgColor, image }) => (
+          <Box sx={{ background: image ? `linear-gradient(rgba(18,19,22,0.55), rgba(18,19,22,0.8)), center / cover url("${image}")` : bgColor || color.card, border: `2.5px solid ${color.line}`, borderRadius: '24px', p: { xs: 2.5, md: 3.5 }, my: 2 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 1.5, flexWrap: 'wrap' }}>
               <Box component="img" src="/logo.png" alt="CCFL" sx={{ height: { xs: 64, md: 88 }, width: 'auto', display: 'block' }} />
               <Box sx={{ textAlign: 'right' }}>
@@ -117,8 +137,8 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
                 {date && <Box sx={{ mt: 0.75, fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', color: color.muted, textTransform: 'uppercase' }}>{date}</Box>}
               </Box>
             </Box>
-            <Box component="h2" sx={{ ...displayText, m: 0, mt: { xs: 3, md: 5 }, fontSize: { xs: 38, md: 64 }, letterSpacing: '0.02em' }}>
-              {titleLead} <Box component="span" sx={{ color: color.green }}>{titleAccent}</Box>
+            <Box component="h2" sx={{ ...displayText, m: 0, mt: { xs: 3, md: 5 }, fontSize: { xs: 38, md: 64 }, letterSpacing: '0.02em', ...(leadColor ? { color: leadColor } : {}) }}>
+              {titleLead} <Box component="span" sx={{ color: accentColor || color.green }}>{titleAccent}</Box>
             </Box>
           </Box>
         ),
@@ -126,27 +146,54 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
 
       Prose: {
         label: 'Text',
-        defaultProps: { headline: '', body: '<p>Start writing…</p>' },
+        defaultProps: { headline: '', body: '<p>Start writing…</p>', textColor: '', headlineColor: '', size: 'm', align: 'left' },
         fields: {
           headline: { type: 'text', label: 'Headline (optional)' },
+          headlineColor: colorField('Headline color'),
           body: { type: 'richtext', label: 'Body' },
+          textColor: colorField('Body text color'),
+          size: { type: 'radio', label: 'Text size', options: [{ label: 'Small', value: 's' }, { label: 'Normal', value: 'm' }, { label: 'Large', value: 'l' }] },
+          align: { type: 'radio', label: 'Alignment', options: [{ label: 'Left', value: 'left' }, { label: 'Center', value: 'center' }] },
         },
-        render: ({ headline, body }) => (
-          <Box sx={{ my: 2.5, px: { xs: 0.5, md: 1.5 } }}>
-            {headline && <Box component="h3" sx={{ ...displayText, m: '0 0 12px', fontSize: { xs: 26, md: 36 } }}>{headline}</Box>}
-            <Box sx={{ lineHeight: 1.7, fontSize: 16, '& p': { m: '0 0 1em' }, '& a': { color: color.gold, textDecoration: 'underline' }, '& strong': { color: color.cream } }}>{body}</Box>
+        render: ({ headline, body, textColor, headlineColor, size, align }) => (
+          <Box sx={{ my: 2.5, px: { xs: 0.5, md: 1.5 }, textAlign: align === 'center' ? 'center' : 'left' }}>
+            {headline && <Box component="h3" sx={{ ...displayText, m: '0 0 12px', fontSize: { xs: 26, md: 36 }, ...(headlineColor ? { color: headlineColor } : {}) }}>{headline}</Box>}
+            <Box sx={{ lineHeight: 1.7, fontSize: size === 's' ? 14 : size === 'l' ? 19 : 16, ...(textColor ? { color: textColor } : {}), '& p': { m: '0 0 1em' }, '& a': { color: color.gold, textDecoration: 'underline' }, '& strong': { color: textColor || color.cream } }}>{body}</Box>
           </Box>
         ),
       },
 
+      Image: {
+        label: 'Image / graphic',
+        defaultProps: { src: '', caption: '', width: 'full', align: 'center', rounded: true, link: '' },
+        fields: {
+          src: imageField('Image'),
+          caption: { type: 'text', label: 'Caption (optional)' },
+          width: { type: 'radio', label: 'Width', options: [{ label: 'Small', value: 'small' }, { label: 'Medium', value: 'medium' }, { label: 'Full', value: 'full' }] },
+          align: { type: 'radio', label: 'Alignment', options: [{ label: 'Left', value: 'left' }, { label: 'Center', value: 'center' }, { label: 'Right', value: 'right' }] },
+          rounded: { type: 'radio', label: 'Corners', options: [{ label: 'Rounded', value: true }, { label: 'Square', value: false }] },
+          link: { type: 'text', label: 'Link when clicked (optional)' },
+        },
+        render: ({ src, caption, width, align, rounded, link }) => {
+          if (!src) return <Box sx={{ my: 2, p: 3, border: `2px dashed ${color.line}`, borderRadius: '16px', color: color.muted, textAlign: 'center', fontSize: 13 }}>Upload an image or paste a link in the panel.</Box>;
+          const img = <Box component="img" src={src} alt={caption} sx={{ display: 'block', maxWidth: '100%', width: width === 'small' ? '35%' : width === 'medium' ? '65%' : '100%', height: 'auto', borderRadius: rounded ? '18px' : 0, mx: align === 'center' ? 'auto' : 0, ml: align === 'right' ? 'auto' : undefined }} />;
+          return (
+            <Box component="figure" sx={{ m: '16px 0' }}>
+              {link ? <Box component="a" href={link} target="_blank" rel="noopener noreferrer" sx={{ display: 'block' }}>{img}</Box> : img}
+              {caption && <Box component="figcaption" sx={{ mt: 1, fontSize: 13, color: color.muted, textAlign: align === 'left' ? 'left' : align === 'right' ? 'right' : 'center' }}>{caption}</Box>}
+            </Box>
+          );
+        },
+      },
+
       SectionHeading: {
         label: 'Section heading',
-        defaultProps: { text: 'Weekly Awards' },
-        fields: { text: { type: 'text', label: 'Heading' } },
-        render: ({ text }) => (
+        defaultProps: { text: 'Weekly Awards', textColor: '', lineColor: '' },
+        fields: { text: { type: 'text', label: 'Heading' }, textColor: colorField('Text color'), lineColor: colorField('Line color') },
+        render: ({ text, textColor, lineColor }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 4, mb: 2 }}>
-            <Box component="h3" sx={{ ...displayText, m: 0, fontSize: { xs: 22, md: 28 }, letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>{text}</Box>
-            <Box sx={{ flex: 1, borderTop: `3px solid ${color.cream}` }} />
+            <Box component="h3" sx={{ ...displayText, m: 0, fontSize: { xs: 22, md: 28 }, letterSpacing: '0.06em', whiteSpace: 'nowrap', ...(textColor ? { color: textColor } : {}) }}>{text}</Box>
+            <Box sx={{ flex: 1, borderTop: `3px solid ${lineColor || textColor || color.cream}` }} />
           </Box>
         ),
       },
@@ -465,7 +512,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
 
       CustomBlock: {
         label: 'Custom block (build your own)',
-        defaultProps: { tone: 'card', align: 'center', eyebrow: '', headline: 'Your headline', bigNumber: '', body: '', imageUrl: '', manager: '', rows: [] },
+        defaultProps: { tone: 'card', align: 'center', eyebrow: '', headline: 'Your headline', bigNumber: '', body: '', imageUrl: '', manager: '', rows: [], bgColor: '', textColor: '' },
         fields: {
           tone: { type: 'select', label: 'Look', options: [{ label: 'Dark card', value: 'card' }, { label: 'Outlined', value: 'outline' }, { label: 'Green', value: 'green' }, { label: 'Gold', value: 'gold' }, { label: 'Red', value: 'red' }] },
           align: { type: 'radio', label: 'Alignment', options: [{ label: 'Center', value: 'center' }, { label: 'Left', value: 'left' }] },
@@ -473,7 +520,9 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
           headline: { type: 'text', label: 'Headline (optional)' },
           bigNumber: { type: 'text', label: 'Big number or word (optional)' },
           manager: { type: 'select', label: 'Show a manager (optional)', options: managerOptions },
-          imageUrl: { type: 'text', label: 'Image URL (optional)' },
+          imageUrl: imageField('Image (optional)'),
+          bgColor: colorField('Background color (overrides Look)'),
+          textColor: colorField('Text color'),
           body: { type: 'textarea', label: 'Text (optional)' },
           rows: {
             type: 'array',
@@ -483,11 +532,11 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
             arrayFields: { label: { type: 'text', label: 'Label' }, value: { type: 'text', label: 'Value' }, note: { type: 'text', label: 'Note' } },
           },
         },
-        render: ({ tone, align, eyebrow, headline, bigNumber, body, imageUrl, manager, rows }) => {
-          const solid = tone === 'green' || tone === 'gold' || tone === 'red';
-          const bg = tone === 'green' ? color.green : tone === 'gold' ? color.gold : tone === 'red' ? color.red : tone === 'outline' ? 'transparent' : color.card;
-          const fg = solid ? color.ground : color.cream;
-          const sub = solid ? 'rgba(0,0,0,0.65)' : color.muted;
+        render: ({ tone, align, eyebrow, headline, bigNumber, body, imageUrl, manager, rows, bgColor, textColor }) => {
+          const solid = !bgColor && (tone === 'green' || tone === 'gold' || tone === 'red');
+          const bg = bgColor || (tone === 'green' ? color.green : tone === 'gold' ? color.gold : tone === 'red' ? color.red : tone === 'outline' ? 'transparent' : color.card);
+          const fg = textColor || (solid ? color.ground : color.cream);
+          const sub = textColor || (solid ? 'rgba(0,0,0,0.65)' : color.muted);
           const team = byId.get(manager);
           const left = align === 'left';
           return (
@@ -534,7 +583,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
           managerB: { type: 'select', label: 'Manager (right)', options: managerOptions },
           recordB: { type: 'text', label: 'Right record · seed' },
           trophyName: { type: 'text', label: 'Trophy name' },
-          trophyImageUrl: { type: 'text', label: 'Trophy image URL' },
+          trophyImageUrl: imageField('Trophy image'),
           series: { type: 'text', label: 'Series (e.g. Anthony leads 2-0)' },
           history: {
             type: 'array',
@@ -582,12 +631,19 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
         },
       },
 
+      Poll: {
+        label: 'League poll',
+        defaultProps: { pollId: '' },
+        fields: { pollId: { type: 'text', label: 'Poll ID (from Admin > Polls)' } },
+        render: ({ pollId }) => <EmbeddedPoll pollId={pollId} />,
+      },
+
       ClosingCard: {
         label: 'Closing card',
-        defaultProps: { text: 'This was a long one, who’s made it to the bottom?', sub: '' },
-        fields: { text: { type: 'text', label: 'Line' }, sub: { type: 'text', label: 'Small print' } },
-        render: ({ text, sub }) => (
-          <Box sx={{ background: color.green, color: color.ground, borderRadius: '24px', p: 3, textAlign: 'center', my: 4 }}>
+        defaultProps: { text: 'This was a long one, who’s made it to the bottom?', sub: '', bgColor: '', textColor: '' },
+        fields: { text: { type: 'text', label: 'Line' }, sub: { type: 'text', label: 'Small print' }, bgColor: colorField('Background color'), textColor: colorField('Text color') },
+        render: ({ text, sub, bgColor, textColor }) => (
+          <Box sx={{ background: bgColor || color.green, color: textColor || color.ground, borderRadius: '24px', p: 3, textAlign: 'center', my: 4 }}>
             <Box sx={{ ...displayText, fontSize: { xs: 24, md: 32 } }}>{text}</Box>
             {sub && <Box sx={{ mt: 1, fontWeight: 700, fontSize: 14 }}>{sub}</Box>}
           </Box>

@@ -1,3 +1,4 @@
+import { useAuth } from '../../auth/AuthContext';
 import PresenceDot from '../presence/PresenceDot';
 import { useOwnerPresence } from '../presence/useOwnerPresence';
 import { useState, type ReactNode } from 'react';
@@ -76,13 +77,14 @@ const ACTIONS: Array<{ label: string; icon: IconName; to: string }> = [
 
 export function ProfileHeader({ team }: { team: Team }) {
   const owner = useOwnerPresence(team.rosterId);
+  const { hasFlag } = useAuth();
   return (
     <Box sx={{ textAlign: 'center' }}>
       <Box component="h1" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 34, md: 56 }, letterSpacing: '0.02em', textTransform: 'uppercase', pb: 1.5, borderBottom: `4px solid ${color.line}`, maxWidth: 520, mx: 'auto' }}>
         {team.short}
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5, mt: 2.5 }}>
-        {ACTIONS.map(a => (
+        {ACTIONS.filter(a => a.to !== '/rivalry' || hasFlag('rivalry')).map(a => (
           <Box key={a.label} component={RouterLink} to={a.to} sx={{ textAlign: 'center', '&:hover .tile': { background: color.cream, '& svg': { stroke: color.ground } } }}>
             <Box className="tile" sx={{ width: 64, height: 64, border: `2px solid ${color.line}`, borderRadius: '16px', display: 'grid', placeItems: 'center', background: color.card, mx: 'auto' }}>
               <Icon name={a.icon} size={30} stroke={color.muted} />

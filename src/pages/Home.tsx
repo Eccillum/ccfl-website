@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useAuth } from '../auth/AuthContext';
 import Box from '@mui/material/Box';
 import { Link } from 'react-router-dom';
 import { useChampions } from '../features/champions/useChampions';
@@ -22,6 +23,7 @@ const MENU: Array<{ label: string; icon: IconName; to: string }> = [
   { label: 'Updates', icon: 'chat', to: '/updates' },
   { label: 'Draft', icon: 'cal', to: '/draft' },
   { label: 'Records', icon: 'bars', to: '/records' },
+  { label: 'Polls', icon: 'chat', to: '/polls' },
   { label: 'Rivalry Week', icon: 'bolt', to: '/rivalry' },
   { label: 'Medals', icon: 'star', to: '/medals' },
   { label: 'Constitution', icon: 'doc', to: '/constitution' },
@@ -108,6 +110,7 @@ function LatestNews() {
 }
 
 export default function Home() {
+  const { hasFlag } = useAuth();
   const { leagueId, season, week: nflWeek } = useCurrentLeague();
   const [picked, setPicked] = useState<number>();
   const teamsQuery = useLeagueTeams(leagueId);
@@ -150,7 +153,7 @@ export default function Home() {
 
             <Box sx={{ mt: 2.75 }}><PillBar title="MENU" /></Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: '14px' }}>
-              {MENU.map(m => <Tile key={m.to} {...m} />)}
+              {MENU.filter(m => m.to !== '/rivalry' || hasFlag('rivalry')).map(m => <Tile key={m.to} {...m} />)}
             </Box>
 
             <Box sx={{ mt: 2.75 }}><PillBar title="POWER LINES" /></Box>

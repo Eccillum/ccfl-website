@@ -113,6 +113,25 @@ service cloud.firestore {
       allow read, write: if isCommissioner();
     }
 
+    // Polls: members read them, only the commissioner manages them. Votes are written by Cloud Functions only
+    // and never readable from a browser, so an anonymous poll can't be traced and results stay hidden until allowed.
+    // Ballots record only that someone voted (turnout), never what for.
+    match /polls/{pollId} {
+      allow read: if isMember() || isCommissioner();
+      allow create, delete: if isCommissioner();
+      allow update: if isCommissioner() && request.resource.data.anonymous == resource.data.anonymous;
+    }
+    match /pollBallots/{ballotId} {
+      allow read: if isCommissioner() || (signedIn() && resource.data.email == email());
+      allow write: if false;
+    }
+    match /pollVotes/{voteId} {
+      allow read, write: if false;
+    }
+    match /pollSecrets/{secretId} {
+      allow read, write: if false;
+    }
+
     match /signupRequests/{requestId} {
       allow create: if request.resource.data.status == 'pending'
         && request.resource.data.email is string

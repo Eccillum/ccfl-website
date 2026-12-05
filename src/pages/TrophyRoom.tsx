@@ -1,10 +1,11 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
 import { Link as RouterLink } from 'react-router-dom';
 import { FRANCHISES } from '../data/franchises';
 import { useChampions } from '../features/champions/useChampions';
 import { useMedals } from '../features/medals/useMedals';
 import Cabinet from '../features/trophy/Cabinet';
+import MedalsDialog from '../features/trophy/MedalsDialog';
 import { useAllSeasonTeams } from '../hooks/useSleeper';
 import type { Team } from '../lib/league';
 import { color, font } from '../theme/tokens';
@@ -12,6 +13,16 @@ import { ErrorState, Loading } from '../ui';
 
 const TINTS = ['#FF9F5A', '#E0383E', '#3E6FD1', '#3DDC97', '#FFC93C', '#B79CFF'];
 const initials = (t: Team) => t.short.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+
+const ICON_BOX = { width: 34, height: 34, borderRadius: '8px', background: '#E6E7EA', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform .15s', '&:hover': { transform: 'translateY(-2px)' } } as const;
+
+function IconButton({ onClick, label, children }: { onClick: () => void; label: string; children: React.ReactNode }) {
+  return (
+    <Box component="button" type="button" onClick={onClick} aria-label={label} title={label} sx={{ all: 'unset', cursor: 'pointer', ...ICON_BOX, '&:focus-visible': { outline: '2px solid #fff', outlineOffset: 2 } }}>
+      <svg width="22" height="22" viewBox="0 0 100 100" fill="none" stroke="#3A3A3D" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+    </Box>
+  );
+}
 
 function IconLink({ to, label, children }: { to: string; label: string; children: React.ReactNode }) {
   return (
@@ -25,6 +36,7 @@ export default function TrophyRoom() {
   const all = useAllSeasonTeams();
   const champs = useChampions();
   const { medals, isLoading: medalsLoading, error } = useMedals();
+  const [openTeam, setOpenTeam] = useState<Team | null>(null);
 
   const teams = useMemo(() => {
     const m = new Map<string, Team>();
@@ -51,11 +63,11 @@ export default function TrophyRoom() {
                   <Box component="span" sx={{ fontFamily: font.display, fontSize: 20, letterSpacing: '0.04em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.short}</Box>
                   <Box sx={{ display: 'flex', gap: 0.75, flex: 'none' }}>
                     <IconLink to="/champions" label="Champions"><rect x="22" y="28" width="56" height="50" rx="6" /><path d="M22 44h56M36 20v14M64 20v14" /></IconLink>
-                    <IconLink to="/medals" label="Medals"><path d="M32 22h36v22a18 18 0 0 1-36 0zM32 30h-10c0 12 6 18 12 18M68 30h10c0 12-6 18-12 18M50 62v12M38 78h24" /></IconLink>
+                    <IconButton onClick={() => setOpenTeam(t)} label={`${t.short} medals`}><path d="M32 22h36v22a18 18 0 0 1-36 0zM32 30h-10c0 12 6 18 12 18M68 30h10c0 12-6 18-12 18M50 62v12M38 78h24" /></IconButton>
                     <IconLink to={`/profiles/${t.id}`} label="Profile"><circle cx="50" cy="40" r="16" /><path d="M24 80c4-18 48-18 52 0" /></IconLink>
                   </Box>
                 </Box>
-                <Box component={RouterLink} to={`/profiles/${t.id}`} sx={{ display: 'block', transition: 'transform .15s', '&:hover': { transform: 'translateY(-3px)' } }}>
+                <Box>
                   <Cabinet team={t} titles={titles} runnerUps={runnerUps} medals={mine} jersey={initials(t)} tint={TINTS[i % TINTS.length]} index={i} />
                 </Box>
               </Box>
@@ -63,6 +75,7 @@ export default function TrophyRoom() {
           })}
         </Box>
       )}
+      {openTeam && <MedalsDialog team={openTeam} medals={(medals ?? []).filter(m => !m.provisional && m.team?.id === openTeam.id)} onClose={() => setOpenTeam(null)} />}
     </>
   );
 }

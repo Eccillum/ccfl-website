@@ -1,23 +1,15 @@
 import Box from '@mui/material/Box';
-import { useMutation } from '@tanstack/react-query';
 import { WEEK_12_ARTICLE, WEEK_12_META } from '../../features/articles/week12';
 import { CAP_FEATURE_ARTICLE, CAP_FEATURE_META } from '../../features/articles/capFeature';
-import { POLL_TEST_META, POLL_TEST_POLL, pollTestArticle } from '../../features/articles/pollTest';
-import { createPoll } from '../../features/polls/store';
 import { formatDate, type NewsItem } from '../../features/content';
 import { useContent, useContentMutations } from '../../hooks/useContent';
 import { color } from '../../theme/tokens';
-import { AdminPageHeader, Card, DataRow, EmptyState, ErrorState, Loading, Pill, Tag } from '../../ui';
+import { AdminPageHeader, Card, DataRow, EmptyState, ErrorState, Loading, Pill, Tag, useConfirm } from '../../ui';
 
 export default function AdminUpdates() {
+  const confirm = useConfirm();
   const { items, isSample, isLoading, error } = useContent<NewsItem & { blocksJson?: string }>('news');
   const { remove, create } = useContentMutations<Record<string, unknown>>('news');
-  const pollTest = useMutation({
-    mutationFn: async () => {
-      const pollId = await createPoll({ ...POLL_TEST_POLL, deadline: new Date(Date.now() + 3 * 86_400_000) });
-      return create.mutateAsync({ ...POLL_TEST_META, blocksJson: JSON.stringify(pollTestArticle(pollId)) });
-    },
-  });
   const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
 
   return (
@@ -30,18 +22,13 @@ export default function AdminUpdates() {
             {create.isPending ? 'Saving…' : 'Add the Caps & Contracts article (draft)'}
           </Pill>
         )}
-        {!isSample && !items.some(i => i.title === POLL_TEST_META.title) && (
-          <Pill disabled={pollTest.isPending} onClick={() => pollTest.mutate()}>
-            {pollTest.isPending ? 'Saving…' : 'Add the poll test update (draft)'}
-          </Pill>
-        )}
         {isSample && (
           <Pill disabled={create.isPending} onClick={() => create.mutate({ ...WEEK_12_META, blocksJson: JSON.stringify(WEEK_12_ARTICLE) })}>
             {create.isPending ? 'Posting…' : 'Post the Week 12 example'}
           </Pill>
         )}
       </Box>
-      {(create.error || pollTest.error) && <ErrorState error={create.error ?? pollTest.error} title="Could not post" />}
+      {create.error && <ErrorState error={create.error} title="Could not post" />}
       <Card>
         {isLoading ? <Loading /> : error ? <ErrorState error={error} /> : isSample ? <EmptyState>Nothing published yet.</EmptyState> : (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -61,7 +48,7 @@ export default function AdminUpdates() {
                     size="sm"
                     variant="danger"
                     disabled={remove.isPending}
-                    onClick={() => { if (window.confirm('Delete this update?')) remove.mutate(item.id); }}
+                    onClick={() => { void confirm({ message: 'Delete this update?', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate(item.id); }); }}
                   >
                     Delete
                   </Pill>

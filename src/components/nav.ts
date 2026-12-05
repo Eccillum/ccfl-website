@@ -5,7 +5,6 @@ export const MAIN_NAV = [
   { label: 'Updates', to: '/updates' },
   { label: 'Draft', to: '/draft' },
   { label: 'Records', to: '/records' },
-  { label: 'Polls', to: '/polls' },
 ] as const;
 
 export const ADMIN_NAV = [

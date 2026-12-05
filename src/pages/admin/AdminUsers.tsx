@@ -25,7 +25,7 @@ import PresenceDot from '../../features/presence/PresenceDot';
 import { listPresence } from '../../features/presence/store';
 import { color, font } from '../../theme/tokens';
 import EditUserDialog from './EditUserDialog';
-import { AdminPageHeader, Card, DataHead, DataRow, EmptyState, ErrorState, Label, Loading, Pill, Tag, TeamName } from '../../ui';
+import { AdminPageHeader, Card, DataHead, DataRow, EmptyState, ErrorState, Label, Loading, Pill, Tag, TeamName, useConfirm } from '../../ui';
 
 const COLS = 'minmax(190px,1.2fr) minmax(210px,1.2fr) 140px 90px 140px';
 const H2 = { m: '0 0 14px', fontFamily: font.display, fontWeight: 400, fontSize: 28 } as const;
@@ -44,6 +44,7 @@ function Stat({ label, value, tone }: { label: string; value: number | string; t
 
 /** Approve sign-ups, link each account to its Sleeper team, set roles, and remove access. */
 export default function AdminUsers() {
+  const confirm = useConfirm();
   const qc = useQueryClient();
   const { user } = useAuth();
   const me = user?.email?.toLowerCase();
@@ -132,7 +133,7 @@ export default function AdminUsers() {
                   </Box>
                   <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                     <Pill size="sm" variant="primary" onClick={() => approve.mutate({ r, role: 'member' })} disabled={busy}>Approve</Pill>
-                    <Pill size="sm" onClick={() => { if (window.confirm(`Approve ${r.email} as a commissioner? They can change everything on the site.`)) approve.mutate({ r, role: 'commissioner' }); }} disabled={busy}>As commissioner</Pill>
+                    <Pill size="sm" onClick={() => { void confirm({ message: `Approve ${r.email} as a commissioner? They can change everything on the site.`, confirmLabel: 'Approve' }).then(ok => { if (ok) approve.mutate({ r, role: 'commissioner' }); }); }} disabled={busy}>As commissioner</Pill>
                     <Pill size="sm" variant="danger" onClick={() => reject.mutate(r.id)} disabled={busy}>Reject</Pill>
                   </Box>
                 </DataRow>
@@ -183,7 +184,7 @@ export default function AdminUsers() {
                         select size="small" value={u.role} disabled={busy || isMe} sx={compact} title={isMe ? 'You cannot change your own role' : undefined}
                         onChange={e => {
                           const role = e.target.value as Role;
-                          if (role === 'commissioner' && !window.confirm(`Make ${u.email} a commissioner? They can change everything on the site.`)) return;
+                          if (role === 'commissioner') { void confirm({ message: `Make ${u.email} a commissioner? They can change everything on the site.`, confirmLabel: 'Make commissioner' }).then(ok => { if (ok) setRole.mutate({ email: u.email, role }); }); return; }
                           setRole.mutate({ email: u.email, role });
                         }}
                         inputProps={{ 'aria-label': `Role for ${u.email}` }}
@@ -194,7 +195,7 @@ export default function AdminUsers() {
                       <Box sx={{ fontSize: 12, color: color.muted }}>{joined ? joined.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</Box>
                       <Box sx={{ display: 'flex', gap: 0.75, justifyContent: 'flex-end' }}>
                       <Pill size="sm" disabled={busy} onClick={() => { edit.reset(); setEditing(u); }}>Edit</Pill>
-                      <Pill size="sm" variant="danger" disabled={busy || isMe} onClick={() => { if (window.confirm(`Remove ${u.email}? They will no longer be able to sign in.`)) remove.mutate(u.email); }}>Remove</Pill>
+                      <Pill size="sm" variant="danger" disabled={busy || isMe} onClick={() => { void confirm({ message: `Remove ${u.email}? They will no longer be able to sign in.`, confirmLabel: 'Remove', danger: true }).then(ok => { if (ok) remove.mutate(u.email); }); }}>Remove</Pill>
                       </Box>
                     </DataRow>
                   );

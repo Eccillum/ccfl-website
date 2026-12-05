@@ -1,19 +1,24 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
+import { isPollClosed, type Poll } from '../features/polls/store';
+import { usePolls } from '../features/polls/usePolls';
 import { formatDate, NEWS_CATEGORIES, type NewsItem } from '../features/content';
+import { useRecordRead } from '../features/reads/useRecordRead';
 import { useContent } from '../hooks/useContent';
 import { color, font } from '../theme/tokens';
 import { Card, DisplayTitle, EmptyState, Loading, Pill, Tag } from '../ui';
 
 type Filter = 'All' | (typeof NEWS_CATEGORIES)[number];
 
-function Story({ item, open, onToggle, lead }: { item: NewsItem & { id: string }; open: boolean; onToggle: () => void; lead?: boolean }) {
+function Story({ item, open, onToggle, lead, poll }: { item: NewsItem & { id: string }; open: boolean; onToggle: () => void; lead?: boolean; poll?: Poll }) {
   return (
     <Card component="article" sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
       {item.imageUrl && <Box component="img" src={item.imageUrl} alt="" loading="lazy" sx={{ width: '100%', maxHeight: lead ? 320 : 180, objectFit: 'cover', borderRadius: '14px' }} />}
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
         <Tag tone={lead ? 'gold' : 'blue'}>{lead ? 'Featured' : item.category}</Tag>
+        {item.pollId && poll && <Tag tone={isPollClosed(poll) ? 'cream' : 'green'}>{isPollClosed(poll) ? 'Closed' : 'Open'}</Tag>}
         <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{formatDate(item.date)}</Box>
       </Box>
       <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: lead ? { xs: 28, md: 40 } : 22, lineHeight: 1.1 }}>
@@ -21,15 +26,22 @@ function Story({ item, open, onToggle, lead }: { item: NewsItem & { id: string }
       </Box>
       <Box sx={{ color: color.muted, lineHeight: 1.5 }}>{item.summary}</Box>
       {open && item.body && <Box sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{item.body}</Box>}
-      {item.blocksJson ? <Box><Pill size="sm" to={`/updates/${item.id}`}>Read update</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
+      {item.blocksJson ? <Box><Pill size="sm" to={`/updates/${item.id}`}>{item.pollId ? (poll && isPollClosed(poll) ? 'See results' : 'Vote') : 'Read update'}</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
     </Card>
   );
 }
 
 export default function Updates() {
   const { items, isLoading } = useContent<NewsItem>('news');
-  const [filter, setFilter] = useState<Filter>('All');
+  const [params] = useSearchParams();
+  const { isMember, isCommissioner } = useAuth();
+  const polls = usePolls(isMember || isCommissioner);
+  const pollOf = (n: NewsItem) => polls.data?.find(p => p.id === n.pollId);
+  const wanted = params.get('category');
+  const [filter, setFilter] = useState<Filter>((NEWS_CATEGORIES as readonly string[]).includes(wanted ?? '') ? (wanted as Filter) : 'All');
   const [openId, setOpenId] = useState<string>();
+  // Plain-text stories open in place on this page, so reading one has to count here too.
+  useRecordRead(openId, !!openId);
   if (isLoading) return <Loading />;
 
   const sorted = items.filter(n => !n.draft).sort((a, b) => b.date.localeCompare(a.date));
@@ -48,9 +60,9 @@ export default function Updates() {
       </Box>
       {!featured ? <EmptyState>{items.length ? 'No stories in this category yet.' : 'No updates yet. Check back soon.'}</EmptyState> : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-          <Story item={featured} lead open={openId === featured.id} onToggle={() => toggle(featured.id)} />
+          <Story item={featured} poll={pollOf(featured)} lead open={openId === featured.id} onToggle={() => toggle(featured.id)} />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2, alignItems: 'start' }}>
-            {rest.map(n => <Story key={n.id} item={n} open={openId === n.id} onToggle={() => toggle(n.id)} />)}
+            {rest.map(n => <Story key={n.id} item={n} poll={pollOf(n)} open={openId === n.id} onToggle={() => toggle(n.id)} />)}
           </Box>
         </Box>
       )}

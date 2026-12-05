@@ -7,3 +7,5 @@ export { LogoMark, LogoLockup } from './Logo';
 export { NavPill } from './NavPill';
 export { SampleNote } from './SampleNote';
 export { AdminPageHeader } from './AdminPageHeader';
+export { ConfirmProvider } from './confirm/ConfirmProvider';
+export { useConfirm } from './confirm/useConfirm';

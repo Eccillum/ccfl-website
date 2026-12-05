@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useParams } from 'react-router-dom';
 import ProtectedRoute from './auth/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import SiteLayout from './components/SiteLayout';
+import { ConfirmProvider } from './ui';
 
 // Pages are code-split; each one is a default export in src/pages.
 import { usePresenceBeat } from './features/presence/usePresenceBeat';
@@ -15,7 +16,6 @@ const UpdateArticle = lazy(() => import('./pages/UpdateArticle'));
 const Draft = lazy(() => import('./pages/Draft'));
 const Records = lazy(() => import('./pages/Records'));
 const Rivalry = lazy(() => import('./pages/Rivalry'));
-const Polls = lazy(() => import('./pages/Polls'));
 const Questionnaires = lazy(() => import('./pages/Questionnaires'));
 const Medals = lazy(() => import('./pages/Medals'));
 const Constitution = lazy(() => import('./pages/Constitution'));
@@ -57,6 +57,7 @@ function RedirectProfile() {
 export default function App() {
   usePresenceBeat(); // covers the admin area too, which sits outside SiteLayout
   return (
+    <ConfirmProvider>
     <Routes>
       <Route element={<SiteLayout />}>
         <Route index element={<Home />} />
@@ -71,7 +72,7 @@ export default function App() {
         <Route path="rivalry" element={<ProtectedRoute requireCommissioner requireFlag="rivalry" />}>
           <Route index element={<Rivalry />} />
         </Route>
-        <Route path="polls" element={<Polls />} />
+        <Route path="polls" element={<Navigate to="/updates?category=Polls" replace />} />
         <Route path="questionnaires" element={<Questionnaires />} />
         <Route path="medals" element={<Medals />} />
         <Route path="constitution" element={<Constitution />} />
@@ -135,5 +136,6 @@ export default function App() {
         </Route>
       </Route>
     </Routes>
+    </ConfirmProvider>
   );
 }

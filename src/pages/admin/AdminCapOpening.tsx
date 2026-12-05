@@ -7,10 +7,11 @@ import { useCapLeague } from '../../features/cap/useCapLeague';
 import { usePlayerHistory } from '../../features/cap/usePlayerHistory';
 import { formatMoney, openingSalaries, rookieContract, rookieSlotSalary, usageLabel, usageRate, type Contract, type Position } from '../../lib/cap/engine';
 import { color, font } from '../../theme/tokens';
-import { AdminPageHeader, Card, ErrorState, Loading, Pill, Tag, TeamAvatar } from '../../ui';
+import { AdminPageHeader, Card, ErrorState, Loading, Pill, Tag, TeamAvatar, useConfirm } from '../../ui';
 import { CapTabs } from './AdminCap';
 
 export default function AdminCapOpening() {
+  const confirm = useConfirm();
   const { teams, config, season, isLoading, error } = useCapLeague();
   const history = usePlayerHistory(config.opening.weights.length);
   const { saveMany } = useContractMutations();
@@ -68,7 +69,7 @@ export default function AdminCapOpening() {
       </Box>
 
       <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 2 }}>
-        <Pill variant="primary" disabled={!unset.length || saveMany.isPending} onClick={() => { setDone(undefined); if (unset.length === fresh || window.confirm(`Re-price ${unset.length - fresh} existing contracts with the current settings? Hand-entered contracts are kept.`)) apply(); }}>
+        <Pill variant="primary" disabled={!unset.length || saveMany.isPending} onClick={() => { setDone(undefined); if (unset.length === fresh) apply(); else void confirm({ message: `Re-price ${unset.length - fresh} existing contracts with the current settings? Hand-entered contracts are kept.`, confirmLabel: 'Re-price' }).then(ok => { if (ok) apply(); }); }}>
           {saveMany.isPending ? 'Applying…' : fresh === unset.length ? `Apply to ${unset.length} player${unset.length === 1 ? '' : 's'}` : `Apply / re-price ${unset.length} players`}
         </Pill>
         <Box sx={{ fontSize: 13, color: color.muted }}>{config.opening.years}-year deals, {Math.round(config.opening.guaranteedShare * 100)}% guaranteed. Re-applying re-prices opening contracts; contracts you entered by hand are never overwritten.</Box>

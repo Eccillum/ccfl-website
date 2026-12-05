@@ -10,13 +10,14 @@ import { usePlayerHistory } from '../../features/cap/usePlayerHistory';
 import { annualSalary, formatMoney, M, usageLabel, usageRate, yearsLeft, type CapConfig, type Contract, type Usage } from '../../lib/cap/engine';
 import { record } from '../../lib/league';
 import { color, font } from '../../theme/tokens';
-import { AdminPageHeader, Card, EmptyState, ErrorState, Loading, Pill, Tag, TeamAvatar } from '../../ui';
+import { AdminPageHeader, Card, EmptyState, ErrorState, Loading, Pill, Tag, TeamAvatar, useConfirm } from '../../ui';
 
 const SLOT_LABEL = { starter: 'Starter', bench: 'Bench', ir: 'IR', taxi: 'Taxi' } as const;
 const SLOT_TONE = { starter: 'green', bench: 'cream', ir: 'gold', taxi: 'blue' } as const;
 const input = { '& input': { py: '6px', px: '8px', fontSize: 13 } };
 
 function ContractEditor({ p, rosterId, season }: { p: RosterPlayer; rosterId: number; season: number }) {
+  const confirm = useConfirm();
   const { save, remove } = useContractMutations();
   const c = p.contract;
   const [total, setTotal] = useState(c ? String(c.total / M) : '');
@@ -44,7 +45,7 @@ function ContractEditor({ p, rosterId, season }: { p: RosterPlayer; rosterId: nu
       </Metric>
       <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', minHeight: 28, alignSelf: 'flex-end' }}>
         <Pill size="sm" variant="primary" disabled={busy || invalid || !dirty} onClick={() => save.mutate(next)}>Save</Pill>
-        {c && <Pill size="sm" variant="danger" disabled={busy} onClick={() => { if (window.confirm(`Remove ${p.name}'s contract?`)) remove.mutate(p.id); }}>×</Pill>}
+        {c && <Pill size="sm" variant="danger" disabled={busy} onClick={() => { void confirm({ message: `Remove ${p.name}'s contract?`, confirmLabel: 'Remove', danger: true }).then(ok => { if (ok) remove.mutate(p.id); }); }}>×</Pill>}
       </Box>
     </>
   );

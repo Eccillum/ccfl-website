@@ -6,10 +6,13 @@ import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import PollCard from '../../features/polls/PollCard';
+import { pollUpdate } from '../../features/polls/pollUpdate';
+import { useContent, useContentMutations } from '../../hooks/useContent';
+import type { NewsItem } from '../../features/content';
 import { closePoll, createPoll, deletePoll, POLL_TEMPLATES, type Poll } from '../../features/polls/store';
 import { usePolls } from '../../features/polls/usePolls';
 import { color, font } from '../../theme/tokens';
-import { AdminPageHeader, Card, EmptyState, ErrorState, Label, Loading, Pill } from '../../ui';
+import { AdminPageHeader, Card, EmptyState, ErrorState, Label, Loading, Pill, useConfirm } from '../../ui';
 
 const H2 = { m: '0 0 14px', fontFamily: font.display, fontWeight: 400, fontSize: 28 } as const;
 
@@ -18,13 +21,20 @@ const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 6
 const inDays = (n: number) => new Date(Date.now() + n * 86_400_000);
 
 function CreateForm({ onDone }: { onDone: () => void }) {
+  const { create: createNews } = useContentMutations<Record<string, unknown>>('news');
   const [question, setQuestion] = useState('');
+  const [intro, setIntro] = useState('');
   const [options, setOptions] = useState(['', '']);
   const [deadline, setDeadline] = useState(localInput(inDays(3)));
   const [anonymous, setAnonymous] = useState(false);
   const [showResults, setShowResults] = useState<Poll['showResults']>('afterClose');
   const create = useMutation({
-    mutationFn: () => createPoll({ question, options, deadline: new Date(deadline), anonymous, showResults }),
+    mutationFn: async () => {
+      const when = new Date(deadline);
+      const pollId = await createPoll({ question, options, deadline: when, anonymous, showResults });
+      // The poll lives in Updates: publish the update that carries it.
+      await createNews.mutateAsync(pollUpdate(pollId, question, intro, when));
+    },
     onSuccess: onDone,
   });
   const filled = options.map(o => o.trim()).filter(Boolean);
@@ -42,6 +52,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
       </Box>
       <Box sx={{ display: 'grid', gap: 2 }}>
         <TextField size="small" label="Question" value={question} onChange={e => setQuestion(e.target.value)} inputProps={{ maxLength: 200 }} />
+        <TextField size="small" label="Intro for the update (optional)" value={intro} onChange={e => setIntro(e.target.value)} multiline minRows={2} helperText="Creating the poll also publishes an update under Updates > Polls. This text goes at the top of it." />
         <Box sx={{ display: 'grid', gap: 1 }}>
           <Label>Options</Label>
           {options.map((o, i) => (
@@ -68,12 +79,22 @@ function CreateForm({ onDone }: { onDone: () => void }) {
 
 /** Create polls and watch the live results. */
 export default function AdminPolls() {
+  const confirm = useConfirm();
   const qc = useQueryClient();
   const polls = usePolls();
   const [creating, setCreating] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ['polls'] });
   const close = useMutation({ mutationFn: closePoll, onSuccess: refresh });
-  const remove = useMutation({ mutationFn: deletePoll, onSuccess: refresh });
+  const news = useContent<NewsItem>('news', []);
+  const { remove: removeNews } = useContentMutations<Record<string, unknown>>('news');
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      await deletePoll(id);
+      // Take its update down with it, so Updates doesn't keep a poll that no longer exists.
+      for (const n of news.items.filter(x => x.pollId === id)) await removeNews.mutateAsync(n.id);
+    },
+    onSuccess: refresh,
+  });
 
   return (
     <>
@@ -83,8 +104,11 @@ export default function AdminPolls() {
         <Box sx={{ display: 'grid', gap: 2 }}>
           {polls.data?.map(p => (
             <Box key={p.id}>
-              <PollCard poll={p} showVoters onClose={() => { if (window.confirm('Close this poll now? Owners will no longer be able to vote.')) close.mutate(p.id); }} onDelete={() => { if (window.confirm('Delete this poll and its question? This cannot be undone.')) remove.mutate(p.id); }} />
-              <Box sx={{ fontSize: 11, color: color.muted, mt: 0.5, px: 1 }}>Poll ID <code>{p.id}</code> (paste it into a Poll block to embed in an update)</Box>
+              <PollCard poll={p} showVoters onClose={() => { void confirm({ message: 'Close this poll now? Owners will no longer be able to vote.', confirmLabel: 'Close poll' }).then(ok => { if (ok) close.mutate(p.id); }); }} onDelete={() => { void confirm({ message: 'Delete this poll and the update that carries it? This cannot be undone.', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate(p.id); }); }} />
+              <Box sx={{ fontSize: 11, color: color.muted, mt: 0.5, px: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+                {news.items.find(n => n.pollId === p.id) ? <Pill size="sm" to={`/updates/${news.items.find(n => n.pollId === p.id)?.id}`}>Open its update</Pill> : <span>No update yet.</span>}
+                <span>Poll ID <code>{p.id}</code> (to embed it in another update)</span>
+              </Box>
             </Box>
           ))}
         </Box>

@@ -6,7 +6,7 @@ import { useContent, useContentMutations } from '../../hooks/useContent';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import type { ContentCollection, WithId } from '../../lib/store/collections';
 import { color, font } from '../../theme/tokens';
-import { Card, DataRow, EmptyState, ErrorState, Loading, Pill, Tag } from '../../ui';
+import { Card, DataRow, EmptyState, ErrorState, Loading, Pill, Tag, useConfirm } from '../../ui';
 
 export type FieldDef = {
   key: string;
@@ -36,6 +36,7 @@ const blank = (fields: readonly FieldDef[], defaults: Doc = {}): Doc =>
 
 /** Add / edit / delete form + list for any commissioner-managed Firestore collection. */
 export default function ContentManager({ collection, singular, fields, titleOf, subOf, defaults }: Props) {
+  const confirm = useConfirm();
   const { items, isSample, isLoading, error } = useContent<Doc>(collection);
   const { create, save, remove } = useContentMutations<Doc>(collection);
   const [form, setForm] = useState<Doc>(() => blank(fields, defaults));
@@ -57,7 +58,7 @@ export default function ContentManager({ collection, singular, fields, titleOf, 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const del = (item: WithId<Doc>) => {
-    if (window.confirm(`Delete this ${singular}?`)) remove.mutate(item.id);
+    void confirm({ message: `Delete this ${singular}?`, confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate(item.id); });
   };
 
   return (

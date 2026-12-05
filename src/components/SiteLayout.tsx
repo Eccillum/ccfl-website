@@ -12,7 +12,6 @@ const FOOTER_LINKS = [
   { label: 'Updates', to: '/updates' },
   { label: 'Records', to: '/records' },
   { label: 'The Draft', to: '/draft' },
-  { label: 'Polls', to: '/polls' },
   { label: 'Questionnaires', to: '/questionnaires' },
   { label: 'Rivalry Week', to: '/rivalry' },
   { label: 'Medals', to: '/medals' },

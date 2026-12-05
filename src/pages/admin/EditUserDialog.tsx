@@ -6,7 +6,7 @@ import TextField from '@mui/material/TextField';
 import type { Team } from '../../lib/league';
 import type { ApprovedUser, Role } from '../../lib/store/collections';
 import { color, font } from '../../theme/tokens';
-import { ErrorState, Label, Pill } from '../../ui';
+import { ErrorState, Label, Pill, useConfirm } from '../../ui';
 
 export type UserEdit = { displayName: string; role: Role; rosterId: number | null };
 
@@ -19,6 +19,7 @@ export default function EditUserDialog({ user, teams, isMe, saving, error, onSav
   const [rosterId, setRosterId] = useState<number | ''>(user.rosterId !== undefined && teams.some(t => t.rosterId === user.rosterId) ? user.rosterId : '');
   const joined = user.approvedAt?.toDate();
   const promoting = role === 'commissioner' && user.role !== 'commissioner';
+  const confirm = useConfirm();
 
   return (
     <Dialog open onClose={saving ? undefined : onClose} fullWidth maxWidth="xs" slotProps={{ paper: { sx: { background: color.card, color: color.cream, border: `2.5px solid ${color.line}`, borderRadius: '24px', backgroundImage: 'none', p: { xs: 2, sm: 3 } } } }}>
@@ -41,7 +42,7 @@ export default function EditUserDialog({ user, teams, isMe, saving, error, onSav
         {!!error && <ErrorState error={error} title="Could not save" />}
         <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
           <Pill size="sm" onClick={onClose} disabled={saving}>Cancel</Pill>
-          <Pill size="sm" variant="primary" disabled={saving} onClick={() => { if (promoting && !window.confirm(`Make ${user.email} a commissioner?`)) return; onSave({ displayName, role, rosterId: rosterId === '' ? null : rosterId }); }}>{saving ? 'Saving…' : 'Save'}</Pill>
+          <Pill size="sm" variant="primary" disabled={saving} onClick={() => { const save = () => onSave({ displayName, role, rosterId: rosterId === '' ? null : rosterId }); if (promoting) void confirm({ message: `Make ${user.email} a commissioner?`, confirmLabel: 'Make commissioner' }).then(ok => { if (ok) save(); }); else save(); }}>{saving ? 'Saving…' : 'Save'}</Pill>
         </Box>
       </Box>
     </Dialog>

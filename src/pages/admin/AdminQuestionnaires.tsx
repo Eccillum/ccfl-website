@@ -9,12 +9,13 @@ import {
 } from '../../features/questionnaires/store';
 import { useQuestionnaires } from '../../features/questionnaires/useQuestionnaires';
 import { color, font } from '../../theme/tokens';
-import { AdminPageHeader, Card, EmptyState, ErrorState, Loading, Pill, Tag } from '../../ui';
+import { AdminPageHeader, Card, EmptyState, ErrorState, Loading, Pill, Tag, useConfirm } from '../../ui';
 
 const blank = (): QuestionnaireDraft => ({ title: '', description: '', questions: [newQuestion('text')] });
 
 /** Build questionnaires, publish them to members, and read the answers. */
 export default function AdminQuestionnaires() {
+  const confirm = useConfirm();
   const qc = useQueryClient();
   const list = useQuestionnaires();
   const [editing, setEditing] = useState<{ id?: string; draft: QuestionnaireDraft; locked: boolean } | null>(null);
@@ -53,12 +54,12 @@ export default function AdminQuestionnaires() {
                     <Box sx={{ ml: 'auto', fontSize: 12, color: color.muted, fontWeight: 700 }}>{q.questions.length} question{q.questions.length === 1 ? '' : 's'}{q.deadline ? ` · due ${q.deadline.toDate().toLocaleDateString([], { month: 'short', day: 'numeric' })}` : ''}</Box>
                   </Box>
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1.5 }}>
-                    {!q.published && <Pill size="sm" variant="primary" disabled={act.isPending} onClick={() => { if (window.confirm('Publish this to every member? Questions lock once someone answers.')) act.mutate(() => publishQuestionnaire(q.id)); }}>Publish</Pill>}
+                    {!q.published && <Pill size="sm" variant="primary" disabled={act.isPending} onClick={() => { void confirm({ message: 'Publish this to every member? Questions lock once someone answers.', confirmLabel: 'Publish' }).then(ok => { if (ok) act.mutate(() => publishQuestionnaire(q.id)); }); }}>Publish</Pill>}
                     {q.published && <Pill size="sm" active={open === q.id} onClick={() => setOpen(open === q.id ? null : q.id)}>{open === q.id ? 'Hide results' : 'Results'}</Pill>}
                     <Pill size="sm" onClick={() => void edit(q)}>Edit</Pill>
                     <Pill size="sm" onClick={() => duplicate(q)}>Duplicate</Pill>
-                    {q.published && !closed && <Pill size="sm" disabled={act.isPending} onClick={() => { if (window.confirm('Close this now? Members will no longer be able to submit.')) act.mutate(() => closeQuestionnaire(q.id)); }}>Close now</Pill>}
-                    <Pill size="sm" disabled={act.isPending} onClick={() => { if (window.confirm('Delete this questionnaire? Its responses stay in the database but will no longer be shown.')) act.mutate(() => deleteQuestionnaire(q.id)); }}>Delete</Pill>
+                    {q.published && !closed && <Pill size="sm" disabled={act.isPending} onClick={() => { void confirm({ message: 'Close this now? Members will no longer be able to submit.', confirmLabel: 'Close now' }).then(ok => { if (ok) act.mutate(() => closeQuestionnaire(q.id)); }); }}>Close now</Pill>}
+                    <Pill size="sm" disabled={act.isPending} onClick={() => { void confirm({ message: 'Delete this questionnaire? Its responses stay in the database but will no longer be shown.', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) act.mutate(() => deleteQuestionnaire(q.id)); }); }}>Delete</Pill>
                   </Box>
                 </Card>
                 {open === q.id && <QuestionnaireResults q={q} />}

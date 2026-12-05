@@ -27,15 +27,18 @@ function RateBar({ value }: { value: number }) {
 export default function AdminReads() {
   const qc = useQueryClient();
   const news = useContent<NewsItem>('news', []);
-  const reads = useQuery({ queryKey: ['admin', 'reads'], queryFn: listReads, enabled: isFirebaseConfigured, retry: false });
-  const nudges = useQuery({ queryKey: ['admin', 'nudges'], queryFn: listNudges, enabled: isFirebaseConfigured, retry: false });
+  const reads = useQuery({ queryKey: ['admin', 'reads'], queryFn: listReads, enabled: isFirebaseConfigured, retry: false, staleTime: 0, refetchInterval: 30_000 });
+  const nudges = useQuery({ queryKey: ['admin', 'nudges'], queryFn: listNudges, enabled: isFirebaseConfigured, retry: false, staleTime: 0, refetchInterval: 30_000 });
   const owners = useQuery({ queryKey: ['admin', 'approved'], queryFn: listApprovedUsers, enabled: isFirebaseConfigured, retry: false });
   const [picked, setPicked] = useState<string>();
   const [copied, setCopied] = useState(false);
   const nudge = useMutation({ mutationFn: ({ id, count }: { id: string; count: number }) => recordNudge(id, count), onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'nudges'] }) });
 
   const articles = useMemo(() => [...news.items].filter(n => !n.draft).sort((a, b) => b.date.localeCompare(a.date)), [news.items]);
-  const people = owners.data ?? [];
+  // Only owners are expected to read: members with no team linked (a second commissioner, a test account) would sit in Unread forever.
+  const everyone = owners.data ?? [];
+  const people = everyone.filter(u => typeof u.rosterId === 'number');
+  const skipped = everyone.length - people.length;
   const byArticle = useMemo(() => {
     const m = new Map<string, Map<string, ArticleRead>>();
     for (const r of reads.data ?? []) {
@@ -102,7 +105,7 @@ export default function AdminReads() {
             <Card>
               <Box component="h2" sx={{ ...H2, mb: 0.5 }}>{current.title}</Box>
               <Box sx={{ color: color.muted, fontSize: 12, fontWeight: 700, mb: 2 }}>
-                {readers.length} of {people.length} read · {Math.round(rateOf(current.id) * 100)}%
+                {readers.length} of {people.length} read · {Math.round(rateOf(current.id) * 100)}%{skipped > 0 ? ` · ${skipped} member${skipped === 1 ? '' : 's'} without a team not counted` : ''}
                 {nudgeDoc?.lastNudgedAt && ` · last reminder ${ago(sinceNudge)} ago`}
               </Box>
 

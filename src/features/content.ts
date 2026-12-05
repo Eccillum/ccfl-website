@@ -5,7 +5,7 @@ import type { WithId } from '../lib/store/collections';
 export type NewsItem = {
   title: string;
   summary: string;
-  category: 'Recaps' | 'Trades' | 'Commissioner' | 'Draft';
+  category: 'Recaps' | 'Trades' | 'Commissioner' | 'Draft' | 'Polls';
   /** ISO date (yyyy-mm-dd) */
   date: string;
   body?: string;
@@ -15,9 +15,11 @@ export type NewsItem = {
   draft?: boolean;
   /** Block-built article (Puck data as a JSON string). When present, the update opens as its own page. */
   blocksJson?: string;
+  /** Set on updates the Polls tool created: the poll this update carries, so the list can show Open or Closed. */
+  pollId?: string;
 };
 
-export const NEWS_CATEGORIES = ['Recaps', 'Trades', 'Commissioner', 'Draft'] as const;
+export const NEWS_CATEGORIES = ['Recaps', 'Trades', 'Commissioner', 'Draft', 'Polls'] as const;
 
 export type ChampionRow = {
   year: string;

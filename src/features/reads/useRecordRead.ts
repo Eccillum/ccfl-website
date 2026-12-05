@@ -12,6 +12,6 @@ export function useRecordRead(articleId: string | undefined, enabled: boolean) {
   const allowed = enabled && isFirebaseConfigured && !!articleId && !!email && (isMember || isCommissioner);
   useEffect(() => {
     if (!allowed || !articleId || !email) return;
-    recordRead(articleId, { email, displayName: name }, rosterId).catch(() => undefined);
+    recordRead(articleId, { email, displayName: name }, rosterId).catch(e => console.warn('Could not record read', e));
   }, [allowed, articleId, email, name, rosterId]);
 }

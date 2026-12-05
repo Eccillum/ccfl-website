@@ -20,6 +20,7 @@ import {
   type TeamLink,
   type WithId,
 } from '../../lib/store/collections';
+import { listPresence, PRESENCE_ACTIVE_MS } from '../../features/presence/store';
 import { color, font } from '../../theme/tokens';
 import { AdminPageHeader, Card, DataHead, DataRow, EmptyState, ErrorState, Label, Loading, Pill, Tag, TeamName } from '../../ui';
 
@@ -54,6 +55,7 @@ export default function AdminUsers() {
 
   const requests = useQuery({ queryKey: ['admin', 'requests'], queryFn: listSignupRequests, enabled: isFirebaseConfigured, retry: false });
   const approved = useQuery({ queryKey: ['admin', 'approved'], queryFn: listApprovedUsers, enabled: isFirebaseConfigured, retry: false });
+  const presence = useQuery({ queryKey: ['presence'], queryFn: listPresence, enabled: isFirebaseConfigured, retry: false, refetchInterval: 30_000 });
   const refresh = () => qc.invalidateQueries({ queryKey: ['admin'] });
   const approve = useMutation({
     mutationFn: ({ r, role }: { r: SignupRequest; role: Role }) => {
@@ -151,10 +153,14 @@ export default function AdminUsers() {
                 {rows.map((u: WithId<ApprovedUser>) => {
                   const isMe = u.email.toLowerCase() === me;
                   const joined = u.approvedAt?.toDate();
+                  const seen = presence.data?.[u.email.toLowerCase()];
+                  const active = !!seen && Date.now() - seen.getTime() < PRESENCE_ACTIVE_MS;
                   return (
                     <DataRow key={u.id} cols={COLS} sx={{ alignItems: 'center' }}>
                       <Box sx={{ minWidth: 0 }}>
-                        <Box sx={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.displayName || u.email}{isMe && <Box component="span" sx={{ ml: 0.75, color: color.muted, fontWeight: 700, fontSize: 11 }}>(you)</Box>}</Box>
+                        <Box sx={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <Box component="span" title={active ? 'Active on the site now' : seen ? `Last seen ${seen.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'Not seen yet'} aria-label={active ? 'Active now' : 'Not active'} sx={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', mr: 1, background: active ? color.green : 'transparent', border: active ? 'none' : `2px solid ${color.muted}`, boxSizing: 'border-box', opacity: active ? 1 : 0.5 }} />
+                          {u.displayName || u.email}{isMe && <Box component="span" sx={{ ml: 0.75, color: color.muted, fontWeight: 700, fontSize: 11 }}>(you)</Box>}</Box>
                         <Box sx={{ fontSize: 11, color: color.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</Box>
                       </Box>
                       <TextField

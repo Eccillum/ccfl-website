@@ -88,6 +88,15 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['flags', 'updatedAt']);
     }
 
+    // Presence: a member refreshes only their own heartbeat; the commissioner reads them all.
+    match /presence/{userEmail} {
+      allow read: if isCommissioner();
+      allow create, update: if (isMember() || isCommissioner()) && email() == userEmail
+        && request.resource.data.keys().hasOnly(['lastSeen'])
+        && request.resource.data.lastSeen == request.time;
+      allow delete: if isCommissioner();
+    }
+
     // Read tracking for updates: a member logs their own first read (create only, never edited);
     // owners can read their own, commissioners read everyone's and manage reminders.
     match /articleReads/{readId} {

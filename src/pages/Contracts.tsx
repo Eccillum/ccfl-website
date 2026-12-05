@@ -88,7 +88,6 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
       </Box>
       {market.missing && <Box sx={{ mt: 2 }}><EmptyState>Player pricing hasn&apos;t been generated yet, so negotiation isn&apos;t ready.{isCommissioner ? <Box sx={{ mt: 1.5 }}><RefreshMarket /></Box> : null}</EmptyState></Box>}
       <TeamCapRundown team={t} config={config} season={season} />
-      <CapFaq />
       {t.withContract === 0 && <Box sx={{ mt: 2 }}><EmptyState>The commissioner hasn&apos;t entered contracts for your roster yet.</EmptyState></Box>}
 
       <SectionTitle>Expiring contracts</SectionTitle>
@@ -123,6 +122,7 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
           ))}
         </Box>
       </Card>
+      <CapFaq />
       <PlayerOverview player={t.players.find(x => x.id === openId) ?? null} team={t} config={config} season={season} market={market} onClose={() => setOpenId(null)} />
     </>
   );

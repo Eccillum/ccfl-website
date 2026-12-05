@@ -22,3 +22,5 @@ export async function listPresence(): Promise<Record<string, Date>> {
   }
   return out;
 }
+
+export const isActive = (seen?: Date) => !!seen && Date.now() - seen.getTime() < PRESENCE_ACTIVE_MS;

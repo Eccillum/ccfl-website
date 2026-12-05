@@ -115,6 +115,16 @@ export async function setUserTeam(email: string, link: TeamLink | null, create?:
   await setDoc(ref, { ...(create ? { email: email.toLowerCase(), ...create } : {}), ...fields }, { merge: true });
 }
 
+/** Edit everything editable on an approved account in one write. The email is the record's id, so it can't change. */
+export async function updateApprovedUser(email: string, edit: { displayName: string; role: Role; link: TeamLink | null }) {
+  const name = edit.displayName.trim();
+  await updateDoc(doc(requireDb(), 'approvedUsers', email.toLowerCase()), {
+    displayName: name ? name : deleteField(),
+    role: edit.role,
+    ...(edit.link ?? { sleeperUserId: deleteField(), sleeperUsername: deleteField(), rosterId: deleteField() }),
+  });
+}
+
 export async function removeApprovedUser(email: string) {
   await deleteDoc(doc(requireDb(), 'approvedUsers', email.toLowerCase()));
 }

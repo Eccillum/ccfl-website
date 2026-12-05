@@ -14,17 +14,20 @@ import {
   removeApprovedUser,
   setUserRole,
   setUserTeam,
+  updateApprovedUser,
   type ApprovedUser,
   type Role,
   type SignupRequest,
   type TeamLink,
   type WithId,
 } from '../../lib/store/collections';
-import { listPresence, PRESENCE_ACTIVE_MS } from '../../features/presence/store';
+import PresenceDot from '../../features/presence/PresenceDot';
+import { listPresence } from '../../features/presence/store';
 import { color, font } from '../../theme/tokens';
+import EditUserDialog from './EditUserDialog';
 import { AdminPageHeader, Card, DataHead, DataRow, EmptyState, ErrorState, Label, Loading, Pill, Tag, TeamName } from '../../ui';
 
-const COLS = 'minmax(190px,1.2fr) minmax(210px,1.2fr) 140px 90px 84px';
+const COLS = 'minmax(190px,1.2fr) minmax(210px,1.2fr) 140px 90px 140px';
 const H2 = { m: '0 0 14px', fontFamily: font.display, fontWeight: 400, fontSize: 28 } as const;
 const FILTERS = ['All', 'Commissioners', 'Members', 'No team'] as const;
 type Filter = (typeof FILTERS)[number];
@@ -68,6 +71,11 @@ export default function AdminUsers() {
   const setRole = useMutation({ mutationFn: ({ email, role }: { email: string; role: Role }) => setUserRole(email, role), onSuccess: refresh });
   const remove = useMutation({ mutationFn: removeApprovedUser, onSuccess: refresh });
   const link = useMutation({ mutationFn: ({ email, rosterId }: { email: string; rosterId: number | null }) => setUserTeam(email, rosterId === null ? null : linkFor(rosterId)), onSuccess: refresh });
+  const [editing, setEditing] = useState<ApprovedUser | null>(null);
+  const edit = useMutation({
+    mutationFn: ({ email, e }: { email: string; e: { displayName: string; role: Role; rosterId: number | null } }) => updateApprovedUser(email, { displayName: e.displayName, role: e.role, link: e.rosterId === null ? null : linkFor(e.rosterId) }),
+    onSuccess: () => { setEditing(null); refresh(); },
+  });
   const failure = approve.error ?? reject.error ?? setRole.error ?? remove.error ?? link.error;
   const busy = approve.isPending || reject.isPending || setRole.isPending || remove.isPending || link.isPending;
 
@@ -154,12 +162,11 @@ export default function AdminUsers() {
                   const isMe = u.email.toLowerCase() === me;
                   const joined = u.approvedAt?.toDate();
                   const seen = presence.data?.[u.email.toLowerCase()];
-                  const active = !!seen && Date.now() - seen.getTime() < PRESENCE_ACTIVE_MS;
                   return (
                     <DataRow key={u.id} cols={COLS} sx={{ alignItems: 'center' }}>
                       <Box sx={{ minWidth: 0 }}>
                         <Box sx={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          <Box component="span" title={active ? 'Active on the site now' : seen ? `Last seen ${seen.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'Not seen yet'} aria-label={active ? 'Active now' : 'Not active'} sx={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', mr: 1, background: active ? color.green : 'transparent', border: active ? 'none' : `2px solid ${color.muted}`, boxSizing: 'border-box', opacity: active ? 1 : 0.5 }} />
+                          <PresenceDot seen={seen} />
                           {u.displayName || u.email}{isMe && <Box component="span" sx={{ ml: 0.75, color: color.muted, fontWeight: 700, fontSize: 11 }}>(you)</Box>}</Box>
                         <Box sx={{ fontSize: 11, color: color.muted, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</Box>
                       </Box>
@@ -185,7 +192,10 @@ export default function AdminUsers() {
                         <MenuItem value="commissioner">Commissioner</MenuItem>
                       </TextField>
                       <Box sx={{ fontSize: 12, color: color.muted }}>{joined ? joined.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</Box>
+                      <Box sx={{ display: 'flex', gap: 0.75, justifyContent: 'flex-end' }}>
+                      <Pill size="sm" disabled={busy} onClick={() => { edit.reset(); setEditing(u); }}>Edit</Pill>
                       <Pill size="sm" variant="danger" disabled={busy || isMe} onClick={() => { if (window.confirm(`Remove ${u.email}? They will no longer be able to sign in.`)) remove.mutate(u.email); }}>Remove</Pill>
+                      </Box>
                     </DataRow>
                   );
                 })}
@@ -203,6 +213,13 @@ export default function AdminUsers() {
           </Box>
         )}
       </Card>
+      {editing && (
+        <EditUserDialog
+          key={editing.email} user={editing} teams={teams} isMe={editing.email.toLowerCase() === me}
+          saving={edit.isPending} error={edit.error} onClose={() => setEditing(null)}
+          onSave={e => edit.mutate({ email: editing.email, e })}
+        />
+      )}
     </>
   );
 }

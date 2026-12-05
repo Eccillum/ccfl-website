@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import Box from '@mui/material/Box';
 import { Link as RouterLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
-import { usePresenceBeat } from '../features/presence/usePresenceBeat';
 import { color, font } from '../theme/tokens';
 import { MAIN_NAV } from './nav';
 import { Dash, Loading, LogoLockup, NavPill, Pill, Shell } from '../ui';
@@ -82,7 +81,6 @@ function Footer() {
 
 /** Public site frame: header, page shell, footer. Pages render into the Outlet. */
 export default function SiteLayout() {
-  usePresenceBeat();
   const { pathname } = useLocation();
   return (
     <Box sx={{ background: color.ground, color: color.cream, minHeight: '100vh' }}>

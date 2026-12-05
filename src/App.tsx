@@ -5,6 +5,7 @@ import AdminLayout from './components/AdminLayout';
 import SiteLayout from './components/SiteLayout';
 
 // Pages are code-split; each one is a default export in src/pages.
+import { usePresenceBeat } from './features/presence/usePresenceBeat';
 const Home = lazy(() => import('./pages/Home'));
 const ProfileDetail = lazy(() => import('./pages/ProfileDetail'));
 const Standings = lazy(() => import('./pages/Standings'));
@@ -50,6 +51,7 @@ function RedirectProfile() {
 }
 
 export default function App() {
+  usePresenceBeat(); // covers the admin area too, which sits outside SiteLayout
   return (
     <Routes>
       <Route element={<SiteLayout />}>

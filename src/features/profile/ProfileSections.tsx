@@ -1,3 +1,5 @@
+import PresenceDot from '../presence/PresenceDot';
+import { useOwnerPresence } from '../presence/useOwnerPresence';
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import { Link as RouterLink } from 'react-router-dom';
@@ -73,6 +75,7 @@ const ACTIONS: Array<{ label: string; icon: IconName; to: string }> = [
 ];
 
 export function ProfileHeader({ team }: { team: Team }) {
+  const owner = useOwnerPresence(team.rosterId);
   return (
     <Box sx={{ textAlign: 'center' }}>
       <Box component="h1" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 34, md: 56 }, letterSpacing: '0.02em', textTransform: 'uppercase', pb: 1.5, borderBottom: `4px solid ${color.line}`, maxWidth: 520, mx: 'auto' }}>
@@ -89,7 +92,7 @@ export function ProfileHeader({ team }: { team: Team }) {
         ))}
       </Box>
       {team.user?.display_name && (
-        <Box sx={{ textAlign: 'left', mt: 2, fontFamily: font.display, fontSize: 22, letterSpacing: '0.03em' }}>{team.user.display_name.toUpperCase()}</Box>
+        <Box sx={{ textAlign: 'left', mt: 2, fontFamily: font.display, fontSize: 22, letterSpacing: '0.03em' }}>{owner.show && <PresenceDot seen={owner.seen} />}{team.user.display_name.toUpperCase()}</Box>
       )}
     </Box>
   );

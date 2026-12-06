@@ -17,7 +17,7 @@ const FOOTER_LINKS = [
   { label: 'Medals', to: '/medals' },
   { label: 'Constitution', to: '/constitution' },
   { label: 'Trophy Room', to: '/trophy-room' },
-  { label: 'Illustrations', to: '/illustrations' },
+  { label: 'Legal', to: '/legal' },
 ] as const;
 
 function AuthPills() {

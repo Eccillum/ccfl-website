@@ -10,8 +10,6 @@ import { color, font, hardShadow, outline } from '../theme/tokens';
 import { DisplayTitle, EmptyState, SampleNote } from '../ui';
 
 const PLATE = '#C9CCD3';
-/** Average and high scores count head-to-head games from these seasons only. */
-const STAT_SEASONS = ['2025', '2026'];
 
 const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 const fmt = (n: number) => n.toFixed(2);
@@ -39,7 +37,7 @@ const TROPHIES: Record<string, ReactNode> = {
 function Portrait({ name }: { name: string }) {
   const key = norm(name);
   return (
-    <Box aria-hidden sx={{ width: { xs: 104, sm: 148 }, height: { xs: 104, sm: 148 }, flex: 'none', borderRadius: { xs: '22px', sm: '30px' }, background: PLATE, border: '5px solid #000', boxShadow: `4px 4px 0 ${color.black}`, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' }}>
+    <Box aria-hidden sx={{ width: { xs: 104, sm: 168, md: 200 }, height: { xs: 104, sm: 168, md: 200 }, flex: 'none', borderRadius: { xs: '22px', sm: '30px' }, background: PLATE, border: '5px solid #000', boxShadow: `4px 4px 0 ${color.black}`, display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative' }}>
       {ICONS.has(key) ? (
         <Box component="img" src={`/rivalry/${key.toLowerCase()}.svg`} alt="" sx={{ width: '89%', height: '89%', display: 'block', borderRadius: '18px' }} />
       ) : (
@@ -55,7 +53,7 @@ function Portrait({ name }: { name: string }) {
 function NamePlate({ name, champ }: { name: string; champ?: string }) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, minWidth: 0 }}>
-      <Box sx={{ width: '100%', background: PLATE, color: '#000', borderRadius: '14px', px: 1, py: 1.5, fontFamily: font.display, fontSize: { xs: 16, sm: 22 }, letterSpacing: '0.06em', textTransform: 'uppercase', textAlign: 'center', border: '3px solid #000', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</Box>
+      <Box sx={{ width: '100%', background: PLATE, color: '#000', borderRadius: '14px', px: 1, py: 1.5, fontFamily: font.display, fontSize: { xs: 16, sm: 24, md: 28 }, letterSpacing: '0.06em', textTransform: 'uppercase', textAlign: 'center', border: '3px solid #000', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</Box>
       {champ && <Box sx={{ mt: '-4px', background: '#000', color: color.cream, borderRadius: '0 0 10px 10px', px: 1.5, py: '3px', fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase' }}>{champ}</Box>}
     </Box>
   );
@@ -65,7 +63,7 @@ function Plate({ label, value, big }: { label: string; value: string; big?: bool
   return (
     <Box sx={{ background: PLATE, color: '#000', borderRadius: '10px', px: 1, py: big ? 1.75 : 1, textAlign: 'center', flex: big ? 1 : undefined, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
       <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', textTransform: 'uppercase', borderBottom: '2px solid #000', pb: '4px', mb: '6px' }}>{label}</Box>
-      <Box sx={{ fontFamily: font.display, fontSize: big ? { xs: 44, sm: 64 } : { xs: 18, sm: 24 }, lineHeight: 1.05 }}>{value}</Box>
+      <Box sx={{ fontFamily: font.display, fontSize: big ? { xs: 44, sm: 72, md: 88 } : { xs: 18, sm: 28, md: 34 }, lineHeight: 1.05 }}>{value}</Box>
     </Box>
   );
 }
@@ -86,8 +84,8 @@ function Stats({ s, right }: { s: Side; right?: boolean }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <Box sx={{ mt: 2 }}>
-      <Box sx={{ fontFamily: font.display, fontSize: 20, letterSpacing: '0.06em', textTransform: 'uppercase', mb: '5px' }}>{title}</Box>
-      <Box sx={{ color: '#cfc8b8', fontWeight: 500, fontSize: 13, lineHeight: 1.6 }}>{children}</Box>
+      <Box sx={{ fontFamily: font.display, fontSize: { xs: 20, md: 24 }, letterSpacing: '0.06em', textTransform: 'uppercase', mb: '5px' }}>{title}</Box>
+      <Box sx={{ color: '#cfc8b8', fontWeight: 500, fontSize: { xs: 13, md: 15 }, lineHeight: 1.65 }}>{children}</Box>
     </Box>
   );
 }
@@ -97,18 +95,18 @@ type Meta = { meetings: number; playoff: number };
 function Card({ r, a, b, meta }: { r: RivalryItem & { id: string }; a: Side; b: Side; meta: Meta }) {
   const lead = a.wins === b.wins ? `TIED ${a.wins}-${b.wins}` : `${(a.wins > b.wins ? a : b).name.toUpperCase()} LEADS ${Math.max(a.wins, b.wins)}-${Math.min(a.wins, b.wins)}`;
   return (
-    <Box component="article" sx={{ background: color.card, border: outline, borderRadius: '24px', p: { xs: 2, sm: 3 }, boxShadow: hardShadow, minWidth: 0 }}>
+    <Box component="article" sx={{ background: color.card, border: outline, borderRadius: '24px', p: { xs: 2, sm: 4, md: 5 }, boxShadow: hardShadow, minWidth: 0 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1.75, mb: 1.75 }}>
         <Box component="span" sx={{ color: color.muted, fontSize: 22 }}>&#9733;</Box>
-        <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 24, sm: 34 }, letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'center' }}>{r.name}</Box>
+        <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 24, sm: 40, md: 48 }, letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'center' }}>{r.name}</Box>
         <Box component="span" sx={{ color: color.muted, fontSize: 22 }}>&#9733;</Box>
       </Box>
 
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 0.75 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: { xs: 0.75, md: 3 } }}>
         <Portrait name={a.name} />
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, minWidth: 0 }}>
           <svg width="93" height="93" viewBox="0 0 100 100" aria-hidden="true">{TROPHIES[r.id] ?? <g>{cupPath}</g>}</svg>
-          <Box sx={{ fontFamily: font.script, fontSize: { xs: 18, sm: 24 }, textAlign: 'center', lineHeight: 1.05 }}>{r.trophy}</Box>
+          <Box sx={{ fontFamily: font.script, fontSize: { xs: 18, sm: 26, md: 32 }, textAlign: 'center', lineHeight: 1.05 }}>{r.trophy}</Box>
         </Box>
         <Portrait name={b.name} />
       </Box>
@@ -134,7 +132,7 @@ function Card({ r, a, b, meta }: { r: RivalryItem & { id: string }; a: Side; b: 
         <Stats s={b} right />
       </Box>
       <Box sx={{ textAlign: 'center', mt: 1, color: color.muted, fontSize: 10, fontWeight: 700, letterSpacing: '0.08em' }}>
-        {lead} · {meta.meetings} {meta.meetings === 1 ? 'MEETING' : 'MEETINGS'} · {meta.playoff} PLAYOFF · AVG/HIGH FROM 2025-26 SLEEPER GAMES
+        {lead} · {meta.meetings} {meta.meetings === 1 ? 'MEETING' : 'MEETINGS'} · {meta.playoff} PLAYOFF · ALL SEASONS, FROM SLEEPER
       </Box>
 
       <Section title="History">{r.history}</Section>
@@ -164,20 +162,21 @@ export default function Rivalry() {
     const ta = findTeam(latest, r.a);
     const tb = findTeam(latest, r.b);
     const meetings: Game[] = ta && tb ? (games.data?.byTeam.get(ta.id) ?? []).filter(g => g.opp === tb.id) : [];
-    // A final spans two weeks on a combined score, so it is left out of the averages but counts as two meetings.
+    // A final spans two weeks on a combined score, so it is left out of the averages but counts as one decided game.
     const isFinal = (g: Game) => g.playoff && g.week === CHAMPIONSHIP_WEEKS[0];
-    const recent = meetings.filter(g => STAT_SEASONS.includes(g.season) && !isFinal(g));
-    const side = (t: Team | undefined, name: string, wins: number, pts: (g: Game) => number): Side => ({
+    const recent = meetings.filter(g => !isFinal(g));
+    const live = meetings.length > 0;
+    const side = (t: Team | undefined, name: string, saved: number, won: (g: Game) => boolean, pts: (g: Game) => number): Side => ({
       name: t?.user?.display_name ?? t?.short ?? name,
-      wins,
+      wins: live ? meetings.filter(won).length : saved,
       avg: recent.length ? recent.reduce((n, g) => n + pts(g), 0) / recent.length : undefined,
       high: recent.length ? Math.max(...recent.map(pts)) : undefined,
       champ: t && t.id === champId ? `${champSeason} Champion` : undefined,
     });
     return {
-      a: side(ta, r.a, r.winsA, g => g.pts),
-      b: side(tb, r.b, r.winsB, g => g.oppPts),
-      meta: { meetings: meetings.reduce((n, g) => n + (isFinal(g) ? 2 : 1), 0), playoff: meetings.reduce((n, g) => n + (g.playoff ? (isFinal(g) ? 2 : 1) : 0), 0) },
+      a: side(ta, r.a, r.winsA, g => g.pts > g.oppPts, g => g.pts),
+      b: side(tb, r.b, r.winsB, g => g.oppPts > g.pts, g => g.oppPts),
+      meta: { meetings: meetings.length, playoff: meetings.filter(g => g.playoff).length },
     };
   };
 
@@ -189,7 +188,7 @@ export default function Rivalry() {
       </Box>
       {isSample && <Box sx={{ textAlign: 'center', mb: 2 }}><SampleNote /></Box>}
       {items.length === 0 ? <EmptyState /> : (
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3.25, maxWidth: 640, mx: 'auto' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3.25, maxWidth: 960, mx: 'auto' }}>
           {items.map(r => { const x = build(r); return <Card key={r.id} r={r} a={x.a} b={x.b} meta={x.meta} />; })}
         </Box>
       )}

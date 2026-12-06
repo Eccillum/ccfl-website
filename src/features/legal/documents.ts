@@ -15,7 +15,7 @@ export const LEGAL_VERSION = '1.0';
 export const LEGAL_OPERATORS = 'Matthew Newton and Kevin McLaughlin';
 
 const SERVICES =
-  'the CCFL website at ccfl-452f6.web.app (the "Website"), the CCFL Discord bot (the "Bot"), and the CCFL Discord server (the "Server"), together the "Services"';
+  'the CCFL website at ccfl.football (the "Website"), the CCFL Discord bot (the "Bot"), and the CCFL Discord server (the "Server"), together the "Services"';
 
 export const TERMS: LegalDocument = {
   slug: 'terms',

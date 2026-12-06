@@ -14,6 +14,7 @@ export const ADMIN_NAV = [
   { label: 'Reads', to: '/admin/reads' },
   { label: 'Polls', to: '/admin/polls' },
   { label: 'Surveys', to: '/admin/questionnaires' },
+  { label: 'Charter', to: '/admin/charter' },
   { label: 'League', to: '/admin/league' },
   { label: 'Users', to: '/admin/users' },
   { label: 'Cap', to: '/admin/cap', flag: 'cap' },

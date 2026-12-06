@@ -75,14 +75,14 @@ export const CHARTER: Article[] = [
   {
     numeral: 'VI', title: 'Schedule & postseason',
     clauses: [
-      { n: '6.1', title: 'Schedule', body: 'The regular season is 13 weeks (Weeks 1-13). Each team plays its 2 divisional opponents twice (4 games) and the other 9 teams once (9 games).' },
+      {
+        n: '6.1', title: 'Schedule', body: 'The regular season is 13 weeks (Weeks 1-13). Each team plays its 2 divisional opponents twice (4 games) and the other 9 teams once (9 games). Week 4 is Rivalry Week (6.5).',
+        table: { caption: 'Calendar', rows: [['August', '$100 entrance fee'], ['Saturday of Labor Day weekend', 'Draft'], ['Weeks 1-13', 'Regular season'], ['Weeks 14-17', 'Playoffs']] },
+      },
       { n: '6.2', title: 'Playoffs', body: 'The playoffs are 4 weeks long. Six teams qualify, three per conference, and the top seed in each conference receives a bye in the first week (Week 14). Rounds are one week each, except the championship, which is a two-week round (Weeks 16-17) decided by combined score.' },
       { n: '6.3', title: 'Tie-Breakers', body: 'Playoff seeding: overall record, head-to-head, points for, potential points, then a coin flip by the commissioners. Divisional ties: overall record, head-to-head, divisional record, points for, potential points, then a coin flip. The championship is decided by combined score over Weeks 16-17; if tied, the higher seed wins.' },
       { n: '6.4', title: 'Toilet Bowl', body: 'The lower-bracket teams play to avoid last place (the Toilet Bowl). The losing team of each round moves on to the next round.' },
-      {
-        n: '6.5', title: 'Calendar', body: 'The yearly rhythm at a glance.',
-        table: { caption: 'Calendar', rows: [['August', '$100 entrance fee'], ['Saturday of Labor Day weekend', 'Draft'], ['Weeks 1-13', 'Regular season'], ['Weeks 14-17', 'Playoffs']] },
-      },
+      { n: '6.5', title: 'Rivalry Week', body: 'Every team has one permanent rival from another division, and the two teams meet in Week 4 every season. The pairs are: MDN97 vs AMP7070 (The Margin Bowl), LilMac1315 vs ObeseBadger (The Dead Heat), cmassie97 vs YaboiLucky (The Long Con), MattPitzer vs Lewis5289 (The Trilogy), dylanren vs SulsDaddy (The Photo Finish), and PrinceAdrian15 vs cjsnavy13 (The Reset Bowl). The Week 4 game is one of each team\'s 9 single games against non-divisional opponents and counts in the standings like any other. The winner holds the rivalry trophy until the next Week 4 and the series record is kept on the Rivalry page. Rivalries belong to the franchise, not the manager, so a replacement manager inherits the rival. Pairs can be changed only by a League Vote under 1.6, and any change takes effect the next season.' },
     ],
   },
   {

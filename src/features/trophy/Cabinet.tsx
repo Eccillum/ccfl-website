@@ -3,6 +3,9 @@ import { franchiseAvatar } from '../../data/franchises';
 import type { Team } from '../../lib/league';
 import { color, font } from '../../theme/tokens';
 import { MEDAL_COLOR, type Medal } from '../medals/derive';
+import { trophyInner } from '../rivalry/match';
+import type { HeldTrophy } from '../rivalry/useRivalryHolders';
+import { TROPHY_SVG } from '../rivalry/trophies';
 import { DecorItem } from './Decor';
 
 const INK = '#0E0E10';
@@ -55,7 +58,7 @@ function Medal3({ x, y, len, medal }: { x: number; y: number; len: number; medal
 }
 
 /** One franchise's trophy bookcase: championship cups with year plaques, banner, framed logo and jersey, runner-up cup, and hanging position medals. */
-export default function Cabinet({ team, titles, runnerUps, medals, jersey, tint, index = 0 }: { team: Team; titles: string[]; runnerUps: number; medals: Medal[]; jersey: string; tint: string; index?: number }) {
+export default function Cabinet({ team, titles, runnerUps, medals, jersey, tint, index = 0, rivalry = [] }: { team: Team; titles: string[]; runnerUps: number; medals: Medal[]; jersey: string; tint: string; index?: number; rivalry?: HeldTrophy[] }) {
   const id = useId();
   const avatar = franchiseAvatar(team.id) ?? team.avatarUrl;
   const years = [...titles].sort();
@@ -119,7 +122,18 @@ export default function Cabinet({ team, titles, runnerUps, medals, jersey, tint,
       <Ball x={176} y={419} r={0.9} />
 
       {/* shelf 4 and the bottom shelf: knick-knacks, a different set for every franchise */}
-      {[0, 1, 2].map(k => <DecorItem key={k} n={index * 3 + k + (k === 1 ? 0 : 0)} x={62 + k * 88} y={560} />)}
+      {[0, 1, 2].map(k => {
+        // Rivalry trophies this team holds take the middle slot first, then the outer ones.
+        const held = rivalry[[1, 0, 2].indexOf(k)];
+        const art = held ? TROPHY_SVG[held.key] : undefined;
+        if (!held || !art) return <DecorItem key={k} n={index * 3 + k} x={62 + k * 88} y={560} />;
+        return (
+          <svg key={k} x={62 + k * 88 - 38} y={560 - 96} width="76" height="95" viewBox="0 0 120 150" overflow="visible">
+            <title>{`${held.trophy}: held by ${team.short}`}</title>
+            <g dangerouslySetInnerHTML={{ __html: trophyInner(art) }} />
+          </svg>
+        );
+      })}
       {[0, 1, 2].map(k => <DecorItem key={k} n={index * 5 + 7 + k * 4} x={62 + k * 88} y={630} scale={0.8} />)}
     </svg>
   );

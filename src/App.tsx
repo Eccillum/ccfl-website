@@ -46,6 +46,7 @@ const AdminCapOpening = lazy(() => import('./pages/admin/AdminCapOpening'));
 const AdminCapRookies = lazy(() => import('./pages/admin/AdminCapRookies'));
 const AdminCapSettings = lazy(() => import('./pages/admin/AdminCapSettings'));
 const AdminLabs = lazy(() => import('./pages/admin/AdminLabs'));
+const AdminCharter = lazy(() => import('./pages/admin/AdminCharter'));
 const AdminLeague = lazy(() => import('./pages/admin/AdminLeague'));
 const AdminPolls = lazy(() => import('./pages/admin/AdminPolls'));
 const AdminQuestionnaires = lazy(() => import('./pages/admin/AdminQuestionnaires'));
@@ -132,6 +133,7 @@ export default function App() {
           </Route>
           <Route path="rivalries" element={<Navigate to="/admin" replace />} />
           <Route path="champions" element={<Navigate to="/admin" replace />} />
+          <Route path="charter" element={<AdminCharter />} />
           <Route path="league" element={<AdminLeague />} />
           <Route path="users" element={<AdminUsers />} />
           <Route path="requests" element={<Navigate to="/admin/users" replace />} />

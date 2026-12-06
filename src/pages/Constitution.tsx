@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
-import { CHARTER, CHARTER_COMMISSIONERS, CHARTER_STATUS, type Clause } from '../features/constitution/charter';
+import type { Clause } from '../features/constitution/charter';
+import { useCharter } from '../features/constitution/useCharter';
 import { color, font } from '../theme/tokens';
 import { Card, DisplayTitle, Label, Tag } from '../ui';
 
@@ -30,12 +31,14 @@ function ClauseView({ c }: { c: Clause }) {
 }
 
 export default function Constitution() {
+  const { charter } = useCharter();
+  const CHARTER = charter.articles;
   return (
     <>
       <DisplayTitle>THE LAW OF THE LAND</DisplayTitle>
       <Box sx={{ textAlign: 'center', mt: 1.5 }}>
-        <Tag tone="gold">{CHARTER_STATUS}</Tag>
-        <Box sx={{ mt: 1, fontSize: 13, color: color.muted }}>Commissioners: {CHARTER_COMMISSIONERS}. Replaces the 2025 Charter if approved under section 1.6.</Box>
+        <Tag tone="gold">{charter.status}</Tag>
+        <Box sx={{ mt: 1, fontSize: 13, color: color.muted }}>Commissioners: {charter.commissioners}. Replaces the 2025 Charter if approved under section 1.6.</Box>
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '230px minmax(0, 1fr)' }, gap: 3, mt: 4, alignItems: 'start' }}>
         <Card tone="card2" flat sx={{ position: { md: 'sticky' }, top: 16 }} component="nav" aria-label="Constitution articles">

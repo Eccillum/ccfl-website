@@ -43,8 +43,8 @@ service cloud.firestore {
     }
 
     match /{collection}/{docId} {
-      allow read: if collection in ['news', 'champions', 'rivalries'];
-      allow write: if isCommissioner() && collection in ['news', 'champions', 'rivalries'];
+      allow read: if collection in ['news', 'champions', 'rivalries', 'charter'];
+      allow write: if isCommissioner() && collection in ['news', 'champions', 'rivalries', 'charter'];
     }
 
     // Cap tool (commissioner only for now; manager read access comes with the manager tool).

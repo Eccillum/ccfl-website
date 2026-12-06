@@ -4,6 +4,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { FRANCHISES } from '../data/franchises';
 import { useChampions } from '../features/champions/useChampions';
 import { useMedals } from '../features/medals/useMedals';
+import { useRivalryHolders } from '../features/rivalry/useRivalryHolders';
 import Cabinet from '../features/trophy/Cabinet';
 import MedalsDialog from '../features/trophy/MedalsDialog';
 import { initials, TINTS } from '../features/trophy/shelf';
@@ -35,6 +36,7 @@ export default function TrophyRoom() {
   const champs = useChampions();
   const { medals, isLoading: medalsLoading, error } = useMedals();
   const [openTeam, setOpenTeam] = useState<Team | null>(null);
+  const holders = useRivalryHolders();
 
   const teams = useMemo(() => {
     const m = new Map<string, Team>();
@@ -66,7 +68,7 @@ export default function TrophyRoom() {
                   </Box>
                 </Box>
                 <Box>
-                  <Cabinet team={t} titles={titles} runnerUps={runnerUps} medals={mine} jersey={initials(t)} tint={TINTS[i % TINTS.length]} index={i} />
+                  <Cabinet team={t} titles={titles} runnerUps={runnerUps} medals={mine} jersey={initials(t)} tint={TINTS[i % TINTS.length]} index={i} rivalry={holders.get(t.id)} />
                 </Box>
               </Box>
             );

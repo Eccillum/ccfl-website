@@ -1,10 +1,10 @@
-// The CCFL Charter. Revised draft, December 2026, pending league vote (replaces the 2025 Charter if approved under 1.6).
+// The CCFL Charter. In effect from December 2026 (replaces the 2025 Charter). Changes after this go through a League Vote under 1.6.
 
 export type Table = { caption: string; rows: Array<[string, string]> };
 export type Clause = { n: string; title: string; body: string; table?: Table; sub?: boolean };
 export type Article = { numeral: string; title: string; archived?: boolean; clauses: Clause[] };
 
-export const CHARTER_STATUS = 'Revised draft · December 2026 · pending league vote';
+export const CHARTER_STATUS = 'In effect · December 2026';
 export const CHARTER_COMMISSIONERS = 'Matthew Newton and Kevin McLaughlin';
 
 export const CHARTER: Article[] = [

@@ -63,8 +63,10 @@ export function useAllSeasonTeams() {
   };
 }
 
-export function useMatchups(leagueId: string | undefined, week: number | undefined) {
+/** `live` refetches every 5 minutes (only while the tab is open) for the week being played. */
+export function useMatchups(leagueId: string | undefined, week: number | undefined, live = false) {
   return useQuery({
+    ...(live ? { refetchInterval: 300_000, staleTime: 120_000 } : {}),
     queryKey: ['sleeper', 'matchups', leagueId, week],
     queryFn: ({ signal }) => sleeperApi.matchups(leagueId!, week!, signal),
     enabled: !!leagueId && !!week,

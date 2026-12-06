@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Box from '@mui/material/Box';
 import { Link } from 'react-router-dom';
 import { useChampions } from '../features/champions/useChampions';
@@ -110,6 +110,14 @@ function LatestNews() {
   );
 }
 
+/** "just now", "3 min ago": re-renders every 30 seconds so the label stays honest. */
+function useMinutesAgo(at: number) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(t); }, []);
+  const m = Math.max(0, Math.floor((now - at) / 60_000));
+  return m < 1 ? 'JUST NOW' : `${m} MIN AGO`;
+}
+
 export default function Home() {
   const { leagueId, season, week: nflWeek } = useCurrentLeague();
   const [picked, setPicked] = useState<number>();
@@ -117,7 +125,9 @@ export default function Home() {
   // The playoffs are one stop on the week picker: weeks 14-17 live inside the bracket.
   const start = Number(teamsQuery.data?.league.settings.playoff_week_start) || 14;
   const week = Math.min(picked ?? Math.max(nflWeek, 1), start);
-  const matchups = useMatchups(leagueId, week);
+  const isCurrent = week === Math.max(nflWeek, 1) && nflWeek <= start;
+  const matchups = useMatchups(leagueId, week, isCurrent);
+  const ago = useMinutesAgo(matchups.dataUpdatedAt);
 
   return (
     <>
@@ -145,7 +155,7 @@ export default function Home() {
               </>
             ) : (
               <>
-                <PillBar title="MATCH-UPS" variant="ticket" accent="red" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEK ${week}`} />
+                <PillBar title="MATCH-UPS" variant="ticket" accent="red" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: isCurrent ? color.green : color.muted }} />{isCurrent ? 'LIVE' : week < nflWeek ? 'FINAL' : 'UPCOMING'}</Box>} right={isCurrent && matchups.dataUpdatedAt ? `UPD ${ago}` : `WEEK ${week}`} />
                 <MatchupGrid teams={teams} matchups={matchups.data} loading={matchups.isLoading} error={matchups.error} />
               </>
             )}

@@ -5,6 +5,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { acceptCounter, negotiate } from './negotiate';
+import { createLinkCode, linkStatus } from './discord';
 import { decideOption } from './option';
 import { castVote, pollResults } from './polls';
 import { submitQuestionnaire } from './questionnaires';
@@ -44,3 +45,7 @@ export const getPollResults = onCall({ memory: '256MiB', timeoutSeconds: 30 }, p
 
 /** Questionnaires: validate and record one submission per member. */
 export const submitQuestionnaireResponse = onCall({ memory: '256MiB', timeoutSeconds: 30 }, submitQuestionnaire);
+
+/** Discord linking: a member gets a one-time code to give the bot with /link. The bot does the rest. */
+export const createDiscordLinkCode = onCall({ memory: '256MiB', timeoutSeconds: 30 }, createLinkCode);
+export const getDiscordLinkStatus = onCall({ memory: '256MiB', timeoutSeconds: 30 }, linkStatus);

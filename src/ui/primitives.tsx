@@ -110,17 +110,69 @@ export function SectionTitle({ children, sub, sx }: { children: ReactNode; sub?:
   );
 }
 
-/** Rounded bar with a centered title, optional left/right slots. */
-export function PillBar({ title, left, right }: { title: ReactNode; left?: ReactNode; right?: ReactNode }) {
+export type BannerStyle = 'ticket' | 'sticker' | 'stamp' | 'script' | 'marquee' | 'plain';
+
+const TITLE_FONT = { fontFamily: font.display, fontWeight: 400, textTransform: 'uppercase', textAlign: 'center', m: 0 } as const;
+
+/** Section banner. Each `variant` is a different look, so a page can mix them. */
+function BannerTitle({ variant, accent, children }: { variant: BannerStyle; accent: Accent; children: ReactNode }) {
+  const c = color[accent];
+  switch (variant) {
+    case 'ticket':
+      // Cream ticket stub with notched ends and a hard shadow, tilted slightly.
+      return (
+        <Box sx={{ filter: `drop-shadow(5px 5px 0 ${color.black})`, transform: 'rotate(-1.5deg)', maxWidth: '100%' }}>
+          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 4, md: 8 }, py: { xs: 0.75, md: 1 }, background: color.cream, color: color.ground, fontSize: { xs: 22, md: 34 }, letterSpacing: '0.05em', clipPath: 'polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%)', borderBottom: `5px solid ${c}` }}>{children}</Box>
+        </Box>
+      );
+    case 'sticker':
+      // Bright pill sticker with a thick dark outline, tilted the other way.
+      return (
+        <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 3, md: 4.5 }, py: { xs: 0.75, md: 1 }, background: c, color: color.ground, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.06em', borderRadius: 999, border: `3px solid ${color.cream}`, boxShadow: `4px 4px 0 ${color.black}`, transform: 'rotate(1.5deg)' }}>{children}</Box>
+      );
+    case 'stamp':
+      // Rubber-stamp: outlined, no fill, double border, tilted.
+      return (
+        <Box sx={{ border: `3px solid ${c}`, borderRadius: '10px', p: '3px', transform: 'rotate(-2deg)', opacity: 0.95 }}>
+          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2.5, md: 4 }, py: { xs: 0.5, md: 0.75 }, border: `2px solid ${c}`, borderRadius: '6px', color: c, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.14em' }}>{children}</Box>
+        </Box>
+      );
+    case 'script':
+      // Hand-lettered script with a wavy underline.
+      return (
+        <Box sx={{ textAlign: 'center', transform: 'rotate(-1deg)' }}>
+          <Box component="h2" sx={{ m: 0, fontFamily: font.script, fontWeight: 400, color: color.cream, fontSize: { xs: 34, md: 52 }, lineHeight: 1.1, textShadow: `3px 3px 0 ${c}` }}>{children}</Box>
+          <Box aria-hidden sx={{ height: 10, mt: 0.25, mx: 'auto', maxWidth: 260, backgroundImage: `radial-gradient(circle at 5px 0, transparent 5px, ${color.gold} 5.5px, ${color.gold} 7px, transparent 7.5px)`, backgroundSize: '10px 10px', backgroundRepeat: 'repeat-x', opacity: 0.9 }} />
+        </Box>
+      );
+    case 'marquee':
+      // Theatre marquee: dark plate with a dotted bulb border.
+      return (
+        <Box sx={{ p: '6px', borderRadius: '14px', background: color.card, border: `3px dotted ${color.gold}`, boxShadow: `0 0 0 3px ${color.card}, 4px 4px 0 3px ${color.black}` }}>
+          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2.5, md: 5 }, py: { xs: 0.5, md: 0.75 }, color: color.gold, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.1em', textShadow: `0 0 10px ${color.gold}66` }}>{children}</Box>
+        </Box>
+      );
+    default:
+      return <Box component="h2" sx={{ ...TITLE_FONT, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.06em' }}>{children}</Box>;
+  }
+}
+
+/** Section banner with optional left/right slots on a dashed rail. Pass a `variant` to pick the look. */
+export function PillBar({ title, left, right, variant = 'plain', accent = 'red' }: { title: ReactNode; left?: ReactNode; right?: ReactNode; variant?: BannerStyle; accent?: Accent }) {
   return (
-    <Box
-      sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, background: color.card2, borderRadius: 999, px: 2.5, py: 1.5, mb: 2.25 }}
-    >
-      <Box sx={{ minWidth: 90, fontSize: 12, fontWeight: 800, letterSpacing: '0.08em' }}>{left}</Box>
-      <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 20, md: 30 }, letterSpacing: '0.06em', textAlign: 'center' }}>
-        {title}
+    <Box sx={{ mb: 2.75 }}>
+      <Box sx={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', py: 1 }}>
+        <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: '50%', borderTop: `3px dashed ${color.line}` }} />
+        <Box sx={{ position: 'relative', background: color.shell, px: { xs: 1.5, md: 3 }, maxWidth: '100%' }}>
+          <BannerTitle variant={variant} accent={accent}>{title}</BannerTitle>
+        </Box>
       </Box>
-      <Box sx={{ minWidth: 90, textAlign: 'right', fontSize: 11, color: color.muted, fontWeight: 700, letterSpacing: '0.06em' }}>{right}</Box>
+      {(left || right) && (
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, mt: 1.5, px: 0.5 }}>
+          <Box sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em' }}>{left}</Box>
+          <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700, letterSpacing: '0.08em', textAlign: 'right' }}>{right}</Box>
+        </Box>
+      )}
     </Box>
   );
 }

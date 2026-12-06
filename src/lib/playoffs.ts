@@ -1,9 +1,16 @@
 import { byStanding, sortedStandings, type Team } from './league';
 
+/** 1 -> 1st, 2 -> 2nd, 3 -> 3rd, 4 -> 4th, 11 -> 11th. */
+function ordinal(n: number): string {
+  const r = n % 100;
+  if (r >= 11 && r <= 13) return `${n}th`;
+  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+}
+
 export const PLAYOFF_SPOTS_PER_CONFERENCE = 3;
 
 export type SeedInfo = {
-  /** e.g. "AFC 1, bye", "AFC 3", "Toilet Bowl 2" */
+  /** e.g. "AFC 1st Seed, bye", "AFC 3rd Seed", "Toilet Bowl 2nd Seed" */
   label: string;
   playoff: boolean;
   bye: boolean;
@@ -41,9 +48,9 @@ export function playoffPicture(teams: Team[]): PlayoffPicture {
     const out = group.filter(t => !playoff.includes(t));
     const toilet = [...out].reverse();
     playoff.forEach((t, i) =>
-      info.set(t.id, { label: `${conference} ${i + 1}${i === 0 ? ', bye' : ''}`, playoff: true, bye: i === 0, seed: i + 1 }),
+      info.set(t.id, { label: `${conference} ${ordinal(i + 1)} Seed${i === 0 ? ', bye' : ''}`, playoff: true, bye: i === 0, seed: i + 1 }),
     );
-    toilet.forEach((t, i) => info.set(t.id, { label: `Toilet Bowl ${i + 1}`, playoff: false, bye: false, seed: i + 1 }));
+    toilet.forEach((t, i) => info.set(t.id, { label: `Toilet Bowl ${ordinal(i + 1)} Seed`, playoff: false, bye: false, seed: i + 1 }));
     return { conference, ordered: [...playoff, ...out], playoffCount: playoff.length, toilet };
   });
   return { conferences, info };

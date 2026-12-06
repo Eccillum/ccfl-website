@@ -12,6 +12,8 @@ import { record, sortedStandings, winPct, type Team } from '../lib/league';
 import { playoffPicture } from '../lib/playoffs';
 import { color, font } from '../theme/tokens';
 import { ErrorState, Loading, Pill, SectionTitle } from '../ui';
+import { useAuth } from '../auth/AuthContext';
+import LinkDiscord from '../features/discord/LinkDiscord';
 import NotFound from './NotFound';
 
 const inner = { display: 'flex', flexDirection: 'column', gap: 1.5 } as const;
@@ -23,6 +25,7 @@ export default function ProfileDetail() {
   const query = useLeagueTeams(leagueId);
   const all = useAllSeasonTeams();
   const games = useLeagueGames();
+  const { team: myTeam } = useAuth();
 
   if (query.isLoading) return <Loading />;
   if (query.error) return <ErrorState error={query.error} />;
@@ -97,6 +100,7 @@ export default function ProfileDetail() {
 
       <Panel>
         <ProfileHeader team={team} />
+        {myTeam?.rosterId === team.rosterId && <LinkDiscord />}
 
         <SectionTitle>{season} season</SectionTitle>
         <Box sx={grid(4)}>

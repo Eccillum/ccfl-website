@@ -138,25 +138,25 @@ export default function Home() {
                 <Box sx={{ textAlign: 'center', mb: 3, mt: -1 }}>
                   <Box component="span" sx={{ display: 'inline-block', background: color.green, color: color.ground, borderRadius: 999, px: 1.25, py: '3px', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Playoffs begin</Box>
                 </Box>
-                <PillBar title="THE GAUNTLET" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEKS ${start} – ${start + 3}`} />
+                <PillBar title="PLAYOFF BRACKET" variant="stamp" accent="gold" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEKS ${start} – ${start + 3}`} />
                 <PlayoffBracket groups={playoffGroups} leagueId={leagueId} playoffStart={start} nflWeek={nflWeek} kind="playoff" />
-                <PillBar title="THE PORCELAIN BOWL" right="LOWEST SIX TEAMS" />
+                <PillBar title="TOILET BOWL" variant="sticker" accent="gold" right="LOWEST SIX TEAMS" />
                 <PlayoffBracket groups={toiletGroups} leagueId={leagueId} playoffStart={start} nflWeek={nflWeek} kind="toilet" />
               </>
             ) : (
               <>
-                <PillBar title="WEEKLY BRAWLS" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEK ${week}`} />
+                <PillBar title="MATCH-UPS" variant="ticket" accent="red" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEK ${week}`} />
                 <MatchupGrid teams={teams} matchups={matchups.data} loading={matchups.isLoading} error={matchups.error} />
               </>
             )}
             <Box sx={{ mt: 2.5 }}><ChampionCard /></Box>
 
-            <Box sx={{ mt: 2.75 }}><PillBar title="THE REMOTE" /></Box>
+            <Box sx={{ mt: 2.75 }}><PillBar title="MENU" variant="marquee" /></Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: '14px' }}>
               {MENU.filter(m => m.to !== '/rivalry' || hasFlag('rivalry')).map(m => <Tile key={m.to} {...m} />)}
             </Box>
 
-            <Box sx={{ mt: 2.75 }}><PillBar title="THE SOFA STANDINGS" /></Box>
+            <Box sx={{ mt: 2.75 }}><PillBar title="THE SOFA STANDINGS" variant="script" accent="blue" /></Box>
             <PowerLinesChart teams={teams} leagueId={leagueId} throughWeek={nflWeek} />
 
             <Box sx={{ mt: 2.75, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5, alignItems: 'start' }}>

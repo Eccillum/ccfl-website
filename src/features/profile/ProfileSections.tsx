@@ -1,4 +1,3 @@
-import { useAuth } from '../../auth/AuthContext';
 import { isActive } from '../presence/store';
 import { useOwnerPresence } from '../presence/useOwnerPresence';
 import { useState, type ReactNode } from 'react';
@@ -76,7 +75,6 @@ const tileSx = { textAlign: 'center', cursor: 'pointer', background: 'none', bor
 export function ProfileHeader({ team }: { team: Team }) {
   const owner = useOwnerPresence(team.rosterId);
   const online = isActive(owner.seen);
-  const { hasFlag } = useAuth();
   const [modal, setModal] = useState<'shelf' | 'medals' | null>(null);
   const actions: Action[] = [
     { label: 'Shelf', icon: 'cup', modal: 'shelf' },
@@ -84,7 +82,7 @@ export function ProfileHeader({ team }: { team: Team }) {
     { label: 'History', icon: 'trend', scroll: 'season-history' },
     { label: 'Draft', icon: 'list', to: `/draft?team=${encodeURIComponent(team.id)}` },
     { label: 'Rivalry Wk', icon: 'bolt', to: '/rivalry' },
-    ...(hasFlag('rivalries') ? [{ label: 'Rivalries', icon: 'swords', scroll: 'versus' } as Action] : []),
+    { label: 'Rivalries', icon: 'swords', scroll: 'versus' },
     { label: 'Medals', icon: 'star', modal: 'medals' },
   ];
   const tile = (a: Action) => (

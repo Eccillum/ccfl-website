@@ -17,6 +17,7 @@ const Draft = lazy(() => import('./pages/Draft'));
 const Records = lazy(() => import('./pages/Records'));
 const Rivalry = lazy(() => import('./pages/Rivalry'));
 const Questionnaires = lazy(() => import('./pages/Questionnaires'));
+const Petitions = lazy(() => import('./pages/Petitions'));
 const Medals = lazy(() => import('./pages/Medals'));
 const Constitution = lazy(() => import('./pages/Constitution'));
 const TrophyRoom = lazy(() => import('./pages/TrophyRoom'));
@@ -75,6 +76,7 @@ export default function App() {
         <Route path="rivalry" element={<Rivalry />} />
         <Route path="polls" element={<Navigate to="/updates?category=Polls" replace />} />
         <Route path="questionnaires" element={<Questionnaires />} />
+        <Route path="petitions" element={<Petitions />} />
         <Route path="medals" element={<Medals />} />
         <Route path="constitution" element={<Constitution />} />
         <Route path="trophy-room" element={<TrophyRoom />} />

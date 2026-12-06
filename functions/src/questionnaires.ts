@@ -11,7 +11,7 @@ export async function submitQuestionnaire(req: CallableRequest<{ questionnaireId
   if (!email) throw new HttpsError('unauthenticated', 'Sign in first.');
   const db = getFirestore();
   const user = (await db.collection('approvedUsers').doc(email).get()).data();
-  if (!user) throw new HttpsError('permission-denied', 'Only league members can respond.');
+  if (!user || typeof user.rosterId !== 'number' || user.rosterId < 0) throw new HttpsError('permission-denied', 'Only team managers can respond.');
 
   const id = req.data?.questionnaireId;
   if (typeof id !== 'string' || !id) throw new HttpsError('invalid-argument', 'Missing questionnaire.');

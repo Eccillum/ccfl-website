@@ -56,7 +56,7 @@ export type BlockProps = {
     body: ReactNode;
   };
   ClosingCard: { text: string; sub: string; bgColor: string; textColor: string; countdownPollId: string };
-  Poll: { pollId: string; mode: string };
+  Poll: { pollId: string; mode: string; compact?: string };
 };
 
 export type ArticleData = Data;
@@ -77,12 +77,12 @@ export function parseArticle(json: unknown): ArticleData {
 const displayText = { fontFamily: font.display, fontWeight: 400, textTransform: 'uppercase', lineHeight: 1.05 } as const;
 
 /** A league poll embedded in an update. Only signed-in members can vote; others see a prompt to log in. */
-function EmbeddedPoll({ pollId, mode }: { pollId: string; mode: string }) {
+function EmbeddedPoll({ pollId, mode, compact }: { pollId: string; mode: string; compact?: string }) {
   const polls = usePolls();
   const poll = polls.data?.find(p => p.id === pollId.trim());
   if (!pollId.trim()) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>Choose a poll: paste its Poll ID from Admin &gt; Polls.</Box>;
   if (!poll) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>{polls.isLoading ? 'Loading poll…' : 'Poll not available. Log in as a league member to see it.'}</Box>;
-  return <Box sx={{ my: 2 }}><PollCard poll={poll} resultsOnly={mode === 'results'} /></Box>;
+  return <Box sx={{ my: 2 }}><PollCard poll={poll} resultsOnly={mode === 'results'} hideQuestion={compact === 'yes'} /></Box>;
 }
 
 /** Replaces {time} in a line with the time left on a poll, counting down live ("2d 23h", "4m 09s"; "now closed" at the end). */
@@ -173,7 +173,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
           align: { type: 'radio', label: 'Alignment', options: [{ label: 'Left', value: 'left' }, { label: 'Center', value: 'center' }] },
         },
         render: ({ headline, body, textColor, headlineColor, size, align }) => (
-          <Box sx={{ my: 2.5, px: { xs: 0.5, md: 1.5 }, textAlign: align === 'center' ? 'center' : 'left' }}>
+          <Box sx={{ my: 2.5, px: { xs: 0.5, md: 1.5 }, overflowWrap: 'anywhere', textAlign: align === 'center' ? 'center' : 'left' }}>
             {headline && <Box component="h3" sx={{ ...displayText, m: '0 0 12px', fontSize: { xs: 26, md: 36 }, ...(headlineColor ? { color: headlineColor } : {}) }}>{headline}</Box>}
             <Box sx={{ lineHeight: 1.7, fontSize: size === 's' ? 14 : size === 'l' ? 19 : 16, ...(textColor ? { color: textColor } : {}), '& p': { m: '0 0 1em' }, '& a': { color: color.gold, textDecoration: 'underline' }, '& strong': { color: textColor || color.cream } }}>{body}</Box>
           </Box>
@@ -650,12 +650,13 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
 
       Poll: {
         label: 'League poll',
-        defaultProps: { pollId: '', mode: 'vote' },
+        defaultProps: { pollId: '', mode: 'vote', compact: 'no' },
         fields: {
           pollId: { type: 'text', label: 'Poll ID (from Admin > Polls)' },
           mode: { type: 'radio', label: 'Show', options: [{ label: 'Voting (turns into results when it closes)', value: 'vote' }, { label: 'Results only', value: 'results' }] },
+          compact: { type: 'radio', label: 'Question', options: [{ label: 'Show the question', value: 'no' }, { label: 'Hide it (the headline already says it)', value: 'yes' }] },
         },
-        render: ({ pollId, mode }) => <EmbeddedPoll pollId={pollId} mode={mode ?? 'vote'} />,
+        render: ({ pollId, mode, compact }) => <EmbeddedPoll pollId={pollId} mode={mode ?? 'vote'} compact={compact} />,
       },
 
       ClosingCard: {

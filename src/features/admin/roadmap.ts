@@ -16,13 +16,14 @@ export const ROADMAP: RoadmapGroup[] = [
       { status: 'done', title: 'Editable Charter', note: 'Admin > Charter. Revised draft is live, pending a league vote, and the bot posts it with /charter.' },
       { status: 'done', title: 'Rivalry cards and trophies', note: 'Six pairs with live Sleeper stats; the trophies sit on the holder\'s shelf.' },
       { status: 'done', title: 'Rivalry page open to everyone', note: 'In the footer, on every profile, and on this dashboard.' },
+      { status: 'done', title: 'League votes, petitions and acknowledgments', note: 'Official votes enforce the quorum, window and pass level and show a ruling; owners can petition (3 signatures); "I have read this" confirmations.' },
       { status: 'done', title: 'Headlines, Managers, nav order and section banners' },
     ],
   },
   {
     name: 'Up next',
     items: [
-      { status: 'next', title: 'Phase 5: league votes and acknowledgments', note: 'Quorum 9 of 12, 72-hour window, two-thirds (three-quarters for scoring, payouts, dues), 3-owner petitions, "I have read this" confirmations, result recorded as a ruling. About 3 to 4 days.' },
+      { status: 'next', title: 'Vote on the revised Charter', note: 'Open an official league vote from Admin > Polls once the Charter is saved. Charter 1.6 needs 9 of 12 owners and two-thirds.' },
     ],
   },
   {

@@ -7,11 +7,6 @@ export const FLAGS = [
     label: 'Cap & Contracts',
     description: 'The whole cap and contracts feature: the commissioner cap tool (Admin > Cap) on live Sleeper data, plus the manager Contracts page, player overview and negotiation. Only you see it while this is on.',
   },
-  {
-    key: 'rivalries',
-    label: 'Rivalries',
-    description: 'The Rivalries tile on team profiles (jumps to the head-to-head records). Only you see it while this is on.',
-  },
 ] as const;
 
 export type FlagKey = (typeof FLAGS)[number]['key'];

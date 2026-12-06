@@ -10,8 +10,8 @@ const H2 = { m: '0 0 12px', pb: 1, fontFamily: font.display, fontWeight: 400, fo
 
 /** Questionnaires from the commissioner: open ones to fill in, closed ones for the record. */
 export default function Questionnaires() {
-  const { isMember, isCommissioner, ready } = useAuth();
-  const list = useQuestionnaires(isMember || isCommissioner);
+  const { ready } = useAuth();
+  const list = useQuestionnaires();
   if (!ready) return <Loading />;
   const all = (list.data ?? []).filter(q => q.published);
   const open = all.filter(q => !isQuestionnaireClosed(q));
@@ -19,8 +19,7 @@ export default function Questionnaires() {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
       <DisplayTitle>SAY YOUR PIECE</DisplayTitle>
-      {!isMember && !isCommissioner ? <EmptyState>Log in with an approved league account to see questionnaires.</EmptyState>
-        : list.isLoading ? <Loading /> : list.error ? <ErrorState error={list.error} title="Could not load questionnaires" /> : (
+      {list.isLoading ? <Loading /> : list.error ? <ErrorState error={list.error} title="Could not load questionnaires" /> : (
           <>
             <Box>
               <Box component="h2" sx={H2}>OPEN</Box>

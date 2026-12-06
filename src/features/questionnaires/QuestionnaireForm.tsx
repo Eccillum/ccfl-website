@@ -32,10 +32,10 @@ const isBlank = (v: Answer | undefined) => v === undefined || (typeof v === 'str
 
 /** The owner's view of one questionnaire: fill it in once, then see what you sent. */
 export default function QuestionnaireForm({ q }: { q: Questionnaire }) {
-  const { user, isMember, isCommissioner } = useAuth();
+  const { user, team } = useAuth();
   const qc = useQueryClient();
   const closed = isQuestionnaireClosed(q);
-  const canRespond = !!user?.email && (isMember || isCommissioner);
+  const canRespond = !!user?.email && !!team; // only managers answer
   const mine = useQuery({ queryKey: ['questionnaire', q.id, 'mine', user?.email], queryFn: () => getMyResponse(q.id, user!.email!), enabled: canRespond, retry: false });
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [missing, setMissing] = useState<string[]>([]);
@@ -58,7 +58,7 @@ export default function QuestionnaireForm({ q }: { q: Questionnaire }) {
       <Box sx={{ fontFamily: font.display, fontSize: 26, lineHeight: 1.15 }}>{q.title}</Box>
       {q.description && <Box sx={{ color: color.muted, mt: 0.75, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{q.description}</Box>}
 
-      {!canRespond ? <Box sx={{ mt: 1.5, color: color.muted, fontSize: 13 }}>{user ? 'Only approved league members can respond.' : 'Log in to respond.'}</Box>
+      {!canRespond ? <Box sx={{ mt: 1.5, color: color.muted, fontSize: 13 }}>{user ? 'Only team managers can respond. Your account is not linked to a team.' : 'Log in to respond.'}</Box>
         : mine.isLoading ? <Box sx={{ mt: 1.5, color: color.muted, fontSize: 13 }}>Loading…</Box>
         : done ? (
           <Box sx={{ mt: 2, display: 'grid', gap: 1.5 }}>

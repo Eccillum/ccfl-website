@@ -34,6 +34,11 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/approvedUsers/$(email())).data.get('rosterId', -1);
     }
 
+    // A manager: an approved account linked to a team. Only managers vote, sign petitions and answer questionnaires.
+    function isManager() {
+      return isMember() && myRosterId() >= 0;
+    }
+
     function isCommissioner() {
       return signedIn() && (
         bootstrapCommissioner() ||
@@ -117,7 +122,7 @@ service cloud.firestore {
     // and never readable from a browser, so an anonymous poll can't be traced and results stay hidden until allowed.
     // Ballots record only that someone voted (turnout), never what for.
     match /polls/{pollId} {
-      allow read: if isMember() || isCommissioner();
+      allow read: if true;
       allow create, delete: if isCommissioner();
       allow update: if isCommissioner() && request.resource.data.anonymous == resource.data.anonymous;
     }
@@ -132,11 +137,33 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // Petitions (Charter 1.6.1): everyone reads them, managers start one with themselves as the first signer, and sign once each.
+    // The commissioner can mark one as put to a vote or dismissed, or delete it.
+    match /petitions/{petitionId} {
+      allow read: if true;
+      allow create: if isManager()
+        && request.resource.data.keys().hasOnly(['title', 'body', 'createdBy', 'createdByName', 'signers', 'status', 'createdAt'])
+        && request.resource.data.createdBy == email()
+        && request.resource.data.signers == [email()]
+        && request.resource.data.status == 'open'
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
+        && request.resource.data.body is string && request.resource.data.body.size() <= 1500;
+      allow update: if isCommissioner()
+        || (isManager()
+          && resource.data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['signers'])
+          && !(email() in resource.data.signers)
+          && request.resource.data.signers.size() == resource.data.signers.size() + 1
+          && request.resource.data.signers.hasAll(resource.data.signers)
+          && email() in request.resource.data.signers);
+      allow delete: if isCommissioner();
+    }
+
     // Questionnaires: members read published ones; only the commissioner manages them.
     // Responses are written by a Cloud Function (it checks required answers and one submission per member).
     // Each member can read their own response; the commissioner reads them all.
     match /questionnaires/{qid} {
-      allow read: if isCommissioner() || (isMember() && resource.data.published == true);
+      allow read: if isCommissioner() || resource.data.published == true;
       allow write: if isCommissioner();
     }
     match /questionnaireResponses/{responseId} {

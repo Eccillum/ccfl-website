@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useAuth } from '../auth/AuthContext';
 import { isPollClosed, type Poll } from '../features/polls/store';
 import { usePolls } from '../features/polls/usePolls';
 import { formatDate, NEWS_CATEGORIES, type NewsItem } from '../features/content';
@@ -34,8 +33,7 @@ function Story({ item, open, onToggle, lead, poll }: { item: NewsItem & { id: st
 export default function Updates() {
   const { items, isLoading } = useContent<NewsItem>('news');
   const [params] = useSearchParams();
-  const { isMember, isCommissioner } = useAuth();
-  const polls = usePolls(isMember || isCommissioner);
+  const polls = usePolls();
   const pollOf = (n: NewsItem) => polls.data?.find(p => p.id === n.pollId);
   const wanted = params.get('category');
   const [filter, setFilter] = useState<Filter>((NEWS_CATEGORIES as readonly string[]).includes(wanted ?? '') ? (wanted as Filter) : 'All');
@@ -57,6 +55,7 @@ export default function Updates() {
         {(['All', ...NEWS_CATEGORIES] as const).map(f => (
           <Pill key={f} size="sm" active={filter === f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'Polls' ? 'The Ballot Box' : f}</Pill>
         ))}
+        {filter === 'Polls' && <Pill size="sm" to="/petitions">Petitions</Pill>}
       </Box>
       {!featured ? <EmptyState>{items.length ? 'No stories in this category yet.' : 'No headlines yet. Check back soon.'}</EmptyState> : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>

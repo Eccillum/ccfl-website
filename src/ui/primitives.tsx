@@ -68,6 +68,7 @@ export function DisplayTitle({ children, accent = 'blue', size = 64, align = 'ce
       sx={mergeSx(
         {
           m: 0,
+          overflowWrap: 'anywhere',
           fontFamily: font.display,
           fontWeight: 400,
           lineHeight: 1,

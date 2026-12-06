@@ -85,8 +85,18 @@ function Footer() {
 export default function SiteLayout() {
   const { pathname } = useLocation();
   return (
-    <Box sx={{ background: color.ground, color: color.cream, minHeight: '100vh' }}>
-      <Box sx={{ maxWidth: 980, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, pb: 7 }}>
+    <Box
+      sx={{
+        background: color.ground, color: color.cream, minHeight: '100vh',
+        // Faint football-field art that fills the empty side margins on widescreens (it fades out toward the centre).
+        '&::before': {
+          content: '""', position: 'fixed', inset: 0, zIndex: 0, pointerEvents: 'none',
+          backgroundImage: 'url(/bg/ccfl-site-bg.png)', backgroundRepeat: 'no-repeat', backgroundPosition: 'center top', backgroundSize: 'cover',
+          display: 'none', '@media (min-width: 1100px)': { display: 'block' },
+        },
+      }}
+    >
+      <Box sx={{ position: 'relative', zIndex: 1, maxWidth: 980, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, pb: 7 }}>
         <Header />
         <Dash margin="14px 0 28px" />
         <Shell key={pathname}>

@@ -1,5 +1,5 @@
 import { useAuth } from '../../auth/AuthContext';
-import PresenceDot from '../presence/PresenceDot';
+import { isActive } from '../presence/store';
 import { useOwnerPresence } from '../presence/useOwnerPresence';
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
@@ -8,6 +8,7 @@ import { useMatchups } from '../../hooks/useSleeper';
 import { record, type Team } from '../../lib/league';
 import { color, font, outline } from '../../theme/tokens';
 import { Icon, Label, Pill, Tag, TeamAvatar, type IconName } from '../../ui';
+import { TeamMedalsModal, TeamShelfModal } from '../trophy/TeamModals';
 import { fmt } from './format';
 import type { Bank } from './bank';
 import type { Game } from './teamGames';
@@ -68,34 +69,58 @@ export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string
   );
 }
 
-const ACTIONS: Array<{ label: string; icon: IconName; to: string }> = [
-  { label: 'Shelf', icon: 'cup', to: '/trophy-room' },
-  { label: 'Draft', icon: 'list', to: '/draft' },
-  { label: 'Rivalry', icon: 'bolt', to: '/rivalry' },
-  { label: 'Medals', icon: 'star', to: '/medals' },
-];
+type Action = { label: string; icon: IconName; to?: string; modal?: 'shelf' | 'medals' };
+
+const tileSx = { textAlign: 'center', cursor: 'pointer', background: 'none', border: 0, p: 0, color: 'inherit', font: 'inherit', display: 'block', '&:hover .tile': { background: color.cream, '& svg': { stroke: color.ground } } } as const;
 
 export function ProfileHeader({ team }: { team: Team }) {
   const owner = useOwnerPresence(team.rosterId);
+  const online = isActive(owner.seen);
   const { hasFlag } = useAuth();
+  const [modal, setModal] = useState<'shelf' | 'medals' | null>(null);
+  const actions: Action[] = [
+    { label: 'Shelf', icon: 'cup', modal: 'shelf' },
+    { label: 'Draft', icon: 'list', to: `/draft?team=${encodeURIComponent(team.id)}` },
+    ...(hasFlag('rivalry') ? [{ label: 'Rivalry', icon: 'bolt', to: '/rivalry' } as Action] : []),
+    { label: 'Medals', icon: 'star', modal: 'medals' },
+  ];
+  const tile = (a: Action) => (
+    <>
+      <Box className="tile" sx={{ width: { xs: 56, md: 72 }, height: { xs: 56, md: 72 }, border: `2px solid ${color.line}`, borderRadius: '16px', display: 'grid', placeItems: 'center', background: color.card, mx: 'auto' }}>
+        <Icon name={a.icon} size={30} stroke={color.muted} />
+      </Box>
+      <Box sx={{ mt: 0.75, fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{a.label}</Box>
+    </>
+  );
   return (
-    <Box sx={{ textAlign: 'center' }}>
-      <Box component="h1" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 34, md: 56 }, letterSpacing: '0.02em', textTransform: 'uppercase', pb: 1.5, borderBottom: `4px solid ${color.line}`, maxWidth: 520, mx: 'auto' }}>
-        {team.short}
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 3 }, pb: 1 }}>
+      {/* Blank portrait for now; the manager illustration replaces the silhouette later. */}
+      <Box sx={{ flex: 'none', position: 'relative', width: { xs: 104, sm: 150, md: 190 } }}>
+        <Box aria-hidden sx={{ width: '100%', aspectRatio: '1', borderRadius: { xs: '22px', md: '34px' }, background: color.card2, border: `4px solid ${color.cream}`, boxShadow: `5px 5px 0 ${color.black}`, overflow: 'hidden', position: 'relative' }}>
+          <Box sx={{ position: 'absolute', left: '50%', top: '20%', width: '34%', height: '34%', transform: 'translateX(-50%)', borderRadius: '50%', background: color.line }} />
+          <Box sx={{ position: 'absolute', left: '50%', top: '60%', width: '74%', height: '70%', transform: 'translateX(-50%)', borderRadius: '50% 50% 0 0', background: color.line }} />
+        </Box>
+        {owner.show && (
+          <Box
+            role="img"
+            aria-label={online ? 'Online now' : 'Offline'}
+            title={online ? 'Online now' : owner.seen ? `Last seen ${owner.seen.toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}` : 'Not seen yet'}
+            sx={{ position: 'absolute', right: { xs: -6, md: -8 }, bottom: { xs: -6, md: -8 }, width: { xs: 22, md: 28 }, height: { xs: 22, md: 28 }, borderRadius: '50%', boxSizing: 'border-box', background: online ? color.green : color.card2, border: `4px solid ${color.shell}`, outline: online ? 'none' : `3px solid ${color.muted}`, outlineOffset: -7, boxShadow: online ? `0 0 0 3px ${color.green}55` : 'none' }}
+          />
+        )}
       </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 1.5, mt: 2.5 }}>
-        {ACTIONS.filter(a => a.to !== '/rivalry' || hasFlag('rivalry')).map(a => (
-          <Box key={a.label} component={RouterLink} to={a.to} sx={{ textAlign: 'center', '&:hover .tile': { background: color.cream, '& svg': { stroke: color.ground } } }}>
-            <Box className="tile" sx={{ width: 64, height: 64, border: `2px solid ${color.line}`, borderRadius: '16px', display: 'grid', placeItems: 'center', background: color.card, mx: 'auto' }}>
-              <Icon name={a.icon} size={30} stroke={color.muted} />
-            </Box>
-            <Box sx={{ mt: 0.75, fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{a.label}</Box>
-          </Box>
-        ))}
+      <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: { xs: 1.5, md: 2 } }}>
+        <Box component="h1" sx={{ m: 0, pb: 1.25, borderBottom: `4px solid ${color.line}`, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 28, sm: 40, md: 56 }, letterSpacing: '0.02em', textTransform: 'uppercase', lineHeight: 1.05, overflowWrap: 'anywhere' }}>
+          {team.short}
+        </Box>
+        <Box sx={{ display: 'flex', gap: { xs: 1, md: 1.5 }, justifyContent: 'space-between', flexWrap: 'wrap' }}>
+          {actions.map(a => a.to
+            ? <Box key={a.label} component={RouterLink} to={a.to} sx={tileSx}>{tile(a)}</Box>
+            : <Box key={a.label} component="button" type="button" onClick={() => setModal(a.modal!)} sx={tileSx}>{tile(a)}</Box>)}
+        </Box>
       </Box>
-      {team.user?.display_name && (
-        <Box sx={{ textAlign: 'left', mt: 2, fontFamily: font.display, fontSize: 22, letterSpacing: '0.03em' }}>{owner.show && <PresenceDot seen={owner.seen} />}{team.user.display_name.toUpperCase()}</Box>
-      )}
+      {modal === 'shelf' && <TeamShelfModal team={team} onClose={() => setModal(null)} />}
+      {modal === 'medals' && <TeamMedalsModal team={team} onClose={() => setModal(null)} />}
     </Box>
   );
 }

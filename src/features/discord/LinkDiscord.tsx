@@ -21,13 +21,15 @@ const mmss = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms /
 /** Profile card: link your Discord account to the league bot with a one-time code. Shown only on your own team. */
 export default function LinkDiscord() {
   const qc = useQueryClient();
-  const status = useQuery({ queryKey: ['discordLink'], queryFn: getLinkStatus, enabled: isFirebaseConfigured, retry: false, staleTime: 0 });
   const [fresh, setFresh] = useState<LinkCode | null>(null);
+  // While a code is on screen, check every few seconds so the card disappears as soon as the bot links the account.
+  const status = useQuery({ queryKey: ['discordLink'], queryFn: getLinkStatus, enabled: isFirebaseConfigured, retry: false, staleTime: 0, refetchInterval: q => (fresh && !q.state.data?.linked ? 4000 : false) });
   const make = useMutation({ mutationFn: createLinkCode, onSuccess: c => { setFresh(c); void qc.invalidateQueries({ queryKey: ['discordLink'] }); } });
   const left = useCountdown(fresh?.expiresAt);
   const showCode = fresh && left > 0;
 
-  if (!isFirebaseConfigured) return null;
+  // Once linked there is nothing left to do here (unlink is /unlink in Discord), so the card goes away.
+  if (!isFirebaseConfigured || status.data?.linked) return null;
   return (
     <Card tone="card2" flat sx={{ mt: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, flexWrap: 'wrap' }}>

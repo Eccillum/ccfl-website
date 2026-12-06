@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
+import { useSearchParams } from 'react-router-dom';
 import { SEASONS } from '../data/leagues';
 import DraftFolders from '../features/draft/DraftFolders';
 import DraftHome from '../features/draft/DraftHome';
@@ -13,7 +14,9 @@ import { Card, DisplayTitle, ErrorState, Loading, Pill, TeamAvatar } from '../ui
 /** The Draft: Draft Home plus one folder per season. A team's own picks open from Draft Home. */
 export default function Draft() {
   const [view, setView] = useState('home');
-  const [teamId, setTeamId] = useState<string | null>(null);
+  const [params] = useSearchParams();
+  // /draft?team=<id> opens that team's picks straight away (the profile's Draft button).
+  const [teamId, setTeamId] = useState<string | null>(() => params.get('team'));
   const all = useAllSeasonTeams();
   const drafts = useAllDrafts();
 

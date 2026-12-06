@@ -6,13 +6,11 @@ import { useChampions } from '../features/champions/useChampions';
 import { useMedals } from '../features/medals/useMedals';
 import Cabinet from '../features/trophy/Cabinet';
 import MedalsDialog from '../features/trophy/MedalsDialog';
+import { initials, TINTS } from '../features/trophy/shelf';
 import { useAllSeasonTeams } from '../hooks/useSleeper';
 import type { Team } from '../lib/league';
 import { color, font } from '../theme/tokens';
 import { ErrorState, Loading } from '../ui';
-
-const TINTS = ['#FF9F5A', '#E0383E', '#3E6FD1', '#3DDC97', '#FFC93C', '#B79CFF'];
-const initials = (t: Team) => t.short.replace(/[^A-Za-z0-9 ]/g, '').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 
 const ICON_BOX = { width: 34, height: 34, borderRadius: '8px', background: '#E6E7EA', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'transform .15s', '&:hover': { transform: 'translateY(-2px)' } } as const;
 

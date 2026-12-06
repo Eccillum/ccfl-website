@@ -30,3 +30,4 @@ dist-ssr
 .firebase/
 functions/node_modules/
 functions/lib/
+Photos/

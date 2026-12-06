@@ -8,6 +8,15 @@ import { queryClient } from './lib/queryClient';
 import { AuthProvider } from './auth/AuthContext';
 import './index.css';
 import App from './App';
+import AppErrorBoundary from './components/AppErrorBoundary';
+
+// After a deploy, an open tab can ask for a page file that no longer exists. Reload once to pick up the new version.
+window.addEventListener('vite:preloadError', () => {
+  if (sessionStorage.getItem('ccfl-reloaded')) return;
+  sessionStorage.setItem('ccfl-reloaded', '1');
+  window.location.reload();
+});
+window.addEventListener('load', () => setTimeout(() => sessionStorage.removeItem('ccfl-reloaded'), 10000));
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -16,7 +25,9 @@ createRoot(document.getElementById('root')!).render(
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <AuthProvider>
-            <App />
+            <AppErrorBoundary>
+              <App />
+            </AppErrorBoundary>
           </AuthProvider>
         </BrowserRouter>
       </QueryClientProvider>

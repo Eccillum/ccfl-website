@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import SiteTicker from '../features/home/TransactionTicker';
 import CountdownBanner from './CountdownBanner';
 import Box from '@mui/material/Box';
 import { Link as RouterLink, Outlet, useLocation } from 'react-router-dom';
@@ -99,7 +100,8 @@ export default function SiteLayout() {
       <Box sx={{ position: 'relative', zIndex: 1, maxWidth: 980, mx: 'auto', px: { xs: 1.5, sm: 2.5 }, pb: 7 }}>
         <CountdownBanner />
         <Header />
-        <Dash margin="14px 0 28px" />
+        <Dash margin="14px 0 16px" />
+        <SiteTicker />
         <Shell key={pathname}>
           <Suspense fallback={<Loading />}>
             <Outlet />

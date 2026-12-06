@@ -28,14 +28,14 @@ export const FRANCHISES: readonly Franchise[] = [
 ];
 
 // Illustrations are bundled; slugs without a file (retired teams) fall back to the Sleeper avatar.
-const avatarModules = import.meta.glob<string>('../assets/avatars/*.svg', {
+const avatarModules = import.meta.glob<string>('../assets/avatars/*.{svg,webp}', {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
 const AVATARS: Record<string, string> = Object.fromEntries(
-  Object.entries(avatarModules).map(([path, url]) => [path.split('/').pop()!.replace(/\.svg$/, ''), url]),
+  Object.entries(avatarModules).map(([path, url]) => [path.split('/').pop()!.replace(/\.(svg|webp)$/, ''), url]),
 );
 
 export const normalizeName = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');

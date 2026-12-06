@@ -13,6 +13,8 @@ export type NewsItem = {
   featured?: boolean;
   /** Saved but not published: hidden from the public pages. */
   draft?: boolean;
+  /** Set to false to keep this headline out of Discord. Absent means it is posted as usual. */
+  discord?: boolean;
   /** Block-built article (Puck data as a JSON string). When present, the update opens as its own page. */
   blocksJson?: string;
   /** Set on updates the Polls tool created: the poll this update carries, so the list can show Open or Closed. */

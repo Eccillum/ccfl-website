@@ -12,7 +12,7 @@ import { useCurrentLeague, useLeagueTeams } from '../../hooks/useSleeper';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import { Card, ErrorState, Loading, Pill, AdminPageHeader } from '../../ui';
 
-type Meta = Pick<NewsItem, 'title' | 'category' | 'date' | 'summary' | 'imageUrl' | 'featured'>;
+type Meta = Pick<NewsItem, 'title' | 'category' | 'date' | 'summary' | 'imageUrl' | 'featured' | 'discord'>;
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -27,7 +27,7 @@ export default function AdminUpdateEditor() {
   const { create, save } = useContentMutations<Record<string, unknown>>('news');
 
   const existing = isNew ? undefined : items.find(n => n.id === id);
-  const [meta, setMeta] = useState<Meta>({ title: '', category: 'Recaps', date: today(), summary: '', imageUrl: '', featured: false });
+  const [meta, setMeta] = useState<Meta>({ title: '', category: 'Recaps', date: today(), summary: '', imageUrl: '', featured: false, discord: true });
   const [loaded, setLoaded] = useState(isNew);
   const [saved, setSaved] = useState<'' | 'draft' | 'published'>('');
   const [isDraft, setIsDraft] = useState(false);
@@ -35,7 +35,7 @@ export default function AdminUpdateEditor() {
 
   useEffect(() => {
     if (existing && !loaded) {
-      setMeta({ title: existing.title, category: existing.category, date: existing.date, summary: existing.summary, imageUrl: existing.imageUrl ?? '', featured: Boolean(existing.featured) });
+      setMeta({ title: existing.title, category: existing.category, date: existing.date, summary: existing.summary, imageUrl: existing.imageUrl ?? '', featured: Boolean(existing.featured), discord: existing.discord !== false });
       setIsDraft(Boolean(existing.draft));
       setLoaded(true);
     }
@@ -78,6 +78,10 @@ export default function AdminUpdateEditor() {
         <Box component="label" sx={{ display: 'flex', gap: 1, alignItems: 'center', fontWeight: 700 }}>
           <input type="checkbox" checked={Boolean(meta.featured)} onChange={e => set('featured', e.target.checked)} />
           Feature this update
+        </Box>
+        <Box component="label" sx={{ display: 'flex', gap: 1, alignItems: 'center', fontWeight: 700 }}>
+          <input type="checkbox" checked={meta.discord !== false} onChange={e => set('discord', e.target.checked)} />
+          Post to Discord
         </Box>
         <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', gridColumn: '1 / -1' }}>
           <Pill disabled={busy} onClick={() => write(latest.current ?? initialData, true)}>{isNew || isDraft ? 'Save draft' : 'Unpublish & save as draft'}</Pill>

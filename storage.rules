@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Editor images: anyone can view them (they sit inside public headlines); only the commissioner uploads.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /images/{file} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.email != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*')
+        && (request.auth.token.email.lower() in ['newt0nmatth3w@gmail.com']
+          || firestore.get(/databases/(default)/documents/approvedUsers/$(request.auth.token.email.lower())).data.role == 'commissioner');
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

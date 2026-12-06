@@ -3,6 +3,8 @@
 import { useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import type { CustomField } from '@puckeditor/core';
+import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
+import { storage } from '../../lib/firebase';
 import { color } from '../../theme/tokens';
 
 const SWATCHES = [
@@ -39,16 +41,24 @@ export const colorField = (label: string): CustomField<string> => ({
 });
 
 const MAX_EDGE = 1400;
-/** Shrinks a picked image and returns it as a small data URL, so it can live inside the update itself. */
-async function toDataUrl(file: File): Promise<string> {
+/** Shrinks a picked image to WebP. */
+async function shrink(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
   const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  // Keep transparency for PNGs/graphics; use WebP for everything else.
-  return canvas.toDataURL(file.type === 'image/png' || file.type === 'image/gif' ? 'image/webp' : 'image/webp', 0.82);
+  return new Promise((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('encode failed'))), 'image/webp', 0.85));
+}
+
+/** Uploads a picked image to Firebase Storage and returns its public link. */
+async function upload(file: File): Promise<string> {
+  if (!storage) throw new Error('Storage is not configured');
+  const blob = await shrink(file);
+  const r = ref(storage, `images/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.webp`);
+  await uploadBytes(r, blob, { contentType: 'image/webp', cacheControl: 'public,max-age=31536000,immutable' });
+  return getDownloadURL(r);
 }
 
 function ImagePicker({ value, onChange, readOnly }: { value: string; onChange: (v: string) => void; readOnly?: boolean }) {
@@ -59,10 +69,8 @@ function ImagePicker({ value, onChange, readOnly }: { value: string; onChange: (
     if (!file) return;
     setBusy(true); setError('');
     try {
-      const url = await toDataUrl(file);
-      if (url.length > 450_000) setError('That image is large even after shrinking. Try a smaller one, or paste a web link instead.');
-      else onChange(url);
-    } catch { setError('Could not read that image.'); }
+      onChange(await upload(file));
+    } catch { setError('Could not upload that image. Check you are signed in as commissioner, or paste a web link instead.'); }
     finally { setBusy(false); if (input.current) input.current.value = ''; }
   };
   const isData = value.startsWith('data:');
@@ -80,7 +88,7 @@ function ImagePicker({ value, onChange, readOnly }: { value: string; onChange: (
   );
 }
 
-/** An image field: upload from your computer (shrunk and stored inside the update) or paste a link. */
+/** An image field: upload from your computer (uploaded to Firebase Storage) or paste a link. */
 export const imageField = (label: string): CustomField<string> => ({
   type: 'custom',
   label,

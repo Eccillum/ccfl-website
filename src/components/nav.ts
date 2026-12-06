@@ -12,11 +12,13 @@ export const ADMIN_NAV = [
   { label: 'Dashboard', to: '/admin', end: true },
   { label: 'Headlines', to: '/admin/updates' },
   { label: 'Reads', to: '/admin/reads' },
+  { label: 'Engagement', to: '/admin/engagement' },
   { label: 'Polls', to: '/admin/polls' },
   { label: 'Surveys', to: '/admin/questionnaires' },
   { label: 'Charter', to: '/admin/charter' },
   { label: 'League', to: '/admin/league' },
   { label: 'Users', to: '/admin/users' },
   { label: 'Cap', to: '/admin/cap', flag: 'cap' },
+  { label: 'Banners', to: '/admin/banners' },
   { label: 'Labs', to: '/admin/labs' },
 ] as const;

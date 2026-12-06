@@ -38,7 +38,7 @@ export type SignupRequest = {
 };
 
 /** Collections commissioners can edit and the public can read. Pages define their own item shapes. */
-export const CONTENT_COLLECTIONS = ['news', 'champions', 'rivalries', 'charter'] as const;
+export const CONTENT_COLLECTIONS = ['news', 'champions', 'rivalries', 'charter', 'banners'] as const;
 export type ContentCollection = (typeof CONTENT_COLLECTIONS)[number];
 
 function requireDb() {

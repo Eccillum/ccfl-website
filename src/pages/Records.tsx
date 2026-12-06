@@ -57,6 +57,9 @@ export default function Records() {
         <>
           <SectionTitle>All-time standings</SectionTitle>
           <Card>
+            {/* Eleven columns need about 660px: on a phone the table scrolls sideways instead of squashing. */}
+            <Box sx={{ overflowX: 'auto', pb: 0.5 }}>
+              <Box sx={{ minWidth: 660 }}>
             <DataHead cols={COLS} labels={['#', 'Team', 'Win %', 'W', 'L', 'Playoffs', 'PW', 'PL', '1st', '2nd', '3rd']} />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {book.standings.map((r, i) => (
@@ -75,6 +78,8 @@ export default function Records() {
                   <span>{dot(r.second)}</span><span>{dot(r.third)}</span>
                 </DataRow>
               ))}
+            </Box>
+              </Box>
             </Box>
             <Box sx={{ mt: 1.5, textAlign: 'center', color: color.muted, fontSize: 11, fontWeight: 700 }}>Regular-season record, playoff games and finishes across every season on Sleeper.</Box>
           </Card>

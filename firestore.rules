@@ -48,8 +48,8 @@ service cloud.firestore {
     }
 
     match /{collection}/{docId} {
-      allow read: if collection in ['news', 'champions', 'rivalries', 'charter'];
-      allow write: if isCommissioner() && collection in ['news', 'champions', 'rivalries', 'charter'];
+      allow read: if collection in ['news', 'champions', 'rivalries', 'charter', 'banners'];
+      allow write: if isCommissioner() && collection in ['news', 'champions', 'rivalries', 'charter', 'banners'];
     }
 
     // Cap tool (commissioner only for now; manager read access comes with the manager tool).
@@ -128,6 +128,11 @@ service cloud.firestore {
     }
     match /pollBallots/{ballotId} {
       allow read: if isCommissioner() || (signedIn() && resource.data.email == email());
+      allow write: if false;
+    }
+    // Which accounts have a Discord link, for the commissioner's Engagement page. The link codes stay private.
+    match /discordLinks/{linkId} {
+      allow read: if isCommissioner();
       allow write: if false;
     }
     match /pollVotes/{voteId} {

@@ -46,9 +46,11 @@ const AdminCapTeam = lazy(() => import('./pages/admin/AdminCapTeam'));
 const AdminCapOpening = lazy(() => import('./pages/admin/AdminCapOpening'));
 const AdminCapRookies = lazy(() => import('./pages/admin/AdminCapRookies'));
 const AdminCapSettings = lazy(() => import('./pages/admin/AdminCapSettings'));
+const AdminBanners = lazy(() => import('./pages/admin/AdminBanners'));
 const AdminLabs = lazy(() => import('./pages/admin/AdminLabs'));
 const AdminCharter = lazy(() => import('./pages/admin/AdminCharter'));
 const AdminLeague = lazy(() => import('./pages/admin/AdminLeague'));
+const AdminEngagement = lazy(() => import('./pages/admin/AdminEngagement'));
 const AdminPolls = lazy(() => import('./pages/admin/AdminPolls'));
 const AdminQuestionnaires = lazy(() => import('./pages/admin/AdminQuestionnaires'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
@@ -121,8 +123,10 @@ export default function App() {
           <Route path="updates" element={<AdminUpdates />} />
           <Route path="updates/:id" element={<AdminUpdateEditor />} />
           <Route path="reads" element={<AdminReads />} />
+          <Route path="engagement" element={<AdminEngagement />} />
           <Route path="polls" element={<AdminPolls />} />
           <Route path="questionnaires" element={<AdminQuestionnaires />} />
+          <Route path="banners" element={<AdminBanners />} />
           <Route path="labs" element={<AdminLabs />} />
           <Route path="cap" element={<ProtectedRoute requireCommissioner requireFlag="cap" />}>
             <Route index element={<AdminCap />} />

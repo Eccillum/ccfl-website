@@ -79,6 +79,8 @@ export default function AdminDashboard() {
         <Tile to="/admin/polls" label="Polls" icon="bars" isNew />
         <Tile to="/admin/questionnaires" label="Questionnaires" icon="doc" isNew />
         <Tile to="/admin/reads" label="Reads" icon="list" />
+        <Tile to="/admin/engagement" label="Engagement" icon="bars" />
+        <Tile to="/admin/banners" label="Banners" icon="cal" />
         <Tile to="/admin/users" label="Users" icon="users" />
         <Tile to="/admin/league" label="League" icon="gear" />
         <Tile to="/admin/labs" label="Labs" icon="bolt" />

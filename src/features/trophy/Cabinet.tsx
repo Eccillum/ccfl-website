@@ -6,7 +6,6 @@ import { MEDAL_COLOR, type Medal } from '../medals/derive';
 import { trophyInner } from '../rivalry/match';
 import type { HeldTrophy } from '../rivalry/useRivalryHolders';
 import { TROPHY_SVG } from '../rivalry/trophies';
-import { DecorItem } from './Decor';
 
 const INK = '#0E0E10';
 const GHOST = '#8C919C';
@@ -35,13 +34,6 @@ function Cup({ x, y, scale = 1, year, ghost }: { x: number; y: number; scale?: n
   );
 }
 
-const Ball = ({ x, y, r = 1 }: { x: number; y: number; r?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${r})`}>
-    <ellipse rx="18" ry="11" fill="#9B5B2E" stroke={INK} strokeWidth="3" />
-    <path d="M-6 0h12M-3-3v6M0-3v6M3-3v6" stroke={color.cream} strokeWidth="1.8" />
-  </g>
-);
-
 /** A medal hanging from the underside of a shelf by its ribbon. */
 function Medal3({ x, y, len, medal }: { x: number; y: number; len: number; medal: Medal }) {
   const c = MEDAL_COLOR[medal.position];
@@ -57,8 +49,8 @@ function Medal3({ x, y, len, medal }: { x: number; y: number; len: number; medal
   );
 }
 
-/** One franchise's trophy bookcase: championship cups with year plaques, banner, framed logo and jersey, runner-up cup, and hanging position medals. */
-export default function Cabinet({ team, titles, runnerUps, medals, jersey, tint, index = 0, rivalry = [] }: { team: Team; titles: string[]; runnerUps: number; medals: Medal[]; jersey: string; tint: string; index?: number; rivalry?: HeldTrophy[] }) {
+/** One franchise's trophy bookcase: championship cups with year plaques, banner, framed logo, runner-up cup, and hanging position medals. */
+export default function Cabinet({ team, titles, runnerUps, medals, rivalry = [] }: { team: Team; titles: string[]; runnerUps: number; medals: Medal[]; rivalry?: HeldTrophy[] }) {
   const id = useId();
   const avatar = franchiseAvatar(team.id) ?? team.avatarUrl;
   const years = [...titles].sort();
@@ -105,28 +97,17 @@ export default function Cabinet({ team, titles, runnerUps, medals, jersey, tint,
       {medalRow(rowA, 162, 160)}
       <Cup x={262} y={290} scale={0.6} ghost={runnerUps === 0} />
       {runnerUps > 0 && <text x="236" y="276" textAnchor="middle" fontFamily={font.display} fontSize="11" fill={color.cream}>2nd{runnerUps > 1 ? ` ×${runnerUps}` : ''}</text>}
-      <Ball x={190} y={279} r={0.9} />
 
-      {/* shelf 3: framed jersey and second medal row */}
-      <g>
-        <rect x="26" y="306" width="116" height="118" rx="3" fill="#1B1B1E" stroke={INK} strokeWidth="4" />
-        <rect x="31" y="311" width="106" height="108" fill="#24262C" />
-        <path d="M54 322l15-7h30l15 7 11 24-15 9v52H58v-52l-15-9z" fill={tint} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-        <text x="84" y="337" fontFamily={font.display} fontSize="7" textAnchor="middle" fill={color.cream}>{team.short.toUpperCase().slice(0, 12)}</text>
-        <text x="84" y="388" fontFamily={font.display} fontSize={jersey.length > 1 ? 32 : 38} textAnchor="middle" fill={color.cream} stroke={INK} strokeWidth="1.5" paintOrder="stroke">{jersey}</text>
-        <path d="M34 314l-3 40M50 314l-19 80" stroke="#fff" strokeOpacity=".10" strokeWidth="6" />
-      </g>
-      {medalRow(rowB, 302, 168)}
+      {/* shelf 3: second medal row */}
+      {medalRow(rowB, 302, 40)}
       {sorted.length > shown.length && <text x="262" y="402" textAnchor="middle" fontFamily={font.display} fontSize="11" fill={color.cream}>+{sorted.length - shown.length}</text>}
-      <DecorItem n={index * 7 + 2} x={236} y={430} scale={0.8} />
-      <Ball x={176} y={419} r={0.9} />
 
-      {/* shelf 4 and the bottom shelf: knick-knacks, a different set for every franchise */}
+      {/* shelf 4: rivalry trophies this team holds */}
       {[0, 1, 2].map(k => {
         // Rivalry trophies this team holds take the middle slot first, then the outer ones.
         const held = rivalry[[1, 0, 2].indexOf(k)];
         const art = held ? TROPHY_SVG[held.key] : undefined;
-        if (!held || !art) return <DecorItem key={k} n={index * 3 + k} x={62 + k * 88} y={560} />;
+        if (!held || !art) return null;
         return (
           <svg key={k} x={62 + k * 88 - 38} y={560 - 96} width="76" height="95" viewBox="0 0 120 150" overflow="visible">
             <title>{`${held.trophy}: held by ${team.short}`}</title>
@@ -134,7 +115,6 @@ export default function Cabinet({ team, titles, runnerUps, medals, jersey, tint,
           </svg>
         );
       })}
-      {[0, 1, 2].map(k => <DecorItem key={k} n={index * 5 + 7 + k * 4} x={62 + k * 88} y={630} scale={0.8} />)}
     </svg>
   );
 }

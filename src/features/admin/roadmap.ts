@@ -4,20 +4,16 @@ export type RoadmapStatus = 'done' | 'next' | 'later' | 'no';
 export type RoadmapItem = { title: string; note?: string; status: RoadmapStatus };
 export type RoadmapGroup = { name: string; items: RoadmapItem[] };
 
-export const ROADMAP_UPDATED = 'December 2026';
+export const ROADMAP_UPDATED = 'December 6, 2026';
 
 export const ROADMAP: RoadmapGroup[] = [
   {
-    name: 'Shipped',
+    name: 'Up next',
     items: [
-      { status: 'done', title: 'Polls and questionnaires', note: 'Polls live inside Headlines; owners answer surveys on the site.' },
-      { status: 'done', title: 'Read tracking', note: 'Admin > Reads shows who opened each headline, with a 24-hour reminder limit.' },
-      { status: 'done', title: 'Discord link and bot', note: 'Linking tested. Owners link with a code; the bot posts headlines, polls and Sleeper feeds. "Don\'t post to Discord" switch on each headline.' },
-      { status: 'done', title: 'Editable Charter', note: 'Admin > Charter. The revised Charter is in effect (no vote needed) and the bot posts it with /charter.' },
-      { status: 'done', title: 'Rivalry cards and trophies', note: 'Six pairs with live Sleeper stats; the trophies sit on the holder\'s shelf.' },
-      { status: 'done', title: 'Rivalry page open to everyone', note: 'In the footer, on every profile, and on this dashboard.' },
-      { status: 'done', title: 'League votes, petitions and acknowledgments', note: 'Official votes enforce the quorum, window and pass level and show a ruling; owners can petition (3 signatures); "I have read this" confirmations.' },
-      { status: 'done', title: 'Headlines, Managers, nav order and section banners' },
+      { status: 'next', title: 'Check everything on a phone and as a manager', note: 'Log in with a non-commissioner account and try a poll, a questionnaire and a petition; look at the new ballot card, Rivalry page and 12-tile menu on a phone.' },
+      { status: 'next', title: 'Vote reminders in Discord', note: 'The bot posts "7 of 12 have voted, closes tomorrow" in the channel. Counts only, no DMs.' },
+      { status: 'next', title: 'Charter change log', note: 'When a league vote passes, record what changed and the date so the Constitution page shows its history.' },
+      { status: 'next', title: 'Rivalry text from live stats', note: 'The history and trophy write-ups are typed today and go stale. Generate them from Sleeper after each Week 4.' },
     ],
   },
   {
@@ -33,11 +29,11 @@ export const ROADMAP: RoadmapGroup[] = [
   {
     name: 'Later',
     items: [
-      { status: 'later', title: 'Rivalry and trophy posts in Discord' },
+      { status: 'later', title: 'Launch Cap & Contracts', note: 'Still behind the Labs flag. Needs a full test with real numbers before owners see it, then a cap explainer in the nav.' },
+      { status: 'later', title: 'Rivalry and trophy posts in Discord', note: 'After Week 4 each year: who holds each trophy.' },
       { status: 'later', title: 'Automatic unread-headline reminders', note: 'Counts only, never public names.' },
-      { status: 'later', title: 'Countdown banners and an engagement dashboard' },
-      { status: 'later', title: 'Cap explainer in the nav', note: 'Once the cap flag is ready.' },
-      { status: 'later', title: 'Cleanup', note: 'Trophy Room jerseys and decor, compare Standings and History to the boards, check the draft grades, move editor images to Firebase Storage, check banners on phones.' },
+      { status: 'later', title: 'Season recap', note: 'A year-end page: champion, best and worst weeks, rivalry results, medals.' },
+      { status: 'later', title: 'Check banners on phones', note: 'Champions and Rivalry pages at phone width.' },
     ],
   },
 ];

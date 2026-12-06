@@ -69,7 +69,7 @@ export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string
   );
 }
 
-type Action = { label: string; icon: IconName; to?: string; modal?: 'shelf' | 'medals' };
+type Action = { label: string; icon: IconName; to?: string; modal?: 'shelf' | 'medals'; scroll?: string };
 
 const tileSx = { textAlign: 'center', cursor: 'pointer', background: 'none', border: 0, p: 0, color: 'inherit', font: 'inherit', display: 'block', '&:hover .tile': { background: color.cream, '& svg': { stroke: color.ground } } } as const;
 
@@ -80,6 +80,8 @@ export function ProfileHeader({ team }: { team: Team }) {
   const [modal, setModal] = useState<'shelf' | 'medals' | null>(null);
   const actions: Action[] = [
     { label: 'Shelf', icon: 'cup', modal: 'shelf' },
+    { label: 'Schedule', icon: 'cal', scroll: 'schedule' },
+    { label: 'History', icon: 'trend', scroll: 'season-history' },
     { label: 'Draft', icon: 'list', to: `/draft?team=${encodeURIComponent(team.id)}` },
     ...(hasFlag('rivalry') ? [{ label: 'Rivalry', icon: 'bolt', to: '/rivalry' } as Action] : []),
     { label: 'Medals', icon: 'star', modal: 'medals' },
@@ -113,10 +115,10 @@ export function ProfileHeader({ team }: { team: Team }) {
         <Box component="h1" sx={{ m: 0, pb: 1.25, borderBottom: `4px solid ${color.line}`, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 28, sm: 40, md: 56 }, letterSpacing: '0.02em', textTransform: 'uppercase', lineHeight: 1.05, overflowWrap: 'anywhere' }}>
           {team.short}
         </Box>
-        <Box sx={{ display: 'flex', gap: { xs: 1, md: 1.5 }, justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: { xs: 1, md: 1.25 }, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
           {actions.map(a => a.to
             ? <Box key={a.label} component={RouterLink} to={a.to} sx={tileSx}>{tile(a)}</Box>
-            : <Box key={a.label} component="button" type="button" onClick={() => setModal(a.modal!)} sx={tileSx}>{tile(a)}</Box>)}
+            : <Box key={a.label} component="button" type="button" onClick={() => (a.scroll ? document.getElementById(a.scroll)?.scrollIntoView({ behavior: 'smooth' }) : setModal(a.modal!))} sx={tileSx}>{tile(a)}</Box>)}
         </Box>
       </Box>
       {modal === 'shelf' && <TeamShelfModal team={team} onClose={() => setModal(null)} />}

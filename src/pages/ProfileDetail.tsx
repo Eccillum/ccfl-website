@@ -110,7 +110,7 @@ export default function ProfileDetail() {
           <StatTile label="Avg pts ag" value={ready && curAg.get(team.id) !== undefined ? fmt(curAg.get(team.id)!) : null} rank={rankOf(team.id, curAg, false)} />
         </Box>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0,1.15fr) minmax(0,1fr)' }, gap: 1.5, mt: 1.5, alignItems: 'start' }}>
+        <Box id="schedule" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0,1.15fr) minmax(0,1fr)' }, gap: 1.5, mt: 1.5, alignItems: 'start', scrollMarginTop: 80 }}>
           {games.isLoading ? <Loading /> : <Schedule team={team} teamsById={teamsById} games={mine} leagueId={leagueId} week={week} season={season} />}
           <Box sx={inner}>
             <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
@@ -170,6 +170,7 @@ export default function ProfileDetail() {
           </Box>
         </Box>
 
+        <Box id="season-history" sx={{ scrollMarginTop: 80 }} />
         <SectionTitle>Season history</SectionTitle>
         <SeasonHistory rows={history} />
       </Panel>

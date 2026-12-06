@@ -175,6 +175,7 @@ export default function ProfileDetail() {
         <SeasonHistory rows={history} />
       </Panel>
 
+      <Box id="versus" sx={{ scrollMarginTop: '80px' }} />
       <Panel sx={{ mt: 2.5 }}>
         <SectionTitle>Versus</SectionTitle>
         {games.isLoading ? <Loading label="Loading every meeting" /> : <Versus key={team.id} team={team} others={ranked.filter(t => t.id !== team.id)} games={mine} />}

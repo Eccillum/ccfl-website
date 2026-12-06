@@ -12,6 +12,11 @@ export const FLAGS = [
     label: 'Rivalry Week',
     description: 'The Rivalry Week page and its links (menu, footer, profile). Unfinished, so it stays hidden from everyone but you while this is on.',
   },
+  {
+    key: 'rivalries',
+    label: 'Rivalries',
+    description: 'The Rivalries tile on team profiles (jumps to the head-to-head records). Only you see it while this is on.',
+  },
 ] as const;
 
 export type FlagKey = (typeof FLAGS)[number]['key'];

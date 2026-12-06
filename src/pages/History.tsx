@@ -16,7 +16,7 @@ export default function History() {
 
   return (
     <>
-      <DisplayTitle>LEAGUE HISTORY</DisplayTitle>
+      <DisplayTitle>THE ARCHIVES</DisplayTitle>
       <Box component="ol" sx={{ listStyle: 'none', m: '36px 0 0', p: 0, position: 'relative', display: 'flex', flexDirection: 'column', gap: 2.5, '&::before': { content: '""', position: 'absolute', left: 31, top: 0, bottom: 0, borderLeft: `3px dashed ${color.line}` } }}>
         {SEASONS.map((year, i) => {
           const champ = champs.find(c => c.year === year);

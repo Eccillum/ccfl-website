@@ -25,7 +25,7 @@ export default function Medals() {
     <>
       <Box sx={{ textAlign: 'center', mt: 1 }}>
         <Box sx={{ display: 'inline-block', px: { xs: 5, md: 9 }, py: 1.25, background: color.cream, color: color.ground, fontFamily: font.display, letterSpacing: '0.04em', fontSize: { xs: 30, md: 44 }, clipPath: 'polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%)' }}>
-          MEDAL TRACKER
+          THE HARDWARE
         </Box>
       </Box>
       <Box sx={{ textAlign: 'center', color: color.muted, fontWeight: 600, fontSize: 13, mt: 2, mb: 1.5, maxWidth: 560, mx: 'auto' }}>

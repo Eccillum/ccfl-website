@@ -32,7 +32,7 @@ function ClauseView({ c }: { c: Clause }) {
 export default function Constitution() {
   return (
     <>
-      <DisplayTitle>CONSTITUTION</DisplayTitle>
+      <DisplayTitle>THE LAW OF THE LAND</DisplayTitle>
       <Box sx={{ textAlign: 'center', mt: 1.5 }}>
         <Tag tone="gold">{CHARTER_STATUS}</Tag>
         <Box sx={{ mt: 1, fontSize: 13, color: color.muted }}>Commissioners: {CHARTER_COMMISSIONERS}. Replaces the 2025 Charter if approved under section 1.6.</Box>

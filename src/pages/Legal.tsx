@@ -62,7 +62,7 @@ export function Privacy() { return <DocumentView doc={PRIVACY} />; }
 export default function Legal() {
   return (
     <>
-      <DisplayTitle>LEGAL</DisplayTitle>
+      <DisplayTitle>THE FINE PRINT</DisplayTitle>
       <Box sx={{ textAlign: 'center', mt: 1.5, color: color.muted, fontSize: 14 }}>
         These documents cover the CCFL website, the CCFL Discord bot and the CCFL Discord server.
       </Box>

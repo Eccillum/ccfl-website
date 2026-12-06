@@ -18,7 +18,7 @@ export default function Questionnaires() {
   const closed = all.filter(q => isQuestionnaireClosed(q));
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3.5 }}>
-      <DisplayTitle>QUESTIONNAIRES</DisplayTitle>
+      <DisplayTitle>SAY YOUR PIECE</DisplayTitle>
       {!isMember && !isCommissioner ? <EmptyState>Log in with an approved league account to see questionnaires.</EmptyState>
         : list.isLoading ? <Loading /> : list.error ? <ErrorState error={list.error} title="Could not load questionnaires" /> : (
           <>

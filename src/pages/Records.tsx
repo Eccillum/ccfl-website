@@ -49,7 +49,7 @@ export default function Records() {
     <>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: { xs: 1, md: 3 } }}>
         <Box sx={{ display: { xs: 'none', md: 'block' } }}><Bars /></Box>
-        <DisplayTitle accent="red">THE HALL OF RECORDS</DisplayTitle>
+        <DisplayTitle accent="red">THE RECORD BOOKS</DisplayTitle>
         <Box sx={{ display: { xs: 'none', md: 'block' } }}><Bars /></Box>
       </Box>
 

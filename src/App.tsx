@@ -21,7 +21,6 @@ const Medals = lazy(() => import('./pages/Medals'));
 const Constitution = lazy(() => import('./pages/Constitution'));
 const TrophyRoom = lazy(() => import('./pages/TrophyRoom'));
 const History = lazy(() => import('./pages/History'));
-const Illustrations = lazy(() => import('./pages/Illustrations'));
 const Legal = lazy(() => import('./pages/Legal'));
 const Terms = lazy(() => import('./pages/Legal').then(m => ({ default: m.Terms })));
 const Privacy = lazy(() => import('./pages/Legal').then(m => ({ default: m.Privacy })));
@@ -81,7 +80,6 @@ export default function App() {
         <Route path="constitution" element={<Constitution />} />
         <Route path="trophy-room" element={<TrophyRoom />} />
         <Route path="history" element={<History />} />
-        <Route path="illustrations" element={<Illustrations />} />
         <Route path="contracts" element={<ProtectedRoute requireMember requireFlag="cap" />}>
           <Route index element={<Contracts />} />
           <Route path=":playerId" element={<ContractNegotiation />} />

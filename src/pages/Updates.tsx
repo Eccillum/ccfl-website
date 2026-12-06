@@ -52,10 +52,10 @@ export default function Updates() {
 
   return (
     <>
-      <DisplayTitle>UPDATES</DisplayTitle>
+      <DisplayTitle>THE HUDDLE</DisplayTitle>
       <Box role="group" aria-label="Filter stories" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center', my: 3 }}>
         {(['All', ...NEWS_CATEGORIES] as const).map(f => (
-          <Pill key={f} size="sm" active={filter === f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</Pill>
+          <Pill key={f} size="sm" active={filter === f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'Polls' ? 'The Ballot Box' : f}</Pill>
         ))}
       </Box>
       {!featured ? <EmptyState>{items.length ? 'No stories in this category yet.' : 'No updates yet. Check back soon.'}</EmptyState> : (

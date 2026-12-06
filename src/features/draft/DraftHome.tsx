@@ -138,7 +138,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <Box>
-        <Box component="h2" sx={H2}>RESULTS BY TEAM</Box>
+        <Box component="h2" sx={H2}>REPORT CARDS</Box>
         <Box sx={CAP}>Pick a team to see everything it has drafted.</Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(6, 1fr)' }, gap: 2 }}>
           {franchises.map(t => (
@@ -151,7 +151,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
       </Box>
 
       <Box>
-        <Box component="h2" sx={H2}>FIRST OVERALL · DRAFT HISTORY</Box>
+        <Box component="h2" sx={H2}>THE NUMBER ONES</Box>
         {firsts.length === 0 ? <EmptyState>No drafts yet.</EmptyState> : (
           <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1 }}>
             {firsts.map(f => {
@@ -174,7 +174,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
       </Box>
 
       <Box>
-        <Box component="h2" sx={H2}>BEST AND WORST DRAFTS</Box>
+        <Box component="h2" sx={H2}>HITS & WHIFFS</Box>
         <Box sx={CAP}>A team's whole draft in one season, graded by the average of its picks.</Box>
         {isLoading ? <Loading label="Grading every draft" /> : (
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5 }}>
@@ -185,7 +185,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
       </Box>
 
       <Box>
-        <Box component="h2" sx={H2}>BEST AND WORST PICKS</Box>
+        <Box component="h2" sx={H2}>STEALS & BUSTS</Box>
         <Box sx={CAP}>Each pick graded on how the player produced against where he was taken. Filter by position below.</Box>
         <Box role="group" aria-label="Position" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center', mb: 2 }}>
           {(['All', ...POSITIONS] as const).map(p => <Pill key={p} size="sm" active={position === p} aria-pressed={position === p} onClick={() => setPosition(p)}>{p}</Pill>)}

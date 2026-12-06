@@ -17,7 +17,7 @@ export default function Rivalry() {
   const { items, isSample } = useContent<RivalryItem>('rivalries', RIVALRIES_SEED);
   return (
     <>
-      <DisplayTitle accent="gold">RIVALRY WEEK</DisplayTitle>
+      <DisplayTitle accent="gold">GRUDGE MATCH</DisplayTitle>
       <Box sx={{ textAlign: 'center', color: color.muted, fontWeight: 600, my: 2.5 }}>Week 4: six out-of-conference grudges that cover all 12 teams.</Box>
       {isSample && <Box sx={{ textAlign: 'center', mb: 2 }}><SampleNote /></Box>}
       {items.length === 0 ? <EmptyState /> : (

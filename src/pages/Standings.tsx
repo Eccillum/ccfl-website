@@ -21,7 +21,7 @@ export default function Standings() {
 
   return (
     <>
-      <DisplayTitle>{season} STANDINGS</DisplayTitle>
+      <DisplayTitle>THE PECKING ORDER {season}</DisplayTitle>
       <Box sx={{ textAlign: 'center', fontFamily: font.display, fontSize: 24, my: 1.5 }}>{isCurrent ? `Week ${week}` : 'Final'}</Box>
       <SeasonTabs value={season} onChange={setSeason} />
 

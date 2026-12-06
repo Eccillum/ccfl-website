@@ -3,7 +3,7 @@ import Confetti from '../features/champions/Confetti';
 import Trophy from '../features/champions/Trophy';
 import { useChampions, type ChampionEntry } from '../features/champions/useChampions';
 import { color, font, outline, hardShadow } from '../theme/tokens';
-import { Card, DataHead, DataRow, EmptyState, Label, Loading, SectionTitle, TeamAvatar, TeamName } from '../ui';
+import { Card, DataHead, DisplayTitle, DataRow, EmptyState, Label, Loading, SectionTitle, TeamAvatar, TeamName } from '../ui';
 
 const COLS = '44px 184px repeat(4, minmax(0,1fr))';
 
@@ -61,6 +61,7 @@ export default function Champions() {
 
   return (
     <>
+      <DisplayTitle>THE THRONE ROOM</DisplayTitle>
       <Box sx={{ mt: 1 }}>{latest ? <Hero c={latest} /> : <Card><EmptyState>No champion has been crowned yet.</EmptyState></Card>}</Box>
 
       {items.length > 0 && (

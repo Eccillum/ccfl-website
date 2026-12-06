@@ -25,7 +25,7 @@ export default function Draft() {
 
   return (
     <>
-      <DisplayTitle>THE DRAFT</DisplayTitle>
+      <DisplayTitle>THE WAR ROOM</DisplayTitle>
       <Box sx={{ mt: 2, mb: 2, borderTop: `3px dashed ${color.line}`, borderBottom: `3px dashed ${color.line}`, py: 0.5 }}>
         <DraftFolders value={folder} seasons={SEASONS} onChange={open} />
       </Box>

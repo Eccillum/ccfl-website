@@ -48,7 +48,7 @@ export default function TrophyRoom() {
     <>
       <Box sx={{ textAlign: 'center', mt: 1, mb: 3 }}>
         <Box sx={{ display: 'inline-block', px: { xs: 5, md: 9 }, py: 1.25, background: color.cream, color: color.ground, fontFamily: font.display, letterSpacing: '0.06em', fontSize: { xs: 30, md: 46 }, clipPath: 'polygon(0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%)' }}>
-          TROPHY ROOM
+          THE MANTEL
         </Box>
       </Box>
       {all.error || error ? <ErrorState error={all.error ?? error} /> : all.isLoading || champs.isLoading || medalsLoading ? <Loading label="Polishing the trophies" /> : (

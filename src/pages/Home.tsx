@@ -156,7 +156,7 @@ export default function Home() {
               {MENU.filter(m => m.to !== '/rivalry' || hasFlag('rivalry')).map(m => <Tile key={m.to} {...m} />)}
             </Box>
 
-            <Box sx={{ mt: 2.75 }}><PillBar title="POWER LINES" /></Box>
+            <Box sx={{ mt: 2.75 }}><PillBar title="THE SOFA STANDINGS" /></Box>
             <PowerLinesChart teams={teams} leagueId={leagueId} throughWeek={nflWeek} />
 
             <Box sx={{ mt: 2.75, display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5, alignItems: 'start' }}>

@@ -2,6 +2,7 @@ import Box from '@mui/material/Box';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext';
+import { ROADMAP, ROADMAP_UPDATED, type RoadmapStatus } from '../../features/admin/roadmap';
 import { formatDate, type NewsItem } from '../../features/content';
 import { usePolls } from '../../features/polls/usePolls';
 import { isPollClosed } from '../../features/polls/store';
@@ -10,9 +11,15 @@ import { useCurrentLeague, useLeagueTeams } from '../../hooks/useSleeper';
 import { isFirebaseConfigured } from '../../lib/firebase';
 import { listApprovedUsers, listSignupRequests } from '../../lib/store/collections';
 import { color, font } from '../../theme/tokens';
-import { AdminPageHeader, Card, DataRow, EmptyState, Label, Pill, SectionTitle, Tile } from '../../ui';
+import { AdminPageHeader, Card, DataRow, EmptyState, Label, Pill, SectionTitle, Tag, Tile } from '../../ui';
 
 const H2 = { m: '0 0 14px', fontFamily: font.display, fontWeight: 400, fontSize: 28 } as const;
+const STATUS: Record<RoadmapStatus, { label: string; tone: 'green' | 'gold' | 'blue' | 'cream' }> = {
+  done: { label: 'Done', tone: 'green' },
+  next: { label: 'Next', tone: 'gold' },
+  no: { label: 'Decided', tone: 'blue' },
+  later: { label: 'Later', tone: 'cream' },
+};
 const SEASON_LABEL: Record<string, string> = { regular: 'regular season', post: 'playoffs', off: 'offseason', pre: 'preseason' };
 
 function Stat({ label, value, sub, to }: { label: string; value: string | number; sub?: string; to?: string }) {
@@ -75,7 +82,7 @@ export default function AdminDashboard() {
         <Tile to="/admin/users" label="Users" icon="users" />
         <Tile to="/admin/league" label="League" icon="gear" />
         <Tile to="/admin/labs" label="Labs" icon="bolt" />
-        {hasFlag('rivalry') && <Tile to="/rivalry" label="Rivalry Week" icon="swords" />}
+        <Tile to="/rivalry" label="Rivalry Cards" icon="swords" />
         {hasFlag('cap') && <Tile to="/cap" label="Cap & Contracts" icon="coin" isNew />}
       </Box>
 
@@ -120,6 +127,29 @@ export default function AdminDashboard() {
             ))}
           </Box>
         )}
+      </Card>
+
+      <Card sx={{ mt: 2.5 }}>
+        <Box component="h2" sx={{ ...H2, mb: 0.5 }}>ROADMAP</Box>
+        <Box sx={{ color: color.muted, fontSize: 12, fontWeight: 700, mb: 2 }}>Updated {ROADMAP_UPDATED}</Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 3 }}>
+          {ROADMAP.map(g => (
+            <Box key={g.name}>
+              <Label>{g.name}</Label>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px', mt: 0.75 }}>
+                {g.items.map(i => (
+                  <DataRow key={i.title} cols="minmax(0,1fr) auto" sx={{ alignItems: 'start' }}>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Box sx={{ fontWeight: 800 }}>{i.title}</Box>
+                      {i.note && <Box sx={{ fontSize: 12, color: color.muted, lineHeight: 1.5 }}>{i.note}</Box>}
+                    </Box>
+                    <Tag tone={STATUS[i.status].tone}>{STATUS[i.status].label}</Tag>
+                  </DataRow>
+                ))}
+              </Box>
+            </Box>
+          ))}
+        </Box>
       </Card>
     </>
   );

@@ -16,16 +16,19 @@ import { color, font, hardShadow, outline } from '../theme/tokens';
 import { Card, DataRow, DisplayTitle, EmptyState, Icon, PillBar, Pill, QueryBoundary, Tag, TeamName, Tile, type IconName } from '../ui';
 
 const MENU: Array<{ label: string; icon: IconName; to: string }> = [
-  { label: 'Managers', icon: 'face', to: '/profiles' },
+  // Row 1: the season. Row 2: history and the league's business.
   { label: 'Standings', icon: 'list', to: '/standings' },
-  { label: 'Champions', icon: 'flag', to: '/champions' },
   { label: 'Headlines', icon: 'chat', to: '/updates' },
+  { label: 'Managers', icon: 'face', to: '/profiles' },
   { label: 'Draft', icon: 'cal', to: '/draft' },
   { label: 'Records', icon: 'bars', to: '/records' },
-  { label: 'Questionnaires', icon: 'doc', to: '/questionnaires' },
-  { label: 'Medals', icon: 'star', to: '/medals' },
-  { label: 'Constitution', icon: 'doc', to: '/constitution' },
+  { label: 'Champions', icon: 'flag', to: '/champions' },
   { label: 'Trophy Room', icon: 'cup', to: '/trophy-room' },
+  { label: 'Rivalries', icon: 'swords', to: '/rivalry' },
+  { label: 'Medals', icon: 'star', to: '/medals' },
+  { label: 'Polls', icon: 'chat', to: '/polls' },
+  { label: 'Questionnaires', icon: 'doc', to: '/questionnaires' },
+  { label: 'Constitution', icon: 'doc', to: '/constitution' },
 ];
 
 function WeekPicker({ week, max, onChange }: { week: number; max: number; onChange: (w: number) => void }) {
@@ -149,8 +152,8 @@ export default function Home() {
             <Box sx={{ mt: 2.5 }}><ChampionCard /></Box>
 
             <Box sx={{ mt: 2.75 }}><PillBar title="MENU" variant="marquee" /></Box>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }, gap: '14px' }}>
-              {/* Keep the tile count a multiple of 10 so every row is full at 2 or 5 across. */}
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(6, 1fr)' }, gridAutoRows: '1fr', gap: '14px', '& > a': { minWidth: 0, minHeight: 124 } }}>
+              {/* Keep the tile count a multiple of 6 so every row is full at 2 or 6 across. */}
               {MENU.map(m => <Tile key={m.to} {...m} />)}
             </Box>
 

@@ -83,7 +83,7 @@ export function ProfileHeader({ team }: { team: Team }) {
     { label: 'Schedule', icon: 'cal', scroll: 'schedule' },
     { label: 'History', icon: 'trend', scroll: 'season-history' },
     { label: 'Draft', icon: 'list', to: `/draft?team=${encodeURIComponent(team.id)}` },
-    ...(hasFlag('rivalry') ? [{ label: 'Rivalry Wk', icon: 'bolt', to: '/rivalry' } as Action] : []),
+    { label: 'Rivalry Wk', icon: 'bolt', to: '/rivalry' },
     ...(hasFlag('rivalries') ? [{ label: 'Rivalries', icon: 'swords', scroll: 'versus' } as Action] : []),
     { label: 'Medals', icon: 'star', modal: 'medals' },
   ];

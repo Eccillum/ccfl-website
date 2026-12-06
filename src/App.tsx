@@ -72,9 +72,7 @@ export default function App() {
         <Route path="updates/:id" element={<UpdateArticle />} />
         <Route path="draft" element={<Draft />} />
         <Route path="records" element={<Records />} />
-        <Route path="rivalry" element={<ProtectedRoute requireCommissioner requireFlag="rivalry" />}>
-          <Route index element={<Rivalry />} />
-        </Route>
+        <Route path="rivalry" element={<Rivalry />} />
         <Route path="polls" element={<Navigate to="/updates?category=Polls" replace />} />
         <Route path="questionnaires" element={<Questionnaires />} />
         <Route path="medals" element={<Medals />} />

@@ -8,11 +8,6 @@ export const FLAGS = [
     description: 'The whole cap and contracts feature: the commissioner cap tool (Admin > Cap) on live Sleeper data, plus the manager Contracts page, player overview and negotiation. Only you see it while this is on.',
   },
   {
-    key: 'rivalry',
-    label: 'Rivalry Week',
-    description: 'The Rivalry Week page and its links (menu, footer, profile). Unfinished, so it stays hidden from everyone but you while this is on.',
-  },
-  {
     key: 'rivalries',
     label: 'Rivalries',
     description: 'The Rivalries tile on team profiles (jumps to the head-to-head records). Only you see it while this is on.',

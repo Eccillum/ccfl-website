@@ -25,7 +25,7 @@ export type Role = 'member' | 'commissioner';
 /** The Sleeper team the commissioner linked to an account. `rosterId` is what the Firestore rules check. */
 export type TeamLink = { sleeperUserId: string; sleeperUsername?: string; rosterId: number };
 
-export type ApprovedUser = { email: string; role: Role; displayName?: string; approvedAt?: Timestamp } & Partial<TeamLink>;
+export type ApprovedUser = { email: string; role: Role; displayName?: string; approvedAt?: Timestamp; flags?: Record<string, boolean> } & Partial<TeamLink>;
 
 export type SignupRequest = {
   id: string;
@@ -140,6 +140,11 @@ export async function getUserFlags(email: string): Promise<Record<string, boolea
 
 export async function setUserFlag(email: string, key: string, on: boolean) {
   await setDoc(doc(requireDb(), 'userPrefs', email.toLowerCase()), { flags: { [key]: on }, updatedAt: serverTimestamp() }, { merge: true });
+}
+
+/** Turn a feature on or off for one approved account (commissioner only). */
+export async function setApprovedUserFlag(email: string, key: string, on: boolean) {
+  await setDoc(doc(requireDb(), 'approvedUsers', email.toLowerCase()), { flags: { [key]: on } }, { merge: true });
 }
 
 /** The signed-in user's own approval record (readable by them under the rules). */

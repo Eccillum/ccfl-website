@@ -84,6 +84,7 @@ export default function AdminDashboard() {
         <Tile to="/admin/users" label="Users" icon="users" />
         <Tile to="/admin/league" label="League" icon="gear" />
         <Tile to="/admin/labs" label="Labs" icon="bolt" />
+        <Tile to="/admin/testers" label="Testers" icon="users" />
         <Tile to="/rivalry" label="Rivalry Cards" icon="swords" />
         {hasFlag('cap') && <Tile to="/cap" label="Cap & Contracts" icon="coin" isNew />}
       </Box>

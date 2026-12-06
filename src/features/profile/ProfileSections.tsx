@@ -158,7 +158,8 @@ export function Schedule({ team, teamsById, games, leagueId, week, season }: { t
       rows.unshift({ week, opp, pts: me.points, oppPts: other.points, live: true });
     }
   }
-  const s = streak(mine);
+  // The streak counts finished games only; this week's game is still being played.
+  const s = streak(mine.filter(g => g.week !== week));
   return (
     <Box sx={{ background: color.card, borderRadius: '20px', p: 2.25 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>

@@ -39,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<Role | null>(null);
   const [team, setTeam] = useState<TeamLink | null>(null);
   const [flags, setFlags] = useState<Flags>({});
+  const [testerFlags, setTesterFlags] = useState<Flags>({});
   const [ready, setReady] = useState(!auth);
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setRole(null);
         setTeam(null);
         setFlags({});
+        setTesterFlags({});
         setReady(true);
         return;
       }
@@ -61,6 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const approved = fbUser.email ? await getApprovedUser(fbUser.email) : null;
         setRole(approved?.role ?? null);
+        setTesterFlags((approved?.flags ?? {}) as Flags);
         setTeam(approved?.sleeperUserId && approved.rosterId !== undefined ? { sleeperUserId: approved.sleeperUserId, sleeperUsername: approved.sleeperUsername, rosterId: approved.rosterId } : null);
       } catch {
         setRole(null);
@@ -106,13 +109,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isMember: isCommissioner || role !== null,
       team,
       isCommissioner,
-      hasFlag: (key: FlagKey) => isCommissioner && flags[key] === true,
+      // Either the commissioner's own Labs switch, or a flag the commissioner turned on for this account (Admin > Testers).
+      hasFlag: (key: FlagKey) => (isCommissioner && flags[key] === true) || testerFlags[key] === true,
       setFlag,
       login,
       logout,
       getIdToken,
     };
-  }, [user, role, team, flags, ready, login, logout, setFlag, getIdToken]);
+  }, [user, role, team, flags, testerFlags, ready, login, logout, setFlag, getIdToken]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

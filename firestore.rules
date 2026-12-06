@@ -39,6 +39,11 @@ service cloud.firestore {
       return isMember() && myRosterId() >= 0;
     }
 
+    // A feature the commissioner switched on for this account (Admin > Testers).
+    function hasFlag(key) {
+      return isMember() && get(/databases/$(database)/documents/approvedUsers/$(email())).data.get('flags', {}).get(key, false) == true;
+    }
+
     function isCommissioner() {
       return signedIn() && (
         bootstrapCommissioner() ||
@@ -55,29 +60,29 @@ service cloud.firestore {
     // Cap tool (commissioner only for now; manager read access comes with the manager tool).
     // Managers read the settings and only their own team's contracts; only commissioners write.
     match /capConfig/{docId} {
-      allow read: if isCommissioner() || isMember();
+      allow read: if isCommissioner() || hasFlag('cap');
       allow write: if isCommissioner();
     }
     match /capContracts/{playerId} {
-      allow read: if isCommissioner() || (isMember() && resource.data.rosterId == myRosterId());
+      allow read: if isCommissioner() || (hasFlag('cap') && resource.data.rosterId == myRosterId());
       allow write: if isCommissioner();
     }
 
     // Negotiations are decided and written by the Cloud Function (admin rights), never by the browser.
     // Managers read their own team's; a commissioner may reset one. Offers are an append-only log written by the function.
     match /capNegotiations/{playerId} {
-      allow read: if isCommissioner() || (isMember() && (resource == null || resource.data.rosterId == myRosterId()));
+      allow read: if isCommissioner() || (hasFlag('cap') && (resource == null || resource.data.rosterId == myRosterId()));
       allow write: if isCommissioner();
     }
     match /capOffers/{offerId} {
-      allow read: if isCommissioner() || (isMember() && resource.data.rosterId == myRosterId());
+      allow read: if isCommissioner() || (hasFlag('cap') && resource.data.rosterId == myRosterId());
       allow write: if false;
     }
 
     // Player pricing snapshot built by the Cloud Function from public Sleeper data.
     // 'current' holds prices and is for the function only; 'public' has the prices removed.
     match /capMarket/{docId} {
-      allow read: if docId == 'public' && (isCommissioner() || isMember());
+      allow read: if docId == 'public' && (isCommissioner() || hasFlag('cap'));
       allow write: if false;
     }
 

@@ -84,11 +84,11 @@ export function PlayerChips({ injury, rookie, usage, note }: {
 }
 
 /** A small labelled value, for rows that wrap instead of scrolling sideways. */
-export function Metric({ label, children, width = 76 }: { label: string; children: ReactNode; width?: number }) {
+export function Metric({ label, children, width = 76, center }: { label: string; children: ReactNode; width?: number; center?: boolean }) {
   return (
-    <Box sx={{ minWidth: width }}>
+    <Box sx={{ minWidth: width, ...(center ? { textAlign: 'center' } : {}) }}>
       <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase', mb: '2px' }}>{label}</Box>
-      <Box sx={{ fontWeight: 800, minHeight: 28, display: 'flex', alignItems: 'center' }}>{children}</Box>
+      <Box sx={{ fontWeight: 800, minHeight: 28, display: 'flex', alignItems: 'center', ...(center ? { justifyContent: 'center' } : {}) }}>{children}</Box>
     </Box>
   );
 }

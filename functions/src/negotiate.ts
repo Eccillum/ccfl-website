@@ -20,7 +20,9 @@ export async function requireCaller(req: CallableRequest): Promise<Caller> {
   if (!email) throw new HttpsError('unauthenticated', 'Sign in first.');
   const snap = await getFirestore().collection('approvedUsers').doc(email).get();
   if (!snap.exists) throw new HttpsError('permission-denied', 'Your account is not approved.');
-  const d = snap.data() as { role?: 'member' | 'commissioner'; rosterId?: number };
+  const d = snap.data() as { role?: 'member' | 'commissioner'; rosterId?: number; flags?: Record<string, boolean> };
+  // Cap & Contracts is still in testing: only the commissioner and accounts switched on under Admin > Testers.
+  if (d.role !== 'commissioner' && d.flags?.cap !== true) throw new HttpsError('permission-denied', 'Contracts are not open to your account yet.');
   if (d.rosterId === undefined) throw new HttpsError('failed-precondition', 'Your account is not linked to a team.');
   return { email, role: d.role === 'commissioner' ? 'commissioner' : 'member', rosterId: d.rosterId };
 }

@@ -110,7 +110,7 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {t.players.map(p => (
             <PlayerRowCard key={p.id} identity={<Identity p={p} onOpen={() => setOpenId(p.id)} />}>
-              <Metric label="Roster" width={58}><Tag tone={SLOT_TONE[p.slot]}>{SLOT_LABEL[p.slot]}</Tag></Metric>
+              <Metric label="Roster" width={58} center><Tag tone={SLOT_TONE[p.slot]}>{SLOT_LABEL[p.slot]}</Tag></Metric>
               <Metric label="Per year" width={76}>{p.contract ? formatMoney(annualSalary(p.contract)) : '—'}</Metric>
               <Metric label="Years left" width={60}>{p.contract ? yearsLeft(p.contract, season) : '—'}</Metric>
               <Metric label="Total" width={70}>{p.contract ? formatMoney(p.contract.total) : '—'}</Metric>

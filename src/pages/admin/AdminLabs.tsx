@@ -28,7 +28,7 @@ export default function AdminLabs() {
     <>
       <AdminPageHeader title="LABS" sub="Features that are still being built. Switching one on only affects you, signed in as a commissioner." />
       <Card tone="card2" flat sx={{ mb: 2.5, fontSize: 13, color: color.muted, lineHeight: 1.5 }}>
-        Saved to your account{user?.email ? ` (${user.email})` : ''}, so it follows you across devices. Other members and visitors never see a feature until it is released for everyone.
+        Saved to your account{user?.email ? ` (${user.email})` : ''}, so it follows you across devices. To let specific managers try a feature, use Testers. Everyone else never sees it until it is released.
       </Card>
       <Box sx={{ display: 'grid', gap: 1.75 }}>
         {FLAGS.map(f => {

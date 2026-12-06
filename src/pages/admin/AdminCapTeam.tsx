@@ -103,7 +103,7 @@ function PlayerRow({ p, rosterId, season, config, usage }: { p: RosterPlayer; ro
         </Box>
       }
     >
-      <Metric label="Roster" width={58}><Tag tone={SLOT_TONE[p.slot]}>{SLOT_LABEL[p.slot]}</Tag></Metric>
+      <Metric label="Roster" width={58} center><Tag tone={SLOT_TONE[p.slot]}>{SLOT_LABEL[p.slot]}</Tag></Metric>
       <Metric label="Per year" width={76}>
         <Box>
           {p.contract ? formatMoney(annualSalary(p.contract)) : '—'}

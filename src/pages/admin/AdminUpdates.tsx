@@ -14,9 +14,9 @@ export default function AdminUpdates() {
 
   return (
     <>
-      <AdminPageHeader title="UPDATES" sub="Write and publish league updates. They show on Home and the Updates page as soon as they are saved." />
+      <AdminPageHeader title="HEADLINES" sub="Write and publish league headlines. They show on Home and the Headlines page as soon as they are saved." />
       <Box sx={{ mb: 2.5, display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
-        <Pill variant="primary" to="/admin/updates/new">Write a new update</Pill>
+        <Pill variant="primary" to="/admin/updates/new">Write a new headline</Pill>
         {!isSample && !items.some(i => i.title === CAP_FEATURE_META.title) && (
           <Pill disabled={create.isPending} onClick={() => create.mutate({ ...CAP_FEATURE_META, blocksJson: JSON.stringify(CAP_FEATURE_ARTICLE) })}>
             {create.isPending ? 'Saving…' : 'Add the Caps & Contracts article (draft)'}
@@ -48,7 +48,7 @@ export default function AdminUpdates() {
                     size="sm"
                     variant="danger"
                     disabled={remove.isPending}
-                    onClick={() => { void confirm({ message: 'Delete this update?', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate(item.id); }); }}
+                    onClick={() => { void confirm({ message: 'Delete this headline?', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate(item.id); }); }}
                   >
                     Delete
                   </Pill>

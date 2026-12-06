@@ -35,9 +35,9 @@ export default function CapCommissioner() {
           </Box>
         </Card>
       </Box>
-      <SectionTitle>Player status feed</SectionTitle>
+      <SectionTitle variant="plain">Player status feed</SectionTitle>
       <Card><Box sx={{ color: color.muted, mb: 1.5 }}>Relief and voids apply automatically from official NFL news. You are not asked to approve them.</Box>{FEED.map(f => <Box key={f} sx={{ py: 0.75, borderTop: `2px dashed ${color.line}` }}>{f}</Box>)}</Card>
-      <SectionTitle>Tools</SectionTitle>
+      <SectionTitle variant="plain">Tools</SectionTitle>
       <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
         <Pill to="/cap/trades">Trade review</Pill><Pill to="/cap/opening-contracts">Opening contracts</Pill><Pill to="/cap/negotiation">Negotiation</Pill><Pill to="/cap/rookies">Rookie view</Pill>
       </Box>

@@ -26,7 +26,7 @@ function Story({ item, open, onToggle, lead, poll }: { item: NewsItem & { id: st
       </Box>
       <Box sx={{ color: color.muted, lineHeight: 1.5 }}>{item.summary}</Box>
       {open && item.body && <Box sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{item.body}</Box>}
-      {item.blocksJson ? <Box><Pill size="sm" to={`/updates/${item.id}`}>{item.pollId ? (poll && isPollClosed(poll) ? 'See results' : 'Vote') : 'Read update'}</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
+      {item.blocksJson ? <Box><Pill size="sm" to={`/updates/${item.id}`}>{item.pollId ? (poll && isPollClosed(poll) ? 'See results' : 'Vote') : 'Read article'}</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
     </Card>
   );
 }
@@ -52,13 +52,13 @@ export default function Updates() {
 
   return (
     <>
-      <DisplayTitle>THE HUDDLE</DisplayTitle>
+      <DisplayTitle>HEADLINES</DisplayTitle>
       <Box role="group" aria-label="Filter stories" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center', my: 3 }}>
         {(['All', ...NEWS_CATEGORIES] as const).map(f => (
           <Pill key={f} size="sm" active={filter === f} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f === 'Polls' ? 'The Ballot Box' : f}</Pill>
         ))}
       </Box>
-      {!featured ? <EmptyState>{items.length ? 'No stories in this category yet.' : 'No updates yet. Check back soon.'}</EmptyState> : (
+      {!featured ? <EmptyState>{items.length ? 'No stories in this category yet.' : 'No headlines yet. Check back soon.'}</EmptyState> : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <Story item={featured} poll={pollOf(featured)} lead open={openId === featured.id} onToggle={() => toggle(featured.id)} />
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2, alignItems: 'start' }}>

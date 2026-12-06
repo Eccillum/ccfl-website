@@ -24,11 +24,11 @@ export default function UpdateArticle() {
   useRecordRead(item?.id, !!item && !item.draft);
 
   if (isLoading || teams.isLoading) return <Loading />;
-  if (!item || (item.draft && !isCommissioner)) return <EmptyState>That update doesn&apos;t exist. <Pill size="sm" to="/updates">Back to updates</Pill></EmptyState>;
+  if (!item || (item.draft && !isCommissioner)) return <EmptyState>That headline doesn&apos;t exist. <Pill size="sm" to="/updates">Back to headlines</Pill></EmptyState>;
 
   return (
     <Box component="article" sx={{ maxWidth: ARTICLE_WIDTH, mx: 'auto' }}>
-      <Box sx={{ mb: 2 }}><Pill size="sm" to="/updates">&larr; All updates</Pill></Box>
+      <Box sx={{ mb: 2 }}><Pill size="sm" to="/updates">&larr; All headlines</Pill></Box>
       {item.draft && <Box sx={{ mb: 2, textAlign: 'center' }}><Tag tone="gold">Draft: only commissioners can see this</Tag></Box>}
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', justifyContent: 'center', mb: 1.5 }}>
         <Tag tone="blue">{item.category}</Tag>

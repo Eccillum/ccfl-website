@@ -9,7 +9,7 @@ import { Dash, Loading, LogoLockup, NavPill, Pill, Shell } from '../ui';
 const FOOTER_LINKS = [
   { label: 'Standings', to: '/standings' },
   { label: 'Champions', to: '/champions' },
-  { label: 'Updates', to: '/updates' },
+  { label: 'Headlines', to: '/updates' },
   { label: 'Records', to: '/records' },
   { label: 'The Draft', to: '/draft' },
   { label: 'Questionnaires', to: '/questionnaires' },

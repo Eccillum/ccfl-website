@@ -32,7 +32,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
     mutationFn: async () => {
       const when = new Date(deadline);
       const pollId = await createPoll({ question, options, deadline: when, anonymous, showResults });
-      // The poll lives in Updates: publish the update that carries it.
+      // The poll lives in Headlines: publish the headline that carries it.
       await createNews.mutateAsync(pollUpdate(pollId, question, intro, when));
     },
     onSuccess: onDone,
@@ -52,7 +52,7 @@ function CreateForm({ onDone }: { onDone: () => void }) {
       </Box>
       <Box sx={{ display: 'grid', gap: 2 }}>
         <TextField size="small" label="Question" value={question} onChange={e => setQuestion(e.target.value)} inputProps={{ maxLength: 200 }} />
-        <TextField size="small" label="Intro for the update (optional)" value={intro} onChange={e => setIntro(e.target.value)} multiline minRows={2} helperText="Creating the poll also publishes an update under Updates > Polls. This text goes at the top of it." />
+        <TextField size="small" label="Intro for the headline (optional)" value={intro} onChange={e => setIntro(e.target.value)} multiline minRows={2} helperText="Creating the poll also publishes a headline under Headlines > Polls. This text goes at the top of it." />
         <Box sx={{ display: 'grid', gap: 1 }}>
           <Label>Options</Label>
           {options.map((o, i) => (
@@ -90,7 +90,7 @@ export default function AdminPolls() {
   const remove = useMutation({
     mutationFn: async (id: string) => {
       await deletePoll(id);
-      // Take its update down with it, so Updates doesn't keep a poll that no longer exists.
+      // Take its headline down with it, so Headlines doesn't keep a poll that no longer exists.
       for (const n of news.items.filter(x => x.pollId === id)) await removeNews.mutateAsync(n.id);
     },
     onSuccess: refresh,
@@ -104,10 +104,10 @@ export default function AdminPolls() {
         <Box sx={{ display: 'grid', gap: 2 }}>
           {polls.data?.map(p => (
             <Box key={p.id}>
-              <PollCard poll={p} showVoters onClose={() => { void confirm({ message: 'Close this poll now? Owners will no longer be able to vote.', confirmLabel: 'Close poll' }).then(ok => { if (ok) close.mutate(p.id); }); }} onDelete={() => { void confirm({ message: 'Delete this poll and the update that carries it? This cannot be undone.', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate(p.id); }); }} />
+              <PollCard poll={p} showVoters onClose={() => { void confirm({ message: 'Close this poll now? Owners will no longer be able to vote.', confirmLabel: 'Close poll' }).then(ok => { if (ok) close.mutate(p.id); }); }} onDelete={() => { void confirm({ message: 'Delete this poll and the headline that carries it? This cannot be undone.', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate(p.id); }); }} />
               <Box sx={{ fontSize: 11, color: color.muted, mt: 0.5, px: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-                {news.items.find(n => n.pollId === p.id) ? <Pill size="sm" to={`/updates/${news.items.find(n => n.pollId === p.id)?.id}`}>Open its update</Pill> : <span>No update yet.</span>}
-                <span>Poll ID <code>{p.id}</code> (to embed it in another update)</span>
+                {news.items.find(n => n.pollId === p.id) ? <Pill size="sm" to={`/updates/${news.items.find(n => n.pollId === p.id)?.id}`}>Open its headline</Pill> : <span>No headline yet.</span>}
+                <span>Poll ID <code>{p.id}</code> (to embed it in another headline)</span>
               </Box>
             </Box>
           ))}

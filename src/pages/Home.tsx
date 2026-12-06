@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useAuth } from '../auth/AuthContext';
 import Box from '@mui/material/Box';
 import { Link } from 'react-router-dom';
 import { useChampions } from '../features/champions/useChampions';
@@ -17,14 +16,13 @@ import { color, font, hardShadow, outline } from '../theme/tokens';
 import { Card, DataRow, DisplayTitle, EmptyState, Icon, PillBar, Pill, QueryBoundary, Tag, TeamName, Tile, type IconName } from '../ui';
 
 const MENU: Array<{ label: string; icon: IconName; to: string }> = [
-  { label: 'Profiles', icon: 'face', to: '/profiles' },
+  { label: 'Managers', icon: 'face', to: '/profiles' },
   { label: 'Standings', icon: 'list', to: '/standings' },
   { label: 'Champions', icon: 'flag', to: '/champions' },
-  { label: 'Updates', icon: 'chat', to: '/updates' },
+  { label: 'Headlines', icon: 'chat', to: '/updates' },
   { label: 'Draft', icon: 'cal', to: '/draft' },
   { label: 'Records', icon: 'bars', to: '/records' },
   { label: 'Questionnaires', icon: 'doc', to: '/questionnaires' },
-  { label: 'Rivalry Week', icon: 'bolt', to: '/rivalry' },
   { label: 'Medals', icon: 'star', to: '/medals' },
   { label: 'Constitution', icon: 'doc', to: '/constitution' },
   { label: 'Trophy Room', icon: 'cup', to: '/trophy-room' },
@@ -110,7 +108,6 @@ function LatestNews() {
 }
 
 export default function Home() {
-  const { hasFlag } = useAuth();
   const { leagueId, season, week: nflWeek } = useCurrentLeague();
   const [picked, setPicked] = useState<number>();
   const teamsQuery = useLeagueTeams(leagueId);
@@ -152,8 +149,9 @@ export default function Home() {
             <Box sx={{ mt: 2.5 }}><ChampionCard /></Box>
 
             <Box sx={{ mt: 2.75 }}><PillBar title="MENU" variant="marquee" /></Box>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', md: 'repeat(5, 1fr)' }, gap: '14px' }}>
-              {MENU.filter(m => m.to !== '/rivalry' || hasFlag('rivalry')).map(m => <Tile key={m.to} {...m} />)}
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }, gap: '14px' }}>
+              {/* Keep the tile count a multiple of 10 so every row is full at 2 or 5 across. */}
+              {MENU.map(m => <Tile key={m.to} {...m} />)}
             </Box>
 
             <Box sx={{ mt: 2.75 }}><PillBar title="THE SOFA STANDINGS" variant="script" accent="blue" /></Box>

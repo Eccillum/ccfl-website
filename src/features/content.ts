@@ -67,24 +67,24 @@ export type Rivalry = {
   bet: string;
 };
 
-const rivalry = (id: string, name: string, trophy: string, a: string, b: string): WithId<Rivalry> => ({
+const rivalry = (id: string, name: string, trophy: string, a: string, b: string, winsA: number, winsB: number, history: string): WithId<Rivalry> => ({
   id: `seed-${id}`,
   name,
   trophy,
   a,
   b,
-  winsA: 0,
-  winsB: 0,
-  history: 'The story of this rivalry goes here. Series history starts at 0–0 and counts every meeting.',
-  trophyText: 'Describe the trophy and what the winner gets to do with it.',
-  bet: 'To be determined.',
+  winsA,
+  winsB,
+  history,
+  trophyText: `${trophy} goes on the winner's shelf until next Week 4. Sample copy: the managers write this part.`,
+  bet: 'Terms of any side bet are set by the two managers. Sample copy.',
 });
 
 export const RIVALRIES_SEED: Array<WithId<Rivalry>> = [
-  rivalry('peach', 'The Peach Pit', 'The Peach Cup', 'MDN97', 'AMP7070'),
-  rivalry('grudge', 'The Gridiron Grudge', 'The Grudge Trophy', 'DYLANREN', 'LILMAC1315'),
-  rivalry('badger', 'Badger Brawl', 'The Honey Badger', 'PRINCEADRIAN15', 'OBESEBADGER'),
-  rivalry('bye', 'The Bye Bowl', 'The Golden Bye', 'SULSDADDY', 'CMASSIE97'),
-  rivalry('looney', 'The Lucky Looney', 'The Lucky Coin', 'YABOILUCKY', 'MATTPITZER'),
-  rivalry('night', 'The Late Night League', 'The Night Cap', 'BIGSIG82', 'LEWIS5289'),
+  rivalry('peach', 'The Peach Pit', 'The Peach Cup', 'MDN97', 'AMP7070', 2, 4, 'Two playoff meetings, and games average about a 21-point margin.'),
+  rivalry('badger', 'Badger Brawl', 'The Honey Badger', 'LILMAC1315', 'OBESEBADGER', 3, 3, 'One playoff meeting.'),
+  rivalry('looney', 'The Lucky Looney', 'The Lucky Coin', 'CMASSIE97', 'YABOILUCKY', 2, 5, 'Two playoff meetings.'),
+  rivalry('grudge', 'The Gridiron Grudge', 'The Grudge Trophy', 'MATTPITZER', 'LEWIS5289', 4, 2, 'Three playoff meetings, the most of any pair.'),
+  rivalry('bye', 'The Bye Bowl', 'The Golden Bye', 'DYLANREN', 'SULSDADDY', 3, 2, 'Two playoff meetings.'),
+  rivalry('night', 'The Late Night League', 'The Night Cap', 'PRINCEADRIAN15', 'CJSNAVY13', 1, 1, 'Newest pairing: one game under the previous owner of this team, one under cjsnavy13.'),
 ];

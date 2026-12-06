@@ -102,7 +102,7 @@ export default function ProfileDetail() {
         <ProfileHeader team={team} />
         {myTeam?.rosterId === team.rosterId && <LinkDiscord />}
 
-        <SectionTitle>{season} season</SectionTitle>
+        <SectionTitle bg={color.card2}>{season} season</SectionTitle>
         <Box sx={grid(4)}>
           <StatTile label="Standings" value={ordinal(rank)} />
           <StatTile label="Record" value={record(team).replace('-', '–')} />
@@ -133,7 +133,7 @@ export default function ProfileDetail() {
       </Panel>
 
       <Panel sx={{ mt: 2.5 }}>
-        <SectionTitle>Career stats</SectionTitle>
+        <SectionTitle bg={color.card2}>Career stats</SectionTitle>
         <Box sx={grid(4)}>
           <StatTile label="Record" value={`${career.wins}–${career.losses}${career.ties ? `–${career.ties}` : ''}`} rank={rankOf(team.id, careerWins)} />
           <StatTile label="Winning %" value={winPct(career).toFixed(3).replace(/^0/, '')} rank={rankOf(team.id, careerPct)} />
@@ -154,7 +154,7 @@ export default function ProfileDetail() {
           <FeatureCard title="Low score" sub={carLow ? `${carLow.season} VS ${vsName(carLow.opp)}` : 'YEAR VS —'} value={carLow ? fmt(carLow.pts) : null} rank={rankOf(team.id, metric(id => best(gamesOf(id), g => g.pts, false)?.pts), false)} />
         </Box>
 
-        <SectionTitle>Playoff stats</SectionTitle>
+        <SectionTitle bg={color.card2}>Playoff stats</SectionTitle>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '200px minmax(0,1fr)' }, gap: 1.5 }}>
           <Trophies counts={trophies} />
           <Box sx={inner}>
@@ -171,13 +171,13 @@ export default function ProfileDetail() {
         </Box>
 
         <Box id="season-history" sx={{ scrollMarginTop: 80 }} />
-        <SectionTitle>Season history</SectionTitle>
+        <SectionTitle bg={color.card2}>Season history</SectionTitle>
         <SeasonHistory rows={history} />
       </Panel>
 
       <Box id="versus" sx={{ scrollMarginTop: '80px' }} />
       <Panel sx={{ mt: 2.5 }}>
-        <SectionTitle>Versus</SectionTitle>
+        <SectionTitle bg={color.card2}>Versus</SectionTitle>
         {games.isLoading ? <Loading label="Loading every meeting" /> : <Versus key={team.id} team={team} others={ranked.filter(t => t.id !== team.id)} games={mine} />}
       </Panel>
 

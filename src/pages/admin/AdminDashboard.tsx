@@ -66,9 +66,9 @@ export default function AdminDashboard() {
         <Stat label="Requests" value={isFirebaseConfigured ? pending : '—'} sub="waiting for review" to="/admin/users" />
       </Box>
 
-      <SectionTitle>Quick actions</SectionTitle>
+      <SectionTitle variant="plain">Quick actions</SectionTitle>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: '14px' }}>
-        <Tile to="/admin/updates" label="Post an update" icon="chat" />
+        <Tile to="/admin/updates" label="Post a headline" icon="chat" />
         <Tile to="/admin/polls" label="Polls" icon="bars" isNew />
         <Tile to="/admin/questionnaires" label="Questionnaires" icon="doc" isNew />
         <Tile to="/admin/reads" label="Reads" icon="list" />
@@ -84,9 +84,9 @@ export default function AdminDashboard() {
           <Box component="h2" sx={H2}>NEEDS ATTENTION</Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             <Item ok={pending === 0} text={pending ? `${pending} sign-up request${pending > 1 ? 's' : ''} waiting` : 'No sign-up requests waiting'} to="/admin/users" action={pending ? 'Review' : 'Open'} />
-            <Item ok={!stale} text={daysSince === undefined ? 'No updates published yet' : stale ? `Last update was ${daysSince} days ago` : 'An update went out this week'} to="/admin/updates" action="Write" />
+            <Item ok={!stale} text={daysSince === undefined ? 'No headlines published yet' : stale ? `Last headline was ${daysSince} days ago` : 'A headline went out this week'} to="/admin/updates" action="Write" />
             <Item ok text={openPolls ? `${openPolls} poll${openPolls > 1 ? 's' : ''} open for voting` : 'No polls open'} to="/admin/polls" action={openPolls ? 'View' : 'New'} />
-            {drafts > 0 && <Item text={`${drafts} draft update${drafts > 1 ? 's' : ''} not published`} to="/admin/updates" action="Open" />}
+            {drafts > 0 && <Item text={`${drafts} draft headline${drafts > 1 ? 's' : ''} not published`} to="/admin/updates" action="Open" />}
             {hasFlag('cap') && <Item ok text="Trades and contracts" to="/cap" />}
             {!isFirebaseConfigured && <Item text="Firebase is not configured, so nothing can be saved" to="/admin/league" action="Check" />}
           </Box>
@@ -106,8 +106,8 @@ export default function AdminDashboard() {
       </Box>
 
       <Card sx={{ mt: 2.5 }}>
-        <Box component="h2" sx={H2}>RECENT UPDATES</Box>
-        {posts.length === 0 ? <EmptyState>Nothing published yet. Your first update will show on Home and Updates.</EmptyState> : (
+        <Box component="h2" sx={H2}>RECENT HEADLINES</Box>
+        {posts.length === 0 ? <EmptyState>Nothing published yet. Your first headline will show on Home and Headlines.</EmptyState> : (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {posts.slice(0, 5).map(p => (
               <DataRow key={p.id} cols="minmax(0,1fr) auto" sx={{ alignItems: 'center' }}>

@@ -1,15 +1,16 @@
+// Most-visited first. Everything else lives in the Home menu.
 export const MAIN_NAV = [
-  { label: 'Profiles', to: '/profiles' },
   { label: 'Standings', to: '/standings' },
-  { label: 'Champs', to: '/champions' },
-  { label: 'Updates', to: '/updates' },
+  { label: 'Headlines', to: '/updates' },
+  { label: 'Managers', to: '/profiles' },
   { label: 'Draft', to: '/draft' },
   { label: 'Records', to: '/records' },
+  { label: 'Champs', to: '/champions' },
 ] as const;
 
 export const ADMIN_NAV = [
   { label: 'Dashboard', to: '/admin', end: true },
-  { label: 'Updates', to: '/admin/updates' },
+  { label: 'Headlines', to: '/admin/updates' },
   { label: 'Reads', to: '/admin/reads' },
   { label: 'Polls', to: '/admin/polls' },
   { label: 'Surveys', to: '/admin/questionnaires' },

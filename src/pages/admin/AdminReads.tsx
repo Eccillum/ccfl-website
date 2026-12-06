@@ -65,7 +65,7 @@ export default function AdminReads() {
   const message = current ? `Reminder: please read "${current.title}" on the CCFL site: ${link}` : '';
   const finishNudge = () => { if (current) nudge.mutate({ id: current.id, count: nudgeDoc?.count ?? 0 }); };
   const sendEmail = () => {
-    window.location.href = `mailto:?bcc=${encodeURIComponent(unread.map(u => u.email).join(','))}&subject=${encodeURIComponent(`CCFL: ${current?.title ?? 'update'}`)}&body=${encodeURIComponent(message)}`;
+    window.location.href = `mailto:?bcc=${encodeURIComponent(unread.map(u => u.email).join(','))}&subject=${encodeURIComponent(`CCFL: ${current?.title ?? 'headline'}`)}&body=${encodeURIComponent(message)}`;
     finishNudge();
   };
   const copyMessage = async () => {
@@ -77,12 +77,12 @@ export default function AdminReads() {
 
   return (
     <>
-      <AdminPageHeader title="READS" sub="Who has opened each update. A read is logged the first time a signed-in owner opens it." />
+      <AdminPageHeader title="READS" sub="Who has opened each headline. A read is logged the first time a signed-in owner opens it." />
       {loadError && <Box sx={{ mb: 2 }}><ErrorState error={loadError} title="Couldn't load reads" /></Box>}
-      {articles.length === 0 ? <Card><EmptyState>No published updates yet.</EmptyState></Card> : (
+      {articles.length === 0 ? <Card><EmptyState>No published headlines yet.</EmptyState></Card> : (
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 5fr) minmax(0, 7fr)' }, gap: 2.5, alignItems: 'start' }}>
           <Card>
-            <Box component="h2" sx={H2}>UPDATES</Box>
+            <Box component="h2" sx={H2}>HEADLINES</Box>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {articles.map(a => {
                 const rate = rateOf(a.id);

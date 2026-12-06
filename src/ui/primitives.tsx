@@ -1,4 +1,4 @@
-import type { ComponentProps, ElementType, ReactNode } from 'react';
+import { Children, type ComponentProps, type ElementType, type ReactNode } from 'react';
 import Box, { type BoxProps } from '@mui/material/Box';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router-dom';
@@ -89,20 +89,61 @@ export function Dash({ margin = '18px 0', sx }: { margin?: string; sx?: Sx }) {
   return <Box sx={mergeSx({ borderTop: `3px dashed ${color.line}`, margin }, sx)} />;
 }
 
-/** Section heading: Lilita text between dashed rules. */
-export function SectionTitle({ children, sub, sx }: { children: ReactNode; sub?: ReactNode; sx?: Sx }) {
+type Look = { variant: BannerStyle; accent: Accent };
+
+/** A fixed look for every section title, chosen so titles on the same page never match. */
+const TITLE_LOOKS: Record<string, Look> = {
+  // Profiles
+  'year season': { variant: 'sticker', accent: 'gold' },
+  'career stats': { variant: 'ribbon', accent: 'blue' },
+  'playoff stats': { variant: 'scoreboard', accent: 'gold' },
+  'season history': { variant: 'tape', accent: 'red' },
+  versus: { variant: 'chevron', accent: 'red' },
+  'jump to profile': { variant: 'highlight', accent: 'gold' },
+  // Standings
+  afc: { variant: 'ticket', accent: 'red' },
+  nfc: { variant: 'script', accent: 'blue' },
+  'league table': { variant: 'label', accent: 'red' },
+  'toilet bowl seeds': { variant: 'stamp', accent: 'red' },
+  // Records and champions
+  'all-time standings': { variant: 'neon', accent: 'blue' },
+  records: { variant: 'retro', accent: 'red' },
+  'season champions': { variant: 'marquee', accent: 'gold' },
+  banners: { variant: 'ribbon', accent: 'red' },
+  // Contracts and cap
+  'your cap': { variant: 'sticker', accent: 'blue' },
+  'expiring contracts': { variant: 'neon', accent: 'green' },
+  'roster and contracts': { variant: 'tape', accent: 'blue' },
+  'cap hit by season': { variant: 'chevron', accent: 'blue' },
+  actions: { variant: 'label', accent: 'gold' },
+  'your opening salaries': { variant: 'highlight', accent: 'blue' },
+  'your offer': { variant: 'ribbon', accent: 'gold' },
+  'offer history': { variant: 'scoreboard', accent: 'red' },
+  'fifth-year option': { variant: 'stamp', accent: 'blue' },
+};
+
+const FALLBACK_LOOKS: Look[] = [
+  { variant: 'ticket', accent: 'gold' }, { variant: 'neon', accent: 'red' }, { variant: 'highlight', accent: 'blue' },
+  { variant: 'chevron', accent: 'gold' }, { variant: 'tape', accent: 'blue' }, { variant: 'ribbon', accent: 'gold' },
+];
+
+function textOf(node: ReactNode): string {
+  return Children.toArray(node).map(c => (typeof c === 'string' || typeof c === 'number' ? String(c) : '')).join('');
+}
+
+/**
+ * Section heading on a dashed rail. With no `variant` it picks one of the banner looks from the title text, so a
+ * page gets a mix and each title keeps the same look every time. Pass `variant="plain"` for plain text (admin tools).
+ * `bg` is the colour the heading sits on, so the rail breaks cleanly behind it.
+ */
+export function SectionTitle({ children, sub, sx, variant, accent, bg = color.shell }: { children: ReactNode; sub?: ReactNode; sx?: Sx; variant?: BannerStyle; accent?: Accent; bg?: string }) {
+  const text = textOf(children).trim().toLowerCase();
+  let h = 0;
+  for (const ch of text) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const auto = TITLE_LOOKS[/^\d{4} season$/.test(text) ? 'year season' : text] ?? FALLBACK_LOOKS[h % FALLBACK_LOOKS.length];
   return (
     <Box sx={mergeSx({ my: '30px' }, sx)}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-        <Box sx={{ flex: 1, borderTop: `3px dashed ${color.line}` }} />
-        <Box
-          component="h2"
-          sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 22, md: 30 }, letterSpacing: '0.06em', textTransform: 'uppercase', textAlign: 'center' }}
-        >
-          {children}
-        </Box>
-        <Box sx={{ flex: 1, borderTop: `3px dashed ${color.line}` }} />
-      </Box>
+      <Rail variant={variant ?? auto.variant} accent={accent ?? auto.accent} bg={bg}>{children}</Rail>
       {sub && (
         <Box sx={{ textAlign: 'center', color: color.muted, fontSize: 12, fontWeight: 600, mt: 0.75 }}>{sub}</Box>
       )}
@@ -110,7 +151,7 @@ export function SectionTitle({ children, sub, sx }: { children: ReactNode; sub?:
   );
 }
 
-export type BannerStyle = 'ticket' | 'sticker' | 'stamp' | 'script' | 'marquee' | 'plain';
+export type BannerStyle = 'ticket' | 'sticker' | 'stamp' | 'script' | 'marquee' | 'ribbon' | 'highlight' | 'tape' | 'scoreboard' | 'retro' | 'chevron' | 'neon' | 'label' | 'plain';
 
 const TITLE_FONT = { fontFamily: font.display, fontWeight: 400, textTransform: 'uppercase', textAlign: 'center', m: 0 } as const;
 
@@ -152,21 +193,86 @@ function BannerTitle({ variant, accent, children }: { variant: BannerStyle; acce
           <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2.5, md: 5 }, py: { xs: 0.5, md: 0.75 }, color: color.gold, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.1em', textShadow: `0 0 10px ${color.gold}66` }}>{children}</Box>
         </Box>
       );
+    case 'ribbon': {
+      // Banner ribbon with folded, notched tails behind the plate.
+      const ink = accent === 'blue' || accent === 'red' ? color.cream : color.ground;
+      const tail = { content: '""', position: 'absolute', top: '14px', width: 46, height: '100%', background: c, filter: 'brightness(0.62)', zIndex: -1 } as const;
+      return (
+        <Box sx={{ position: 'relative', isolation: 'isolate', mx: { xs: 4, md: 6 }, filter: `drop-shadow(4px 4px 0 ${color.black})`, '&::before': { ...tail, left: -34, clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%, 32% 50%)' }, '&::after': { ...tail, right: -34, clipPath: 'polygon(0 0, 100% 0, 68% 50%, 100% 100%, 0 100%)' } }}>
+          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 3, md: 5 }, py: { xs: 0.75, md: 1 }, background: c, color: ink, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.07em' }}>{children}</Box>
+        </Box>
+      );
+    }
+    case 'highlight':
+      // Big cream lettering with a marker swipe behind the lower half.
+      return (
+        <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2, md: 3 }, color: color.cream, fontSize: { xs: 26, md: 40 }, letterSpacing: '0.04em', lineHeight: 1.15, textShadow: `3px 3px 0 ${color.black}`, background: `linear-gradient(transparent 56%, ${c}d9 56%, ${c}d9 92%, transparent 92%)`, transform: 'skewX(-5deg)' }}>{children}</Box>
+      );
+    case 'tape':
+      // Masking tape strip with torn ends.
+      return (
+        <Box sx={{ filter: `drop-shadow(3px 3px 0 ${color.black})`, transform: 'rotate(1deg)', maxWidth: '100%' }}>
+          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 4, md: 6 }, py: { xs: 0.75, md: 1 }, background: '#E8D9B0', color: color.ground, fontSize: { xs: 20, md: 28 }, letterSpacing: '0.16em', clipPath: 'polygon(0 0, 100% 0, 98% 10%, 100% 20%, 98% 30%, 100% 40%, 98% 50%, 100% 60%, 98% 70%, 100% 80%, 98% 90%, 100% 100%, 0 100%, 2% 90%, 0 80%, 2% 70%, 0 60%, 2% 50%, 0 40%, 2% 30%, 0 20%, 2% 10%)' }}>{children}</Box>
+        </Box>
+      );
+    case 'scoreboard':
+      // Dark LED scoreboard plate.
+      return (
+        <Box sx={{ background: '#08090B', border: `4px solid ${c}`, borderRadius: '8px', boxShadow: `inset 0 0 0 2px ${color.line}, 4px 4px 0 ${color.black}`, px: { xs: 2.5, md: 4.5 }, py: { xs: 0.75, md: 1 } }}>
+          <Box component="h2" sx={{ ...TITLE_FONT, fontFamily: font.mono, fontWeight: 500, color: '#FFB020', fontSize: { xs: 18, md: 26 }, letterSpacing: '0.24em', textShadow: '0 0 8px #FFB02099' }}>{children}</Box>
+        </Box>
+      );
+    case 'retro':
+      // No box: stacked colour shadows, like the page titles.
+      return (
+        <Box component="h2" sx={{ ...TITLE_FONT, color: color.cream, fontSize: { xs: 30, md: 46 }, letterSpacing: '0.04em', lineHeight: 1.05, textShadow: `3px 3px 0 ${c}, 6px 6px 0 ${color.black}` }}>{children}</Box>
+      );
+    case 'chevron': {
+      // Pointed-end plate with a cream outline.
+      const ink = accent === 'blue' || accent === 'red' ? color.cream : color.ground;
+      const hex = 'polygon(5% 0, 95% 0, 100% 50%, 95% 100%, 5% 100%, 0 50%)';
+      return (
+        <Box sx={{ filter: `drop-shadow(4px 4px 0 ${color.black})`, maxWidth: '100%' }}>
+          <Box sx={{ background: color.cream, clipPath: hex, p: '4px' }}>
+            <Box component="h2" sx={{ ...TITLE_FONT, background: c, color: ink, clipPath: hex, px: { xs: 4, md: 7 }, py: { xs: 0.75, md: 1 }, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.08em' }}>{children}</Box>
+          </Box>
+        </Box>
+      );
+    }
+    case 'neon':
+      // Glowing sign.
+      return (
+        <Box sx={{ border: `3px solid ${c}`, borderRadius: '14px', px: { xs: 2.5, md: 4.5 }, py: { xs: 0.5, md: 0.75 }, boxShadow: `0 0 14px ${c}99, inset 0 0 14px ${c}55` }}>
+          <Box component="h2" sx={{ ...TITLE_FONT, color: color.cream, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.12em', textShadow: `0 0 6px ${c}, 0 0 18px ${c}, 0 0 34px ${c}88` }}>{children}</Box>
+        </Box>
+      );
+    case 'label':
+      // Embossed label strip with an accent block on the left.
+      return (
+        <Box component="h2" sx={{ ...TITLE_FONT, background: '#111214', color: color.cream, borderLeft: `16px solid ${c}`, borderRadius: '6px', boxShadow: `3px 3px 0 ${color.black}, inset 0 0 0 2px ${color.line}`, px: { xs: 2.5, md: 4 }, py: { xs: 0.75, md: 1 }, fontSize: { xs: 20, md: 28 }, letterSpacing: '0.28em' }}>{children}</Box>
+      );
     default:
       return <Box component="h2" sx={{ ...TITLE_FONT, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.06em' }}>{children}</Box>;
   }
+}
+
+/** A banner title centred on a dashed rail. */
+function Rail({ variant, accent, bg, children }: { variant: BannerStyle; accent: Accent; bg: string; children: ReactNode }) {
+  return (
+    <Box sx={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', py: 1 }}>
+      <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: '50%', borderTop: `3px dashed ${color.line}` }} />
+      <Box sx={{ position: 'relative', background: bg, px: { xs: 1.5, md: 3 }, maxWidth: '100%' }}>
+        <BannerTitle variant={variant} accent={accent}>{children}</BannerTitle>
+      </Box>
+    </Box>
+  );
 }
 
 /** Section banner with optional left/right slots on a dashed rail. Pass a `variant` to pick the look. */
 export function PillBar({ title, left, right, variant = 'plain', accent = 'red' }: { title: ReactNode; left?: ReactNode; right?: ReactNode; variant?: BannerStyle; accent?: Accent }) {
   return (
     <Box sx={{ mb: 2.75 }}>
-      <Box sx={{ position: 'relative', display: 'flex', justifyContent: 'center', alignItems: 'center', py: 1 }}>
-        <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: '50%', borderTop: `3px dashed ${color.line}` }} />
-        <Box sx={{ position: 'relative', background: color.shell, px: { xs: 1.5, md: 3 }, maxWidth: '100%' }}>
-          <BannerTitle variant={variant} accent={accent}>{title}</BannerTitle>
-        </Box>
-      </Box>
+      <Rail variant={variant} accent={accent} bg={color.shell}>{title}</Rail>
       {(left || right) && (
         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, mt: 1.5, px: 0.5 }}>
           <Box sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.08em' }}>{left}</Box>

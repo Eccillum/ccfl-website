@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import { Link as RouterLink } from 'react-router-dom';
 import { useMatchups } from '../../hooks/useSleeper';
+import { largeAvatar } from '../../data/franchises';
 import { record, type Team } from '../../lib/league';
 import { color, font, outline } from '../../theme/tokens';
 import { Icon, Label, Pill, Tag, TeamAvatar, type IconName } from '../../ui';
@@ -76,6 +77,7 @@ export function ProfileHeader({ team }: { team: Team }) {
   const owner = useOwnerPresence(team.rosterId);
   const online = isActive(owner.seen);
   const [modal, setModal] = useState<'shelf' | 'medals' | null>(null);
+  const portrait = largeAvatar(team.avatarUrl);
   const actions: Action[] = [
     { label: 'Shelf', icon: 'cup', modal: 'shelf' },
     { label: 'Schedule', icon: 'cal', scroll: 'schedule' },
@@ -95,11 +97,15 @@ export function ProfileHeader({ team }: { team: Team }) {
   );
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 3 }, pb: 1 }}>
-      {/* Blank portrait for now; the manager illustration replaces the silhouette later. */}
+      {/* Full portrait where we have one; a silhouette otherwise. */}
       <Box sx={{ flex: 'none', position: 'relative', width: { xs: 104, sm: 150, md: 190 } }}>
         <Box aria-hidden sx={{ width: '100%', aspectRatio: '1', borderRadius: { xs: '22px', md: '34px' }, background: color.card2, border: `4px solid ${color.cream}`, boxShadow: `5px 5px 0 ${color.black}`, overflow: 'hidden', position: 'relative' }}>
-          <Box sx={{ position: 'absolute', left: '50%', top: '20%', width: '34%', height: '34%', transform: 'translateX(-50%)', borderRadius: '50%', background: color.line }} />
-          <Box sx={{ position: 'absolute', left: '50%', top: '60%', width: '74%', height: '70%', transform: 'translateX(-50%)', borderRadius: '50% 50% 0 0', background: color.line }} />
+          {portrait ? <Box component="img" src={portrait} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : (
+            <>
+              <Box sx={{ position: 'absolute', left: '50%', top: '20%', width: '34%', height: '34%', transform: 'translateX(-50%)', borderRadius: '50%', background: color.line }} />
+              <Box sx={{ position: 'absolute', left: '50%', top: '60%', width: '74%', height: '70%', transform: 'translateX(-50%)', borderRadius: '50% 50% 0 0', background: color.line }} />
+            </>
+          )}
         </Box>
         {owner.show && (
           <Box

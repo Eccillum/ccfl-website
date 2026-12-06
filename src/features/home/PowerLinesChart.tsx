@@ -5,6 +5,7 @@ import { powerHistory } from '../../lib/powerHistory';
 import { sleeperApi } from '../../lib/sleeper/api';
 import type { Team } from '../../lib/league';
 import { color, font, outline } from '../../theme/tokens';
+import { largeAvatar } from '../../data/franchises';
 import { Card, Loading, TeamAvatar } from '../../ui';
 
 const LINE_COLORS = ['#FF6B6B', '#FFC93C', '#3DDC97', '#6EA8FF', '#B79CFF', '#FFA057', '#5FD8E8', '#A8E063', '#FF7EB6', '#8F9BFF', '#FFD6A0', '#E8C07A'];
@@ -95,8 +96,9 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
             const y = yAt(final.get(t.rosterId) ?? teams.length);
             return (
               <g key={t.id} opacity={progress >= 1 ? (dim(t.id) ? 0.2 : 1) : 0} style={{ transition: 'opacity .2s' }}>
-                <rect x={X1 + 8} y={y - 17} width={34} height={34} rx={7} fill={color.card} stroke={color.cream} strokeWidth={1.5} />
-                {t.avatarUrl && <image href={t.avatarUrl} x={X1 + 9} y={y - 16} width={32} height={32} />}
+                <clipPath id={`face-${t.id}`}><circle cx={X1 + 25} cy={y} r={16} /></clipPath>
+                <rect x={X1 + 8} y={y - 17} width={34} height={34} rx={largeAvatar(t.avatarUrl) !== t.avatarUrl ? 17 : 7} fill={color.card} stroke={color.cream} strokeWidth={1.5} />
+                {t.avatarUrl && <image href={t.avatarUrl} x={X1 + 9} y={y - 16} width={32} height={32} clipPath={largeAvatar(t.avatarUrl) !== t.avatarUrl ? `url(#face-${t.id})` : undefined} />}
               </g>
             );
           })}

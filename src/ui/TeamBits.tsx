@@ -1,13 +1,16 @@
 import Box from '@mui/material/Box';
 import { Link as RouterLink } from 'react-router-dom';
 import { color, font } from '../theme/tokens';
+import { largeAvatar } from '../data/franchises';
 import type { Team } from '../lib/league';
 
 type Identity = Pick<Team, 'name' | 'short' | 'avatarUrl'> & { id?: string };
 
 /** Square illustrated avatar; falls back to the team's initial. */
 export function TeamAvatar({ team, size = 34, radius }: { team: Pick<Identity, 'name' | 'avatarUrl'>; size?: number; radius?: number | string }) {
-  const r = radius ?? Math.round(size * 0.22);
+  // A face-only portrait (it has a fuller `-large` twin) is shown as a circle when small.
+  const faceOnly = size < 100 && largeAvatar(team.avatarUrl) !== team.avatarUrl;
+  const r = faceOnly ? '50%' : radius ?? Math.round(size * 0.22);
   if (!team.avatarUrl) {
     return (
       <Box
@@ -18,7 +21,7 @@ export function TeamAvatar({ team, size = 34, radius }: { team: Pick<Identity, '
       </Box>
     );
   }
-  return <Box component="img" src={team.avatarUrl} alt="" width={size} height={size} loading="lazy" sx={{ width: size, height: size, flex: 'none', display: 'block', borderRadius: `${r}px`, objectFit: 'cover' }} />;
+  return <Box component="img" src={size >= 100 ? largeAvatar(team.avatarUrl) : team.avatarUrl} alt="" width={size} height={size} loading="lazy" sx={{ width: size, height: size, flex: 'none', display: 'block', borderRadius: typeof r === 'number' ? `${r}px` : r, objectFit: 'cover' }} />;
 }
 
 type TeamNameProps = { team: Identity; size?: number; short?: boolean; link?: boolean };

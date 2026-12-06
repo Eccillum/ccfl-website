@@ -57,3 +57,10 @@ export function franchiseById(id: string): Franchise | undefined {
 export function franchiseAvatar(slug: string): string | undefined {
   return AVATARS[slug];
 }
+
+/** Big spots (profile card, champion card) can use a fuller portrait: `<slug>-large` next to the small face. */
+export function largeAvatar(url?: string): string | undefined {
+  if (!url) return url;
+  const slug = Object.keys(AVATARS).find(k => AVATARS[k] === url);
+  return (slug && AVATARS[`${slug}-large`]) || url;
+}

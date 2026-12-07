@@ -13,7 +13,15 @@ export type Game = {
   topScore: boolean;
   /** Winners-bracket game (week >= playoff_week_start); false for regular season. */
   playoff: boolean;
+  /** The two-week championship round, scored as the two weeks added together. Left out of single-game records. */
+  twoWeek?: boolean;
+  /** Each of the two weeks on its own, for single-game records. */
+  legs?: Array<{ week: number; pts: number; oppPts: number }>;
 };
+
+/** Split two-week championship games back into their two separate weeks (for single-game records). */
+export const singleWeeks = (games: Game[]): Game[] =>
+  games.flatMap(g => (g.twoWeek && g.legs ? g.legs.map(l => ({ ...g, week: l.week, pts: l.pts, oppPts: l.oppPts, twoWeek: false, legs: undefined })) : [g]));
 
 /** The championship (and 3rd-place game) is always two weeks: the two scores are added together. */
 export const CHAMPIONSHIP_WEEKS = [16, 17] as const;
@@ -105,7 +113,7 @@ export function buildLeagueGames(seasons: SeasonInput[]): LeagueGames {
         const id2 = idOf.get(m.t2);
         if (t1 == null || t2 == null || !id1 || !id2) continue;
         for (const [id, pts, opp, oppPts] of [[id1, t1, id2, t2], [id2, t2, id1, t1]] as const) {
-          byTeam.set(id, [...(byTeam.get(id) ?? []), { season, week: wkA, pts, oppPts, opp, topScore: pts === top, playoff: true }]);
+          byTeam.set(id, [...(byTeam.get(id) ?? []), { season, week: wkA, pts, oppPts, opp, topScore: pts === top, playoff: true, twoWeek: true, legs: [wkA, wkB].map((wk, n) => { const leg = n === 0 ? legA : legB; const mine = leg.find(x => x.roster_id === (id === id1 ? m.t1 : m.t2)); const theirs = leg.find(x => x.roster_id === (id === id1 ? m.t2 : m.t1)); return { week: wk, pts: mine?.points ?? 0, oppPts: theirs?.points ?? 0 }; }) }]);
         }
       }
     }

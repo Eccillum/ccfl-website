@@ -1,6 +1,6 @@
 import type { Team } from '../../lib/league';
 import { played } from '../profile/stats';
-import type { Game, LeagueGames } from '../profile/teamGames';
+import { singleWeeks, type Game, type LeagueGames } from '../profile/teamGames';
 
 export const GROUPS = ['Single game', 'Season', 'Career', 'Playoffs', 'Streaks & droughts'] as const;
 export type Group = (typeof GROUPS)[number];
@@ -28,14 +28,16 @@ export function buildRecords(source: LeagueGames, teams: Map<string, Team>, labe
   const pick = (list: Entry[], score: (e: Entry) => number, high: boolean, detail: (e: Entry) => string, value: (e: Entry) => string, whenOf: (e: Entry) => string): RecordRow[] =>
     [...list].sort((a, b) => (high ? score(b) - score(a) : score(a) - score(b))).slice(0, TOP).map(e => ({ teamId: e.id, detail: detail(e), value: value(e), when: whenOf(e) }));
 
-  const wins = entries.filter(e => e.g.pts > e.g.oppPts);
+  // The two-week championship counts here as two separate weeks, not as the two added together.
+  const oneWeek = entries.flatMap(e => singleWeeks([e.g]).map(g => ({ id: e.id, g })));
+  const wins = oneWeek.filter(e => e.g.pts > e.g.oppPts);
   const vs = (e: Entry) => `${e.g.pts > e.g.oppPts ? 'Won' : 'Lost'} vs ${name(e.g.opp)}, ${f2(e.g.oppPts)}`;
   const wonVs = (e: Entry) => `Won vs ${name(e.g.opp)}, ${f2(e.g.oppPts)}`;
   const wk = (e: Entry) => when(e.g);
 
   const lists: RecordList[] = [
-    { group: 'Single game', title: 'Most points', rows: pick(entries, e => e.g.pts, true, vs, e => f2(e.g.pts), wk) },
-    { group: 'Single game', title: 'Fewest points', rows: pick(entries, e => e.g.pts, false, vs, e => f2(e.g.pts), wk) },
+    { group: 'Single game', title: 'Most points', rows: pick(oneWeek, e => e.g.pts, true, vs, e => f2(e.g.pts), wk) },
+    { group: 'Single game', title: 'Fewest points', rows: pick(oneWeek, e => e.g.pts, false, vs, e => f2(e.g.pts), wk) },
     { group: 'Single game', title: 'Highest combined', rows: pick(wins, e => e.g.pts + e.g.oppPts, true, wonVs, e => f2(e.g.pts + e.g.oppPts), wk) },
     { group: 'Single game', title: 'Lowest combined', rows: pick(wins, e => e.g.pts + e.g.oppPts, false, wonVs, e => f2(e.g.pts + e.g.oppPts), wk) },
     { group: 'Single game', title: 'Biggest blowout', rows: pick(wins, e => e.g.pts - e.g.oppPts, true, e => `${f2(e.g.pts)} to ${f2(e.g.oppPts)} vs ${name(e.g.opp)}`, e => f2(e.g.pts - e.g.oppPts), wk) },
@@ -79,7 +81,7 @@ export function buildRecords(source: LeagueGames, teams: Map<string, Team>, labe
   lists.push(
     { group: 'Playoffs', title: 'Most playoff wins', rows: top([...poWins], ([, n]) => n).map(([id, n]) => ({ teamId: id, detail: `${po.filter(e => e.id === id).length} playoff games`, value: String(n), when: 'All seasons' })) },
     { group: 'Playoffs', title: 'Most championships', rows: top([...titles], ([, s]) => s.length).map(([id, s]) => ({ teamId: id, detail: 'Winners bracket champion', value: String(s.length), when: [...s].sort().join(', ') })) },
-    { group: 'Playoffs', title: 'Highest playoff score', rows: pick(po, e => e.g.pts, true, vs, e => f2(e.g.pts), wk) },
+    { group: 'Playoffs', title: 'Highest playoff score', rows: pick(oneWeek.filter(e => e.g.playoff), e => e.g.pts, true, vs, e => f2(e.g.pts), wk) },
   );
 
   // Streaks, running through playoffs and across seasons.

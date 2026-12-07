@@ -7,6 +7,7 @@ import { fmt, grid, ordinal } from '../features/profile/format';
 import { seasonBank, sumBanks } from '../features/profile/bank';
 import { avg, best, played, rankOf } from '../features/profile/stats';
 import { useLeagueGames } from '../features/profile/useLeagueGames';
+import { singleWeeks } from '../features/profile/teamGames';
 import { useAllSeasonTeams, useCurrentLeague, useLeagueTeams } from '../hooks/useSleeper';
 import { record, sortedStandings, winPct, type Team } from '../lib/league';
 import { playoffPicture } from '../lib/playoffs';
@@ -98,8 +99,8 @@ export default function ProfileDetail() {
   const careerBank = bankOf(team.id, seasonsOf(team.id));
   const poWins = po.filter(g => g.pts > g.oppPts).length;
   const poAvg = po.length ? po.reduce((a, g) => a + g.pts, 0) / po.length : undefined;
-  const poHigh = best(po, g => g.pts);
-  const poLow = best(po, g => g.pts, false);
+  const poHigh = best(singleWeeks(po), g => g.pts);
+  const poLow = best(singleWeeks(po), g => g.pts, false);
 
   return (
     <>
@@ -171,8 +172,8 @@ export default function ProfileDetail() {
               <StatTile label="Average score" value={poAvg !== undefined ? fmt(poAvg) : null} />
             </Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5 }}>
-              <FeatureCard title="High score" sub={poHigh ? `${poHigh.season} VS ${vsName(poHigh.opp)}` : 'YEAR VS —'} value={poHigh ? fmt(poHigh.pts) : null} rank={rankOf(team.id, metric(id => best(allOf(id).filter(g => g.playoff), g => g.pts)?.pts))} sx={{ minHeight: 170 }} />
-              <FeatureCard title="Low score" sub={poLow ? `${poLow.season} VS ${vsName(poLow.opp)}` : 'YEAR VS —'} value={poLow ? fmt(poLow.pts) : null} rank={rankOf(team.id, metric(id => best(allOf(id).filter(g => g.playoff), g => g.pts, false)?.pts), false)} sx={{ minHeight: 170 }} />
+              <FeatureCard title="High score" sub={poHigh ? `${poHigh.season} VS ${vsName(poHigh.opp)}` : 'YEAR VS —'} value={poHigh ? fmt(poHigh.pts) : null} rank={rankOf(team.id, metric(id => best(singleWeeks(allOf(id).filter(g => g.playoff)), g => g.pts)?.pts))} sx={{ minHeight: 170 }} />
+              <FeatureCard title="Low score" sub={poLow ? `${poLow.season} VS ${vsName(poLow.opp)}` : 'YEAR VS —'} value={poLow ? fmt(poLow.pts) : null} rank={rankOf(team.id, metric(id => best(singleWeeks(allOf(id).filter(g => g.playoff)), g => g.pts, false)?.pts), false)} sx={{ minHeight: 170 }} />
             </Box>
           </Box>
         </Box>

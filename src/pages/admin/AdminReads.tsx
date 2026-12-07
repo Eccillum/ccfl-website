@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { formatDate, type NewsItem } from '../../features/content';
@@ -32,6 +32,13 @@ export default function AdminReads() {
   const owners = useQuery({ queryKey: ['admin', 'approved'], queryFn: listApprovedUsers, enabled: isFirebaseConfigured, retry: false });
   const [picked, setPicked] = useState<string>();
   const [copied, setCopied] = useState(false);
+  const stillLoading = news.isLoading || reads.isLoading || owners.isLoading;
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!stillLoading) { setSlow(false); return; }
+    const t = window.setTimeout(() => setSlow(true), 10_000);
+    return () => window.clearTimeout(t);
+  }, [stillLoading]);
   const nudge = useMutation({ mutationFn: ({ id, count }: { id: string; count: number }) => recordNudge(id, count), onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'nudges'] }) });
 
   const articles = useMemo(() => [...news.items].filter(n => !n.draft).sort((a, b) => b.date.localeCompare(a.date)), [news.items]);
@@ -49,7 +56,16 @@ export default function AdminReads() {
   }, [reads.data]);
 
   if (!isFirebaseConfigured) return (<><AdminPageHeader title="READS" /><ErrorState title="Firebase is not configured" error="Add the VITE_FIREBASE_* values to .env to track reads." /></>);
-  if (news.isLoading || reads.isLoading || owners.isLoading) return <Loading />;
+  if (stillLoading) {
+    const waiting = [news.isLoading && 'headlines', reads.isLoading && 'reads', owners.isLoading && 'members'].filter(Boolean).join(', ');
+    return (
+      <>
+        <AdminPageHeader title="READS" sub="Who has opened each headline." />
+        <Loading label={slow ? `Still waiting on: ${waiting}` : 'Loading reads'} />
+        {slow && <Box sx={{ textAlign: 'center', mt: 2 }}><Pill size="sm" onClick={() => { void news.refetch(); void reads.refetch(); void owners.refetch(); }}>Try again</Pill></Box>}
+      </>
+    );
+  }
   const loadError = reads.error ?? owners.error;
 
   const rateOf = (id: string) => (people.length ? people.filter(p => byArticle.get(id)?.has(p.email.toLowerCase())).length / people.length : 0);

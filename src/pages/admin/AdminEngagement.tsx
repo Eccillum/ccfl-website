@@ -23,7 +23,7 @@ const ago = (d?: Date) => {
   const m = Math.max(1, Math.round((Date.now() - d.getTime()) / 60000));
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 };
-const COLS = 'minmax(150px,1.4fr) 0.9fr 0.7fr 0.9fr 0.9fr 0.9fr 0.8fr';
+const COLS = 'minmax(150px,1.4fr) 0.9fr 0.7fr 0.9fr 0.8fr 1.3fr 0.8fr';
 
 function Cell({ done, total, text }: { done?: boolean; total?: boolean; text: string }) {
   return <Box sx={{ fontWeight: 800, color: total === false ? color.muted : done ? color.green : color.gold }}>{text}</Box>;
@@ -125,13 +125,13 @@ export default function AdminEngagement() {
         <Box component="h2" sx={H2}>BY TEAM</Box>
         {rows.length === 0 ? <EmptyState>No teams loaded yet.</EmptyState> : (
           <Box sx={{ overflowX: 'auto' }}>
-            <Box sx={{ minWidth: 760 }}>
+            <Box sx={{ minWidth: 820 }}>
               <Box sx={{ display: 'grid', gridTemplateColumns: COLS, gap: 1.5, pb: 1, borderBottom: `2px solid ${color.line}` }}>
-                {['Team', 'Last seen', 'Discord', 'Headlines', 'Polls', 'Surveys', 'Petitions'].map(h => <Label key={h}>{h}</Label>)}
+                {['Team', 'Last seen', 'Discord', 'Headlines', 'Polls', 'Questionnaires', 'Petitions'].map(h => <Label key={h}>{h}</Label>)}
               </Box>
               {rows.map(r => (
                 <Box key={r.team.id} sx={{ display: 'grid', gridTemplateColumns: COLS, gap: 1.5, py: 1.25, borderBottom: `1px solid ${color.line}`, alignItems: 'center', fontSize: 14 }}>
-                  <Box><Box sx={{ fontWeight: 800 }}>{r.team.name}</Box><Box sx={{ fontSize: 11, color: color.muted }}>{r.user ? r.user.displayName || r.user.email.split('@')[0] : 'No account linked'}</Box></Box>
+                  <Box sx={{ minWidth: 0 }}><Box sx={{ fontWeight: 800, overflowWrap: 'anywhere', lineHeight: 1.25 }}>{r.team.name}</Box><Box sx={{ fontSize: 11, color: color.muted, overflowWrap: 'anywhere' }}>{r.user ? r.user.displayName || r.user.email.split('@')[0] : 'No account linked'}</Box></Box>
                   <Cell done={!!r.seen && r.seen.getTime() > weekAgo} text={ago(r.seen)} />
                   <Cell done={r.discord} text={r.discord ? 'Linked' : 'No'} />
                   <Cell done={r.readOf > 0 && r.read === r.readOf} total={r.readOf > 0} text={`${r.read}/${r.readOf}`} />
@@ -144,7 +144,7 @@ export default function AdminEngagement() {
           </Box>
         )}
         <Box sx={{ mt: 1.5, fontSize: 12, color: color.muted, lineHeight: 1.5 }}>
-          Headlines: the last 5 news headlines opened. Polls: open polls plus those closed in the last 30 days. Surveys: published questionnaires. {unlinked.length > 0 ? `No account linked: ${unlinked.map(r => r.team.short || r.team.name).join(', ')}. Link them in Admin > Users.` : ''} Updated {formatDate(new Date().toISOString().slice(0, 10))}.
+          Headlines: the last 5 news headlines opened. Polls: open polls plus those closed in the last 30 days. Questionnaires: published ones. {unlinked.length > 0 ? `No account linked: ${unlinked.map(r => r.team.short || r.team.name).join(', ')}. Link them in Admin > Users.` : ''} Updated {formatDate(new Date().toISOString().slice(0, 10))}.
         </Box>
       </Card>
     </>

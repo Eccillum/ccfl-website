@@ -96,7 +96,7 @@ function EmbeddedQuestionnaire({ questionnaireId }: { questionnaireId: string })
   const list = useQuestionnaires();
   const q = list.data?.find(x => x.id === questionnaireId.trim());
   const mine = useQuery({ queryKey: ['questionnaire', questionnaireId, 'mine', user?.email], queryFn: () => getMyResponse(questionnaireId, user!.email!), enabled: !!q && !!user?.email && !!team, retry: false });
-  if (!questionnaireId.trim()) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>Choose a questionnaire: paste its ID from Admin &gt; Surveys.</Box>;
+  if (!questionnaireId.trim()) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>Choose a questionnaire: paste its ID from Admin &gt; Questionnaires.</Box>;
   if (!q) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>{list.isLoading ? 'Loading…' : 'Log in as a manager to see this questionnaire.'}</Box>;
   const closed = isQuestionnaireClosed(q);
   const done = !!mine.data;
@@ -310,7 +310,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
             {items.map((item, i) => {
               const team = byId.get(item.manager);
               return (
-                <Box key={i} sx={{ textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.5 }}>
+                <Box key={i} sx={{ textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.5, gridColumn: { xs: items.length % 2 === 1 && i === items.length - 1 && items.length > 1 ? '1 / -1' : 'auto', md: 'auto' } }}>
                   <ManagerChip team={team} fallback={item.manager} size={84} />
                   <Box sx={{ ...displayText, fontSize: 20 }}>{team?.name ?? 'Manager'}</Box>
                   {item.score && <Box sx={{ ...displayText, fontSize: 30, color: color.gold }}>{item.score}</Box>}
@@ -689,7 +689,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
       Questionnaire: {
         label: 'Questionnaire',
         defaultProps: { questionnaireId: '' },
-        fields: { questionnaireId: { type: 'text', label: 'Questionnaire ID (from Admin > Surveys)' } },
+        fields: { questionnaireId: { type: 'text', label: 'Questionnaire ID (from Admin > Questionnaires)' } },
         render: ({ questionnaireId }) => <EmbeddedQuestionnaire questionnaireId={questionnaireId} />,
       },
 

@@ -77,6 +77,9 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
       <Box sx={{ color: color.muted, fontWeight: 600 }}>Where every team has ranked, week by week.</Box>
       <Box sx={{ position: 'relative', background: color.card2, borderRadius: '18px', p: '6px', mt: 1.5 }}>
         <Box component="svg" viewBox={`0 0 ${W} 520`} role="img" aria-label="The Sofa Standings by week" sx={{ width: '100%', display: 'block' }}>
+          <defs>
+            {ordered.map(t => <clipPath key={t.id} id={`face-${t.id}`}><circle cx={X1 + 25} cy={yAt(final.get(t.rosterId) ?? teams.length)} r={16} /></clipPath>)}
+          </defs>
           {history.map((h, i) => (
             <g key={h.week}>
               <line x1={xAt(i)} y1={40} x2={xAt(i)} y2={500} stroke={color.line} strokeWidth={1.5} />
@@ -94,11 +97,15 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
           ))}
           {ordered.map(t => {
             const y = yAt(final.get(t.rosterId) ?? teams.length);
+            const face = largeAvatar(t.avatarUrl) !== t.avatarUrl;
             return (
               <g key={t.id} opacity={progress >= 1 ? (dim(t.id) ? 0.2 : 1) : 0} style={{ transition: 'opacity .2s' }}>
-                <clipPath id={`face-${t.id}`}><circle cx={X1 + 25} cy={y} r={16} /></clipPath>
-                <rect x={X1 + 8} y={y - 17} width={34} height={34} rx={largeAvatar(t.avatarUrl) !== t.avatarUrl ? 17 : 7} fill={color.card} stroke={color.cream} strokeWidth={1.5} />
-                {t.avatarUrl && <image href={t.avatarUrl} x={X1 + 9} y={y - 16} width={32} height={32} clipPath={largeAvatar(t.avatarUrl) !== t.avatarUrl ? `url(#face-${t.id})` : undefined} />}
+                <rect x={X1 + 8} y={y - 17} width={34} height={34} rx={face ? 17 : 7} fill={color.card} stroke={color.cream} strokeWidth={1.5} />
+                {t.avatarUrl && (
+                  <g clipPath={face ? `url(#face-${t.id})` : undefined}>
+                    <image href={t.avatarUrl} x={X1 + 9} y={y - 16} width={32} height={32} preserveAspectRatio="xMidYMid slice" />
+                  </g>
+                )}
               </g>
             );
           })}

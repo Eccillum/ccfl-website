@@ -7,7 +7,7 @@ export type RoadmapGroup = { name: string; caption: string; kind: RoadmapKind; i
 export type RoadItem = RoadmapItem & { id: string; stage: RoadmapKind };
 export const STAGES: Array<{ kind: RoadmapKind; name: string; caption: string }> = [
   { kind: 'done', name: 'Shipped', caption: 'Live or built' },
-  { kind: 'now', name: 'Building now', caption: 'In progress' },
+  { kind: 'now', name: 'Under development', caption: 'In progress' },
   { kind: 'next', name: 'Up next', caption: 'Build order' },
   { kind: 'later', name: 'Later', caption: 'Ideas backlog' },
 ];
@@ -22,7 +22,7 @@ export const ROADMAP: RoadmapGroup[] = [
     ],
   },
   {
-    name: 'Building now',
+    name: 'Under development',
     caption: 'In progress',
     kind: 'now',
     items: [
@@ -40,7 +40,6 @@ export const ROADMAP: RoadmapGroup[] = [
     items: [
       { title: 'Check everything on a phone and as a manager', note: 'Log in with a non-commissioner account and try a poll, a questionnaire and a petition; look at the ballot card, Rivalry page and menu on a phone.', chips: ['Site'] },
       { title: 'Calendar-fed banners', note: 'Live. Banners come from the commissioner calendar for owner-facing events, 30 days out, behind the Cap flag. Dates are confirmed for now and can be edited any time on the Calendar page.', chips: ['Banners', 'Calendar', 'Cap'], to: '/admin/calendar', toLabel: 'Calendar' },
-      { title: 'Charter change log', note: 'When a league vote passes, record what changed and the date so the Constitution page shows its history.', chips: ['Site', 'Admin'], to: '/constitution', toLabel: 'Charter page' },
       { title: 'Rivalry text from live stats', note: 'The history and trophy write-ups are typed today and go stale. Generate them from Sleeper after each Week 4.', chips: ['Site'] },
       { title: 'Launch Cap & Contracts', note: 'Still behind the Labs flag. Needs a full test with real numbers, then a cap explainer in the nav.', chips: ['Site', 'Admin', 'Cap'], needs: 'Cap rules finalized', to: '/admin/labs', toLabel: 'Labs' },
     ],

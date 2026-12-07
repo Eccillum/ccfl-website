@@ -1,12 +1,15 @@
 import CapNav from '../features/cap/CapNav';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { useCapLeague, type CapTeam } from '../features/cap/useCapLeague';
 import { annualSalary, formatMoney, unamortizedBonus, yearsLeft } from '../lib/cap/engine';
 import { color, font } from '../theme/tokens';
 import { Card, DataHead, DataRow, DisplayTitle, EmptyState, ErrorState, Loading, Tag, TeamAvatar } from '../ui';
 
 const COLS = '28px minmax(0,1.6fr) 1fr 1fr 70px';
+// Phones drop the contracts count and the Over tag (room already turns red) so team names have room.
+const COLS_NARROW = '22px minmax(0,1fr) 70px 70px';
 
 function TeamRoster({ t, season, cfg }: { t: CapTeam; season: number; cfg: ReturnType<typeof useCapLeague>['config'] }) {
   const rows = t.players.filter(p => p.contract).sort((a, b) => b.hit - a.hit);
@@ -39,10 +42,10 @@ function TeamRoster({ t, season, cfg }: { t: CapTeam; season: number; cfg: Retur
 export default function LeagueCap() {
   const { teams, config, season, isLoading, error } = useCapLeague();
   const [open, setOpen] = useState<string | null>(null);
+  const narrow = useMediaQuery('(max-width:599.95px)');
   if (isLoading) return <Loading label="Adding up every team's cap" />;
   if (error) return <ErrorState error={error} />;
   const sorted = [...teams].sort((a, b) => b.room - a.room);
-  const total = teams.reduce((a, t) => a + t.used, 0);
   return (
     <>
       <DisplayTitle accent="green" size={52}>League cap</DisplayTitle>
@@ -51,23 +54,22 @@ export default function LeagueCap() {
         <Card>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1, mb: 1.5, color: color.muted, fontSize: 12, fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
             <span>{season} cap · {formatMoney(config.cap)} per team</span>
-            <span>League total used {formatMoney(total)}</span>
           </Box>
-          <DataHead cols={COLS} labels={['#', 'Team', 'Cap used', 'Cap room', 'Contracts']} />
+          <DataHead cols={narrow ? COLS_NARROW : COLS} labels={narrow ? ['#', 'Team', 'Used', 'Room'] : ['#', 'Team', 'Cap used', 'Cap room', 'Contracts']} />
           <Box sx={{ display: 'grid', gap: '6px', mt: 0.5 }}>
             {sorted.map((t, i) => (
               <Box key={t.team.id}>
                 <Box component="button" type="button" aria-expanded={open === t.team.id} onClick={() => setOpen(open === t.team.id ? null : t.team.id)} sx={{ all: 'unset', display: 'block', width: '100%', cursor: 'pointer', boxSizing: 'border-box' }}>
-                  <DataRow cols={COLS}>
+                  <DataRow cols={narrow ? COLS_NARROW : COLS}>
                     <Box sx={{ fontFamily: font.display, color: color.gold }}>{i + 1}</Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
                       <TeamAvatar team={t.team} size={30} />
                       <Box sx={{ fontFamily: font.display, fontSize: 16, textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{t.team.short}</Box>
-                      {t.over && <Tag tone="red">Over</Tag>}
+                      {t.over && !narrow && <Tag tone="red">Over</Tag>}
                     </Box>
                     <Box sx={{ fontWeight: 700 }}>{formatMoney(t.used)}</Box>
                     <Box sx={{ fontWeight: 800, color: t.room < 0 ? color.red : color.green }}>{formatMoney(t.room)}</Box>
-                    <Box sx={{ color: color.muted }}>{t.withContract}/{t.players.length}</Box>
+                    {!narrow && <Box sx={{ color: color.muted }}>{t.withContract}/{t.players.length}</Box>}
                   </DataRow>
                 </Box>
                 {open === t.team.id && <TeamRoster t={t} season={season} cfg={config} />}

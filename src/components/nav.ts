@@ -13,7 +13,7 @@ export const ADMIN_NAV = [
   { label: 'Dashboard', to: '/admin', end: true },
   { label: 'Headlines', to: '/admin/updates' },
   { label: 'Polls', to: '/admin/polls' },
-  { label: 'Surveys', to: '/admin/questionnaires' },
+  { label: 'Questionnaires', to: '/admin/questionnaires' },
   { label: 'Users', to: '/admin/users' },
 ] as const;
 

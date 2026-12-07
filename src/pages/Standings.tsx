@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { LATEST_SEASON, leagueIdForSeason } from '../data/leagues';
 import ConferenceTableCard from '../features/standings/ConferenceTableCard';
 import SeasonTabs from '../features/SeasonTabs';
@@ -14,6 +15,8 @@ import { color, font } from '../theme/tokens';
 import { Card, DataHead, DataRow, DisplayTitle, Label, QueryBoundary, SectionTitle, TeamName } from '../ui';
 
 const LEAGUE_COLS = '34px minmax(150px,1fr) 48px 64px 56px 84px 56px';
+// On a phone the table drops Conf and the two percentage columns so everything fits without sideways scrolling.
+const LEAGUE_COLS_NARROW = '26px minmax(0,1fr) 56px 64px';
 
 export default function Standings() {
   const [season, setSeason] = useState(LATEST_SEASON);
@@ -22,6 +25,7 @@ export default function Standings() {
   const isCurrent = season === current;
   const games = useLeagueGames();
   const allPlay = games.data?.allPlay.get(season);
+  const narrow = useMediaQuery('(max-width:599.95px)');
 
   return (
     <>
@@ -45,18 +49,18 @@ export default function Standings() {
               <SectionTitle>League table</SectionTitle>
               <Card>
                 <Box sx={{ overflowX: 'auto' }}>
-                  <Box sx={{ minWidth: 620 }}>
-                    <DataHead cols={LEAGUE_COLS} labels={['#', 'Team', 'Conf', 'Rec', 'Pct', 'All-play', 'AP Pct']} />
+                  <Box sx={{ minWidth: narrow ? 0 : 620 }}>
+                    <DataHead cols={narrow ? LEAGUE_COLS_NARROW : LEAGUE_COLS} labels={narrow ? ['#', 'Team', 'Rec', 'All-play'] : ['#', 'Team', 'Conf', 'Rec', 'Pct', 'All-play', 'AP Pct']} />
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       {table.map((t, i) => (
-                        <DataRow key={t.id} cols={LEAGUE_COLS}>
+                        <DataRow key={t.id} cols={narrow ? LEAGUE_COLS_NARROW : LEAGUE_COLS}>
                           <Box sx={{ fontFamily: font.display, fontSize: 18, color: color.gold }}>{i + 1}</Box>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}><ClinchMark mark={marks.get(t.id)} /><TeamName team={t} size={28} link /></Box>
-                          <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted }}>{t.conference === 'Other' ? '' : t.conference}</Box>
+                          {!narrow && <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted }}>{t.conference === 'Other' ? '' : t.conference}</Box>}
                           <Box sx={{ fontWeight: 800 }}>{record(t)}</Box>
-                          <Box sx={{ color: color.muted, fontSize: 12 }}>{pct(t)}</Box>
+                          {!narrow && <Box sx={{ color: color.muted, fontSize: 12 }}>{pct(t)}</Box>}
                           <Box sx={{ fontWeight: 800, fontSize: 13 }}>{allPlay?.get(t.id) ? `${allPlay.get(t.id)!.w}-${allPlay.get(t.id)!.l}` : <Box component="span" sx={{ color: color.muted }}>…</Box>}</Box>
-                          <Box sx={{ color: color.muted, fontSize: 12 }}>{allPlay?.get(t.id) ? pct({ wins: allPlay.get(t.id)!.w, losses: allPlay.get(t.id)!.l, ties: 0 }) : '…'}</Box>
+                          {!narrow && <Box sx={{ color: color.muted, fontSize: 12 }}>{allPlay?.get(t.id) ? pct({ wins: allPlay.get(t.id)!.w, losses: allPlay.get(t.id)!.l, ties: 0 }) : '…'}</Box>}
                         </DataRow>
                       ))}
                     </Box>

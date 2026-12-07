@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { buildRecords, GROUPS, type Group } from '../features/records/derive';
 import { useLeagueGames } from '../features/profile/useLeagueGames';
 import { useAllSeasonTeams, useCurrentLeague } from '../hooks/useSleeper';
@@ -8,6 +9,8 @@ import { color, font, outline } from '../theme/tokens';
 import { Card, DataHead, DataRow, DisplayTitle, EmptyState, ErrorState, Loading, SectionTitle, TeamAvatar, TeamName } from '../ui';
 
 const COLS = '28px minmax(0,1.7fr) 58px 34px 34px 66px 34px 34px 34px 34px 34px';
+// On a phone the table keeps record and titles and drops the playoff columns so it fits without scrolling.
+const COLS_NARROW = '22px minmax(0,1fr) 50px 28px 28px 30px';
 const dot = (n: number) => (n ? String(n) : '—');
 
 function Bars() {
@@ -24,6 +27,7 @@ export default function Records() {
   const league = useLeagueGames();
   const all = useAllSeasonTeams();
   const { season: curSeason, week: curWeek, seasonType, isLoading: stateLoading } = useCurrentLeague();
+  const narrow = useMediaQuery('(max-width:599.95px)');
   const [focus, setFocus] = useState<string>();
   const [group, setGroup] = useState<Group>('Single game');
   const [title, setTitle] = useState<string>();
@@ -57,15 +61,15 @@ export default function Records() {
         <>
           <SectionTitle>All-time standings</SectionTitle>
           <Card>
-            {/* Eleven columns need about 660px: on a phone the table scrolls sideways instead of squashing. */}
+            {/* Eleven columns need about 660px, so wider screens scroll if they must; phones get the short version. */}
             <Box sx={{ overflowX: 'auto', pb: 0.5 }}>
-              <Box sx={{ minWidth: 660 }}>
-            <DataHead cols={COLS} labels={['#', 'Team', 'Win %', 'W', 'L', 'Playoffs', 'PW', 'PL', '1st', '2nd', '3rd']} />
+              <Box sx={{ minWidth: narrow ? 0 : 660 }}>
+            <DataHead cols={narrow ? COLS_NARROW : COLS} labels={narrow ? ['#', 'Team', 'Win %', 'W', 'L', '1st'] : ['#', 'Team', 'Win %', 'W', 'L', 'Playoffs', 'PW', 'PL', '1st', '2nd', '3rd']} />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {book.standings.map((r, i) => (
                 <DataRow
                   key={r.team.id}
-                  cols={COLS}
+                  cols={narrow ? COLS_NARROW : COLS}
                   onClick={() => toggle(r.team.id)}
                   sx={{ cursor: 'pointer', opacity: focus && focus !== r.team.id ? 0.4 : 1, outline: focus === r.team.id ? `2px solid ${color.gold}` : undefined, '&:hover': { opacity: 1 } }}
                 >
@@ -73,9 +77,9 @@ export default function Records() {
                   <TeamName team={r.team} size={28} short />
                   <Box sx={{ fontWeight: 800 }}>{r.pct.toFixed(3).replace(/^0/, '')}</Box>
                   <span>{r.w}</span><span>{r.l}</span>
-                  <span>{dot(r.playoffs)}</span><span>{dot(r.pw)}</span><span>{dot(r.pl)}</span>
+                  {!narrow && <><span>{dot(r.playoffs)}</span><span>{dot(r.pw)}</span><span>{dot(r.pl)}</span></>}
                   <Box sx={{ color: r.first ? color.gold : undefined, fontWeight: r.first ? 800 : undefined }}>{dot(r.first)}</Box>
-                  <span>{dot(r.second)}</span><span>{dot(r.third)}</span>
+                  {!narrow && <><span>{dot(r.second)}</span><span>{dot(r.third)}</span></>}
                 </DataRow>
               ))}
             </Box>

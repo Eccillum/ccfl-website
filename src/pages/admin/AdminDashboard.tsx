@@ -108,7 +108,16 @@ function RoadmapCard() {
   };
   const moveTo = (id: string, stage: RoadmapKind) => {
     const it = items.find(i => i.id === id);
-    if (it && it.stage !== stage) commit([...items.filter(i => i.id !== id), { ...it, stage }]);
+    if (!it || it.stage === stage) return;
+    // Shipped means nothing is left to decide, so drop the "Needs" line.
+    const moved = stage === 'done' ? { ...it, stage, needs: undefined } : { ...it, stage };
+    let next = [...items.filter(i => i.id !== id), moved];
+    // Shipping something pulls the top "Up next" item into development.
+    if (stage === 'done') {
+      const top = next.find(i => i.stage === 'next');
+      if (top) next = [...next.filter(i => i.id !== top.id), { ...top, stage: 'now' }];
+    }
+    commit(next);
   };
   const addIdea = () => {
     const title = idea.trim();

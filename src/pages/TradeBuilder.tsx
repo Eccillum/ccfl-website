@@ -131,11 +131,22 @@ export default function TradeBuilder() {
             <Side title={`${partner.team.short} sends`} team={partner} players={withC(partner)} picked={get} setPicked={setGet} season={season} picks={picks.filter(k => k.owner === partner.team.rosterId)} pickedPicks={getPicks} setPickedPicks={setGetPicks} nameOf={nameOf} />
           </Box>
 
-          {(sendPicks.size > 0 || getPicks.size > 0) && (
-            <Card tone="card2" flat sx={{ mt: 2, lineHeight: 1.6 }}>
-              <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted, mb: 0.5 }}>PICKS IN THIS TRADE</Box>
-              <Box>You send: <b>{picks.filter(k => sendPicks.has(k.id)).map(k => pickLabel(k)).join(', ') || 'none'}</b></Box>
-              <Box>{partner.team.short} sends: <b>{picks.filter(k => getPicks.has(k.id)).map(k => pickLabel(k)).join(', ') || 'none'}</b></Box>
+          {(calc.out.length > 0 || calc.inn.length > 0 || sendPicks.size > 0 || getPicks.size > 0) && (
+            <Card tone="card2" flat sx={{ mt: 2 }}>
+              <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted, mb: 1 }}>THE TRADE</Box>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2 }}>
+                {[
+                  { title: 'You send', players: calc.out, picked: picks.filter(k => sendPicks.has(k.id)) },
+                  { title: `${partner.team.short} sends`, players: calc.inn, picked: picks.filter(k => getPicks.has(k.id)) },
+                ].map(side => (
+                  <Box key={side.title}>
+                    <Box sx={{ fontFamily: font.display, fontSize: 16, textTransform: 'uppercase', mb: 0.5 }}>{side.title}</Box>
+                    {side.players.map(p => <Box key={p.id} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, py: '2px' }}><span>{p.name}</span><b>{formatMoney(p.hit)}</b></Box>)}
+                    {side.picked.map(k => <Box key={k.id} sx={{ py: '2px', fontWeight: 700 }}>{pickLabel(k)}</Box>)}
+                    {side.players.length === 0 && side.picked.length === 0 && <Box sx={{ color: color.muted }}>Nothing yet</Box>}
+                  </Box>
+                ))}
+              </Box>
             </Card>
           )}
 

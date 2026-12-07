@@ -143,7 +143,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(6, 1fr)' }, gap: 2 }}>
           {franchises.map(t => (
             <Box key={t.id} component="button" type="button" onClick={() => onTeam(t.id)} sx={{ all: 'unset', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', '&:hover .nm': { color: color.gold }, '&:focus-visible': { outline: `2px solid ${color.cream}`, outlineOffset: 4, borderRadius: '12px' } }}>
-              <TeamAvatar team={t} size={64} radius="50%" />
+              <TeamAvatar team={t} size={64} />
               <Box className="nm" sx={{ mt: 0.75, fontFamily: font.display, fontSize: 13, textTransform: 'uppercase' }}>{t.short}</Box>
             </Box>
           ))}

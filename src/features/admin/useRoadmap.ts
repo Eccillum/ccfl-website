@@ -18,7 +18,13 @@ export function useRoadmap() {
     retry: false,
     queryFn: async () => {
       const snap = await getDoc(ref());
-      return snap.exists() ? (snap.data().items as RoadItem[]) : null;
+      if (!snap.exists()) return null;
+      // Shipped cards saved before their wording was updated pick up the current text and lose any stale "Needs" line.
+      return (snap.data().items as RoadItem[]).map(i => {
+        if (i.stage !== 'done') return i;
+        const s = SEED_ITEMS.find(x => x.title === i.title);
+        return { ...i, note: s?.note ?? i.note, needs: undefined };
+      });
     },
   });
   const save = useMutation({

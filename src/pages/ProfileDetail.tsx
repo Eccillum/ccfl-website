@@ -109,7 +109,7 @@ export default function ProfileDetail() {
         <ProfileHeader team={team} />
         {myTeam?.rosterId === team.rosterId && <LinkDiscord />}
 
-        <SectionTitle bg={color.card2}>{season} season</SectionTitle>
+        <SectionTitle bg={color.card2} sx={{ mt: '10px' }}>{season} season</SectionTitle>
         <Box sx={grid(4)}>
           <StatTile label="Standings" value={ordinal(rank)} />
           <StatTile label="Record" value={record(team).replace('-', '–')} />

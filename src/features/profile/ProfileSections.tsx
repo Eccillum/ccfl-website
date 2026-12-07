@@ -94,7 +94,6 @@ function FirstName({ rosterId }: { rosterId: number }) {
   return (
     <Box sx={{ mt: 1.5, textAlign: 'center', fontFamily: font.display, fontSize: { xs: 17, md: 22 }, letterSpacing: '0.04em', textTransform: 'uppercase', lineHeight: 1.1 }}>
       {name ?? <Box component="button" type="button" onClick={() => { setDraft(''); setEditing(true); }} sx={{ all: 'unset', cursor: 'pointer', color: color.gold, fontSize: 13, fontWeight: 800, textDecoration: 'underline' }}>Add your first name</Box>}
-      {name && own && <Box component="button" type="button" aria-label="Change your first name" onClick={() => { setDraft(name); setEditing(true); }} sx={{ all: 'unset', cursor: 'pointer', ml: 1, fontSize: 12, color: color.muted, fontFamily: 'inherit', textDecoration: 'underline' }}>edit</Box>}
     </Box>
   );
 }

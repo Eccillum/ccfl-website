@@ -20,10 +20,12 @@ export const ADMIN_NAV = [
 export const ADMIN_MORE = [
   { label: 'Reads', to: '/admin/reads' },
   { label: 'Engagement', to: '/admin/engagement' },
+  { label: 'Calendar', to: '/admin/calendar' },
   { label: 'Banners', to: '/admin/banners' },
   { label: 'Charter', to: '/admin/charter' },
   { label: 'League', to: '/admin/league' },
   { label: 'Cap', to: '/admin/cap', flag: 'cap' },
+  { label: 'Loader', to: '/admin/commish' },
   { label: 'Testers', to: '/admin/testers' },
   { label: 'Labs', to: '/admin/labs' },
 ] as const;

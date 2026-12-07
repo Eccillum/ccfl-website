@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../auth/AuthContext';
 import { color, font } from '../../theme/tokens';
 import { Card, ErrorState, Pill, Tag } from '../../ui';
-import { answerText, getMyResponse, isQuestionnaireClosed, submitResponse, type Answer, type Question, type Questionnaire } from './store';
+import { answerText, getMyResponse, isQuestionnaireClosed, pagesOf, submitResponse, type Answer, type Question, type Questionnaire } from './store';
 
 const when = (d: Date) => d.toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
@@ -18,17 +18,51 @@ function Choice({ on, children, onClick, disabled }: { on: boolean; children: Re
   );
 }
 
+function OtherBox({ value, onChange, disabled }: { value: string; onChange: (v: string) => void; disabled?: boolean }) {
+  return <TextField autoFocus size="small" placeholder="Other" value={value} onChange={e => onChange(e.target.value)} disabled={disabled} slotProps={{ htmlInput: { maxLength: 200, 'aria-label': 'Other' } }} sx={{ minWidth: 240 }} />;
+}
+
 function Field({ q, value, onChange, disabled }: { q: Question; value: Answer | undefined; onChange: (v: Answer) => void; disabled?: boolean }) {
+  const options = q.options ?? [];
+  const [otherOpen, setOtherOpen] = useState(false);
   if (q.type === 'text') return <TextField multiline minRows={2} fullWidth size="small" value={(value as string) ?? ''} onChange={e => onChange(e.target.value)} disabled={disabled} slotProps={{ htmlInput: { maxLength: 2000 } }} />;
   if (q.type === 'yesno') return <Box sx={{ display: 'flex', gap: 1 }}><Choice on={value === true} disabled={disabled} onClick={() => onChange(true)}>Yes</Choice><Choice on={value === false} disabled={disabled} onClick={() => onChange(false)}>No</Choice></Box>;
   if (q.type === 'rating') {
     const scale = q.scale ?? 5;
-    return <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>{Array.from({ length: scale }, (_, i) => i + 1).map(n => <Choice key={n} on={value === n} disabled={disabled} onClick={() => onChange(n)}>{n}</Choice>)}</Box>;
+    return (
+      <Box sx={{ width: 'fit-content', maxWidth: '100%' }}>
+        <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}>{Array.from({ length: scale }, (_, i) => i + 1).map(n => <Choice key={n} on={value === n} disabled={disabled} onClick={() => onChange(n)}>{n}</Choice>)}</Box>
+        {(q.lowLabel || q.highLabel) && <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, mt: 0.5, fontSize: 12, color: color.muted, fontWeight: 700 }}><span>1 = {q.lowLabel}</span><span>{scale} = {q.highLabel}</span></Box>}
+      </Box>
+    );
   }
-  return <Box sx={{ display: 'grid', gap: 0.75, justifyItems: 'start' }}>{(q.options ?? []).map(o => <Choice key={o} on={value === o} disabled={disabled} onClick={() => onChange(o)}>{o}</Choice>)}</Box>;
+  if (q.type === 'multi') {
+    const picked = Array.isArray(value) ? value : [];
+    const typed = picked.find(x => !options.includes(x)) ?? '';
+    const limit = q.maxPick ?? 99;
+    const chosen = picked.filter(x => options.includes(x));
+    const setAll = (opts: string[], other: string) => onChange([...opts, ...(other.trim() ? [other] : [])]);
+    const full = picked.length >= limit;
+    return (
+      <Box sx={{ display: 'grid', gap: 0.75, justifyItems: 'start' }}>
+        {q.maxPick && <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 700 }}>Pick up to {q.maxPick} · {picked.length} chosen</Box>}
+        {options.map(o => <Choice key={o} on={chosen.includes(o)} disabled={disabled || (full && !chosen.includes(o))} onClick={() => setAll(chosen.includes(o) ? chosen.filter(x => x !== o) : [...chosen, o], typed)}>{o}</Choice>)}
+        {q.other && <Choice on={otherOpen || !!typed} disabled={disabled || (full && !typed && !otherOpen)} onClick={() => { if (otherOpen || typed) { setOtherOpen(false); setAll(chosen, ''); } else setOtherOpen(true); }}>Other</Choice>}
+        {q.other && (otherOpen || !!typed) && <OtherBox value={typed} disabled={disabled} onChange={v => setAll(chosen, v)} />}
+      </Box>
+    );
+  }
+  const typed = typeof value === 'string' && !options.includes(value) ? value : '';
+  return (
+    <Box sx={{ display: 'grid', gap: 0.75, justifyItems: 'start' }}>
+      {options.map(o => <Choice key={o} on={value === o} disabled={disabled} onClick={() => { setOtherOpen(false); onChange(o); }}>{o}</Choice>)}
+      {q.other && <Choice on={otherOpen || !!typed} disabled={disabled} onClick={() => { setOtherOpen(true); if (!typed) onChange(''); }}>Other</Choice>}
+      {q.other && (otherOpen || !!typed) && <OtherBox value={typed} disabled={disabled} onChange={v => onChange(v)} />}
+    </Box>
+  );
 }
 
-const isBlank = (v: Answer | undefined) => v === undefined || (typeof v === 'string' && v.trim() === '');
+const isBlank = (v: Answer | undefined) => v === undefined || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0);
 
 /** The owner's view of one questionnaire: fill it in once, then see what you sent. */
 export default function QuestionnaireForm({ q }: { q: Questionnaire }) {
@@ -39,14 +73,19 @@ export default function QuestionnaireForm({ q }: { q: Questionnaire }) {
   const mine = useQuery({ queryKey: ['questionnaire', q.id, 'mine', user?.email], queryFn: () => getMyResponse(q.id, user!.email!), enabled: canRespond, retry: false });
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
   const [missing, setMissing] = useState<string[]>([]);
+  const [page, setPage] = useState(0);
+  const pages = pagesOf(q.questions);
+  const last = page >= pages.length - 1;
   const send = useMutation({ mutationFn: () => submitResponse(q.id, answers), onSuccess: () => qc.invalidateQueries({ queryKey: ['questionnaire', q.id] }) });
 
   const done = mine.data ?? null;
-  const submit = () => {
-    const lacking = q.questions.filter(x => x.required && isBlank(answers[x.id])).map(x => x.id);
+  const next = () => {
+    const lacking = (pages[page]?.questions ?? []).filter(x => x.required && isBlank(answers[x.id])).map(x => x.id);
     setMissing(lacking);
-    if (lacking.length === 0) send.mutate();
+    if (lacking.length) return;
+    if (!last) { setPage(p => p + 1); window.scrollTo({ top: 0 }); } else send.mutate();
   };
+  const back = () => { setMissing([]); setPage(p => Math.max(0, p - 1)); window.scrollTo({ top: 0 }); };
 
   return (
     <Card>
@@ -65,6 +104,7 @@ export default function QuestionnaireForm({ q }: { q: Questionnaire }) {
             <Box sx={{ fontSize: 12, color: color.muted }}>Thanks, you have already submitted this. Here is what you sent.</Box>
             {q.questions.map(x => (
               <Box key={x.id}>
+                {x.section && <Box sx={{ fontFamily: font.display, fontSize: 20, color: color.gold, mt: 1 }}>{x.section}</Box>}
                 <Box sx={{ fontWeight: 800, fontSize: 14 }}>{x.prompt}</Box>
                 <Box sx={{ color: color.muted, whiteSpace: 'pre-wrap' }}>{answerText(x, done.answers[x.id]) || 'No answer'}</Box>
               </Box>
@@ -73,17 +113,21 @@ export default function QuestionnaireForm({ q }: { q: Questionnaire }) {
         ) : closed ? <Box sx={{ mt: 1.5, color: color.muted, fontSize: 13 }}>This questionnaire is closed and you did not submit a response.</Box>
         : (
           <Box sx={{ mt: 2, display: 'grid', gap: 2.5 }}>
-            {q.questions.map(x => (
+            {pages.length > 1 && <Box sx={{ fontSize: 12, fontWeight: 800, color: color.muted, letterSpacing: '0.08em' }}>PAGE {page + 1} OF {pages.length}</Box>}
+            {pages[page]?.title && <Box sx={{ fontFamily: font.display, fontSize: 24, color: color.gold }}>{pages[page].title}</Box>}
+            {(pages[page]?.questions ?? []).map(x => (
               <Box key={x.id}>
-                <Box sx={{ fontWeight: 800, mb: 0.75 }}>{x.prompt}{x.required && <Box component="span" sx={{ color: color.red }}> *</Box>}</Box>
+                <Box sx={{ fontWeight: 800, mb: x.note ? 0.25 : 0.75 }}>{x.prompt}{x.required && <Box component="span" sx={{ color: color.red }}> *</Box>}</Box>
+                {x.note && <Box sx={{ color: color.muted, fontSize: 13, lineHeight: 1.5, mb: 0.75, whiteSpace: 'pre-wrap' }}>{x.note}</Box>}
                 <Field q={x} value={answers[x.id]} onChange={v => { setMissing(m => m.filter(id => id !== x.id)); setAnswers(a => ({ ...a, [x.id]: v })); }} />
                 {missing.includes(x.id) && <Box role="alert" sx={{ color: color.red, fontSize: 12, mt: 0.5 }}>This question needs an answer.</Box>}
               </Box>
             ))}
             {send.error != null && <ErrorState error={send.error} title="Could not submit" />}
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Pill variant="primary" disabled={send.isPending} onClick={submit}>{send.isPending ? 'Sending…' : 'Submit'}</Pill>
-              <Box sx={{ fontSize: 12, color: color.muted }}>You can only submit once. Fields marked * are required.</Box>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+              {page > 0 && <Pill onClick={back} disabled={send.isPending}>Back</Pill>}
+              <Pill variant="primary" disabled={send.isPending} onClick={next}>{send.isPending ? 'Sending…' : last ? 'Submit' : 'Next'}</Pill>
+              <Box sx={{ fontSize: 12, color: color.muted }}>{last ? 'You can only submit once.' : 'Your answers are kept while you move between pages.'}</Box>
             </Box>
           </Box>
         )}

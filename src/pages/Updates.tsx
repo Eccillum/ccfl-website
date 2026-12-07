@@ -25,7 +25,7 @@ function Story({ item, open, onToggle, lead, poll }: { item: NewsItem & { id: st
       </Box>
       <Box sx={{ color: color.muted, lineHeight: 1.5 }}>{item.summary}</Box>
       {open && item.body && <Box sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{item.body}</Box>}
-      {item.blocksJson ? <Box><Pill size="sm" to={`/updates/${item.id}`}>{item.pollId ? (poll && isPollClosed(poll) ? 'See results' : 'Vote') : 'Read article'}</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
+      {item.blocksJson ? <Box><Pill size="sm" to={`/updates/${item.id}`}>{item.pollId ? (poll && isPollClosed(poll) ? 'See results' : 'Vote') : item.questionnaireId ? 'Fill it out' : 'Read article'}</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
     </Card>
   );
 }

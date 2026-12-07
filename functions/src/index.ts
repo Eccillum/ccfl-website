@@ -10,6 +10,7 @@ import { createLinkCode, linkStatus } from './discord';
 import { decideOption } from './option';
 import { castVote, pollResults } from './polls';
 import { submitQuestionnaire } from './questionnaires';
+import { sendVoteReminders } from './voteReminders';
 import { refreshMarket } from './sleeper';
 
 initializeApp();
@@ -51,3 +52,9 @@ export const submitQuestionnaireResponse = onCall({ memory: '256MiB', timeoutSec
 /** Discord linking: a member gets a one-time code to give the bot with /link. The bot does the rest. */
 export const createDiscordLinkCode = onCall({ memory: '256MiB', timeoutSeconds: 30 }, createLinkCode);
 export const getDiscordLinkStatus = onCall({ memory: '256MiB', timeoutSeconds: 30 }, linkStatus);
+
+/** Posts vote counts for open polls to the Discord channel (about a day out, then a few hours out). Set the secret with: firebase functions:secrets:set DISCORD_REMINDER_WEBHOOK */
+const reminderWebhook = defineSecret('DISCORD_REMINDER_WEBHOOK');
+export const pollVoteReminders = onSchedule({ schedule: 'every 60 minutes', timeZone: 'America/New_York', memory: '256MiB', timeoutSeconds: 60, secrets: [reminderWebhook] }, async () => {
+  await sendVoteReminders(reminderWebhook.value());
+});

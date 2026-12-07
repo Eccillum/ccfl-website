@@ -43,7 +43,14 @@ function Summary({ q, rows }: { q: Question; rows: Row[] }) {
     );
   }
   const labels = q.type === 'yesno' ? ['Yes', 'No'] : q.options ?? [];
-  return <Bars rows={labels.map(l => ({ label: l, n: answers.filter(x => answerText(q, x.a as never) === l).length }))} />;
+  const given = (a: unknown) => (Array.isArray(a) ? (a as string[]) : [answerText(q, a as never)]);
+  const others = answers.flatMap(x => given(x.a).filter(v => v && !labels.includes(v)).map(v => ({ team: x.team, v })));
+  return (
+    <Box sx={{ display: 'grid', gap: 1.25 }}>
+      <Bars rows={labels.map(l => ({ label: l, n: answers.filter(x => given(x.a).includes(l)).length }))} />
+      {others.length > 0 && <Box sx={{ fontSize: 14, lineHeight: 1.5 }}><Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted }}>OTHER</Box>{others.map((o, i) => <Box key={i}><Box component="span" sx={{ color: color.gold, fontWeight: 800, mr: 1 }}>{o.team}</Box>{o.v}</Box>)}</Box>}
+    </Box>
+  );
 }
 
 /** Commissioner results: response rate, summary per question, every team's answers, and a CSV download. */
@@ -94,6 +101,7 @@ export default function QuestionnaireResults({ q }: { q: Questionnaire }) {
       {rows.length === 0 ? <Box sx={{ color: color.muted }}>No responses yet.</Box> : view === 'summary' ? (
         q.questions.map((x, i) => (
           <Card key={x.id}>
+            {x.section && <Box sx={{ fontFamily: font.display, fontSize: 20, color: color.gold, mb: 0.75 }}>{x.section}</Box>}
             <Box sx={{ fontWeight: 800, mb: 1 }}>{i + 1}. {x.prompt}</Box>
             <Summary q={x} rows={rows} />
           </Card>

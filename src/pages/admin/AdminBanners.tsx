@@ -2,9 +2,9 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
-import type { Banner } from '../../features/banners/useBanners';
+import { presetDocId, useBannerData, type PresetState } from '../../features/banners/useBanners';
 import { formatRemaining, topOfHourAhead } from '../../features/polls/time';
-import { useContent, useContentMutations } from '../../hooks/useContent';
+import { useContentMutations } from '../../hooks/useContent';
 import { color, font } from '../../theme/tokens';
 import { AdminPageHeader, Card, EmptyState, ErrorState, Loading, Pill, Tag, useConfirm } from '../../ui';
 
@@ -12,10 +12,61 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const localDate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const when = (iso: string) => new Date(iso).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' });
 
+/** One standing banner. Dates from Sleeper fill in on their own; edit to change the wording, date or link. */
+function PresetCard({ p, now }: { p: PresetState; now: number }) {
+  const confirm = useConfirm();
+  const { save, remove } = useContentMutations<Record<string, unknown>>('banners');
+  const [editing, setEditing] = useState(false);
+  const base = p.at ? new Date(p.at) : topOfHourAhead(24 * 7);
+  const [text, setText] = useState(p.text);
+  const [date, setDate] = useState(localDate(base));
+  const [hour, setHour] = useState(pad(base.getHours()));
+  const [link, setLink] = useState(p.override?.link ?? p.link);
+  const id = presetDocId(p.id);
+  const passed = !!p.at && new Date(p.at).getTime() <= now;
+  const status = p.live ? <Tag tone="green">Live now</Tag> : !p.active ? <Tag tone="cream">Off</Tag> : !p.at ? <Tag tone="gold">Needs a date</Tag> : passed ? <Tag tone="cream">Passed</Tag> : <Tag tone="green">Ready</Tag>;
+  const at = new Date(`${date}T${hour}:00`);
+  const valid = text.trim().length > 0 && !Number.isNaN(at.getTime()) && (!link.trim() || link.trim().startsWith('/'));
+  const write = (data: Record<string, unknown>) => save.mutate({ id, data: { preset: p.id, ...data } });
+  return (
+    <Card>
+      <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
+        {status}
+        <Box sx={{ fontFamily: font.display, fontSize: 20 }}>{p.label}</Box>
+        <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 700 }}>{p.at ? `${when(p.at)}${p.source === 'sleeper' ? ' · from Sleeper' : p.source === 'default' ? ' · proposed date' : ''}${!passed ? ` · ${formatRemaining(new Date(p.at).getTime() - now)} left` : ''}` : 'No date yet'}</Box>
+      </Box>
+      <Box sx={{ fontWeight: 800 }}>{p.text}</Box>
+      <Box sx={{ fontSize: 12, color: color.muted, mt: 0.25 }}>{p.hint}</Box>
+      {editing ? (
+        <Box sx={{ display: 'grid', gap: 1.5, mt: 1.5 }}>
+          <TextField size="small" label="Message" value={text} onChange={e => setText(e.target.value)} slotProps={{ htmlInput: { maxLength: 80 } }} />
+          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+            <TextField size="small" type="date" label="Date" value={date} onChange={e => e.target.value && setDate(e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />
+            <TextField select size="small" label="At" value={hour} onChange={e => setHour(e.target.value)} sx={{ minWidth: 130 }}>
+              {Array.from({ length: 24 }, (_, h) => <MenuItem key={h} value={pad(h)}>{`${h % 12 || 12}:00 ${h < 12 ? 'AM' : 'PM'}`}</MenuItem>)}
+            </TextField>
+          </Box>
+          <TextField size="small" label="Link" value={link} onChange={e => setLink(e.target.value)} error={!!link.trim() && !link.trim().startsWith('/')} helperText="A page on this site, starting with /" />
+          <Box sx={{ display: 'flex', gap: 1 }}>
+            <Pill size="sm" variant="primary" disabled={!valid || save.isPending} onClick={() => { write({ message: text.trim(), at: at.toISOString(), link: link.trim(), active: true }); setEditing(false); }}>Save</Pill>
+            <Pill size="sm" onClick={() => setEditing(false)}>Cancel</Pill>
+          </Box>
+        </Box>
+      ) : (
+        <Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
+          <Pill size="sm" onClick={() => setEditing(true)}>Edit</Pill>
+          <Pill size="sm" onClick={() => write({ active: !p.active })}>{p.active ? 'Turn off' : 'Turn on'}</Pill>
+          {p.override && <Pill size="sm" onClick={() => { void confirm({ message: 'Go back to the preset wording and date?', confirmLabel: 'Reset' }).then(ok => { if (ok) remove.mutate(id); }); }}>Reset</Pill>}
+        </Box>
+      )}
+    </Card>
+  );
+}
+
 /** Countdown banners: the strip at the top of the site counting down to a deadline. The soonest active one shows. */
 export default function AdminBanners() {
   const confirm = useConfirm();
-  const { items, isLoading, error } = useContent<Banner>('banners', []);
+  const { custom: items, presets, isLoading } = useBannerData();
   const { create, save, remove } = useContentMutations<Record<string, unknown>>('banners');
   const start = topOfHourAhead(24);
   const [message, setMessage] = useState('');
@@ -32,9 +83,11 @@ export default function AdminBanners() {
 
   return (
     <>
-      <AdminPageHeader title="BANNERS" sub="A strip at the top of the site counting down to a deadline. The soonest active one shows, and it disappears when the time passes." />
+      <AdminPageHeader title="BANNERS" sub="A strip at the top of the site counting down to the next big date. The soonest active banner shows, and it disappears when the time passes." />
+      <Box component="h2" sx={{ m: '0 0 10px', fontFamily: font.display, fontWeight: 400, fontSize: 28 }}>PRESETS</Box>
+      <Box sx={{ display: 'grid', gap: 1.5, mb: 3 }}>{presets.map(p => <PresetCard key={`${p.id}-${p.at ?? ''}-${p.active}`} p={p} now={Date.now()} />)}</Box>
       <Card sx={{ mb: 3 }}>
-        <Box component="h2" sx={{ m: '0 0 14px', fontFamily: font.display, fontWeight: 400, fontSize: 28 }}>NEW BANNER</Box>
+        <Box component="h2" sx={{ m: '0 0 14px', fontFamily: font.display, fontWeight: 400, fontSize: 28 }}>ONE-OFF BANNER</Box>
         <Box sx={{ display: 'grid', gap: 2 }}>
           <TextField size="small" label="Message" placeholder="Rookie draft starts in" value={message} onChange={e => setMessage(e.target.value)} inputProps={{ maxLength: 80 }} helperText="The countdown is added after it, like “Rookie draft starts in 3d 4h”." />
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
@@ -48,7 +101,7 @@ export default function AdminBanners() {
           <Box><Pill size="sm" variant="primary" disabled={!valid || create.isPending} onClick={add}>{create.isPending ? 'Adding…' : 'Add banner'}</Pill></Box>
         </Box>
       </Card>
-      {isLoading ? <Loading /> : error ? <ErrorState error={error} title="Could not load banners" /> : sorted.length === 0 ? <EmptyState>No banners yet.</EmptyState> : (
+      {isLoading ? <Loading /> : sorted.length === 0 ? <EmptyState>No banners yet.</EmptyState> : (
         <Box sx={{ display: 'grid', gap: 1.5 }}>
           {sorted.map(b => {
             const passed = new Date(b.at).getTime() <= now;

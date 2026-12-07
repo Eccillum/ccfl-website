@@ -4,14 +4,14 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Switch from '@mui/material/Switch';
 import TextField from '@mui/material/TextField';
-import { color } from '../../theme/tokens';
+import { color, font } from '../../theme/tokens';
 import { Card, Label, Pill } from '../../ui';
 import { newQuestion, QUESTION_TYPES, type Question, type QuestionnaireDraft, type QuestionType } from './store';
 
 const localInput = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 
 const draftValid = (d: QuestionnaireDraft) =>
-  d.title.trim().length > 0 && d.questions.length > 0 && d.questions.every(q => q.prompt.trim().length > 0 && (q.type !== 'choice' || (q.options ?? []).map(o => o.trim()).filter(Boolean).length >= 2));
+  d.title.trim().length > 0 && d.questions.length > 0 && d.questions.every(q => q.prompt.trim().length > 0 && ((q.type !== 'choice' && q.type !== 'multi') || (q.options ?? []).map(o => o.trim()).filter(Boolean).length >= 2));
 
 /** Build or edit a questionnaire. Questions can't change once members have answered, only the title, description and deadline. */
 export default function QuestionnaireBuilder({ initial, locked, saving, error, onSave, onCancel }: {
@@ -20,6 +20,7 @@ export default function QuestionnaireBuilder({ initial, locked, saving, error, o
   const [title, setTitle] = useState(initial.title);
   const [description, setDescription] = useState(initial.description);
   const [questions, setQuestions] = useState<Question[]>(initial.questions);
+  const [open, setOpen] = useState<string | null>(null);
   const [deadline, setDeadline] = useState(initial.deadline ? localInput(initial.deadline) : '');
 
   const set = (i: number, patch: Partial<Question>) => setQuestions(qs => qs.map((q, j) => (j === i ? { ...q, ...patch } : q)));
@@ -36,11 +37,31 @@ export default function QuestionnaireBuilder({ initial, locked, saving, error, o
 
         <Label>Questions</Label>
         {locked && <Box sx={{ fontSize: 12, color: color.gold }}>Members have already answered, so the questions are locked. Duplicate it to change them.</Box>}
+        {questions.length > 3 && (
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+            <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 700 }}>{questions.length} questions · {questions.filter(q => q.required).length} required</Box>
+            {!locked && <Pill size="sm" onClick={() => setQuestions(qs => qs.map(q => ({ ...q, required: false })))}>Make all optional</Pill>}
+            {!locked && <Pill size="sm" onClick={() => setQuestions(qs => qs.map(q => ({ ...q, required: true })))}>Make all required</Pill>}
+            <Pill size="sm" onClick={() => setOpen(null)}>Collapse all</Pill>
+          </Box>
+        )}
         {questions.map((q, i) => (
-          <Box key={q.id} sx={{ background: color.card2, borderRadius: '16px', p: 1.75, display: 'grid', gap: 1.25 }}>
+          <Box key={q.id} sx={{ display: 'grid', gap: 1 }}>
+          {q.section && open !== q.id && questions.length > 3 && <Box sx={{ fontFamily: font.display, fontSize: 22, color: color.gold, mt: i === 0 ? 0 : 1.5, pb: 0.5, borderBottom: `3px solid ${color.line}` }}>{q.section}</Box>}
+          {questions.length > 3 && open !== q.id ? (
+            <Box component="button" type="button" onClick={() => setOpen(q.id)} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'grid', gridTemplateColumns: '28px minmax(0,1fr) auto', gap: 1.25, alignItems: 'center', background: color.card2, borderRadius: '12px', px: 1.5, py: 1, border: `2px solid transparent`, '&:hover': { borderColor: color.line }, '&:focus-visible': { outline: `2px solid ${color.cream}` } }}>
+              <Box sx={{ fontWeight: 800, color: color.muted }}>{i + 1}</Box>
+              <Box sx={{ minWidth: 0 }}>
+                <Box sx={{ fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{q.prompt || 'Untitled question'}</Box>
+                <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{QUESTION_TYPES.find(t => t.value === q.type)?.label}{q.options?.length ? ` · ${q.options.length} options` : ''}</Box>
+              </Box>
+              <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', color: q.required ? color.gold : color.muted }}>{q.required ? 'REQUIRED' : 'OPTIONAL'}</Box>
+            </Box>
+          ) : (
+          <Box sx={{ background: color.card2, borderRadius: '16px', p: 1.75, display: 'grid', gap: 1.25, border: `2px solid ${questions.length > 3 ? color.line : 'transparent'}` }}>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
               <Box sx={{ fontWeight: 800, color: color.muted, width: 22 }}>{i + 1}.</Box>
-              <TextField select size="small" value={q.type} disabled={locked} onChange={e => { const t = e.target.value as QuestionType; set(i, { type: t, ...(t === 'choice' ? { options: q.options?.length ? q.options : ['', ''] } : {}), ...(t === 'rating' ? { scale: q.scale ?? 5 } : {}) }); }} sx={{ minWidth: 160 }}>
+              <TextField select size="small" value={q.type} disabled={locked} onChange={e => { const t = e.target.value as QuestionType; set(i, { type: t, ...(t === 'choice' || t === 'multi' ? { options: q.options?.length ? q.options : ['', ''] } : {}), ...(t === 'rating' ? { scale: q.scale ?? 5 } : {}) }); }} sx={{ minWidth: 160 }}>
                 {QUESTION_TYPES.map(t => <MenuItem key={t.value} value={t.value}>{t.label}</MenuItem>)}
               </TextField>
               <FormControlLabel control={<Switch size="small" checked={q.required} disabled={locked} onChange={(_, v) => set(i, { required: v })} />} label="Required" />
@@ -52,8 +73,11 @@ export default function QuestionnaireBuilder({ initial, locked, saving, error, o
                 </Box>
               )}
             </Box>
+            {!locked && <TextField size="small" fullWidth label={i === 0 ? 'Page title (optional)' : 'Starts a new page titled (optional)'} value={q.section ?? ''} onChange={e => set(i, { section: e.target.value })} slotProps={{ htmlInput: { maxLength: 100 } }} />}
+            {locked && q.section && <Box sx={{ fontWeight: 800, color: color.gold }}>{q.section}</Box>}
             <TextField size="small" fullWidth placeholder="Question" value={q.prompt} disabled={locked} onChange={e => set(i, { prompt: e.target.value })} slotProps={{ htmlInput: { maxLength: 300 } }} />
-            {q.type === 'choice' && (
+            <TextField size="small" fullWidth placeholder="Help text under the question (optional)" value={q.note ?? ''} disabled={locked} onChange={e => set(i, { note: e.target.value })} slotProps={{ htmlInput: { maxLength: 400 } }} />
+            {(q.type === 'choice' || q.type === 'multi') && (
               <Box sx={{ display: 'grid', gap: 0.75 }}>
                 {(q.options ?? []).map((o, k) => (
                   <Box key={k} sx={{ display: 'flex', gap: 1 }}>
@@ -61,7 +85,11 @@ export default function QuestionnaireBuilder({ initial, locked, saving, error, o
                     {!locked && (q.options ?? []).length > 2 && <Pill size="sm" onClick={() => set(i, { options: (q.options ?? []).filter((_, m) => m !== k) })}>Remove</Pill>}
                   </Box>
                 ))}
-                {!locked && (q.options ?? []).length < 10 && <Box><Pill size="sm" onClick={() => set(i, { options: [...(q.options ?? []), ''] })}>Add option</Pill></Box>}
+                {!locked && (q.options ?? []).length < 12 && <Box><Pill size="sm" onClick={() => set(i, { options: [...(q.options ?? []), ''] })}>Add option</Pill></Box>}
+                <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+                  <FormControlLabel control={<Switch size="small" checked={!!q.other} disabled={locked} onChange={(_, v) => set(i, { other: v })} />} label='Offer an "Other" box' />
+                  {q.type === 'multi' && <TextField size="small" type="number" label="Most they can pick" value={q.maxPick ?? ''} disabled={locked} onChange={e => set(i, { maxPick: e.target.value ? Math.max(1, Math.min(12, Number(e.target.value))) : undefined })} slotProps={{ htmlInput: { min: 1, max: 12 } }} sx={{ width: 170 }} helperText="Empty means no limit" />}
+                </Box>
               </Box>
             )}
             {q.type === 'rating' && (
@@ -70,12 +98,21 @@ export default function QuestionnaireBuilder({ initial, locked, saving, error, o
                 <MenuItem value={10}>1 to 10</MenuItem>
               </TextField>
             )}
+            {q.type === 'rating' && (
+              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                <TextField size="small" label="Low end label" value={q.lowLabel ?? ''} disabled={locked} onChange={e => set(i, { lowLabel: e.target.value })} slotProps={{ htmlInput: { maxLength: 40 } }} />
+                <TextField size="small" label="High end label" value={q.highLabel ?? ''} disabled={locked} onChange={e => set(i, { highLabel: e.target.value })} slotProps={{ htmlInput: { maxLength: 40 } }} />
+              </Box>
+            )}
+            {questions.length > 3 && <Box><Pill size="sm" onClick={() => setOpen(null)}>Done</Pill></Box>}
+          </Box>
+          )}
           </Box>
         ))}
         {!locked && (
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
             <Label>Add</Label>
-            {QUESTION_TYPES.map(t => <Pill key={t.value} size="sm" onClick={() => setQuestions(qs => [...qs, newQuestion(t.value)])}>{t.label}</Pill>)}
+            {QUESTION_TYPES.map(t => <Pill key={t.value} size="sm" onClick={() => { const n = newQuestion(t.value); setQuestions(qs => [...qs, n]); setOpen(n.id); }}>{t.label}</Pill>)}
           </Box>
         )}
         {error}

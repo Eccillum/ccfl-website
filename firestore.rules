@@ -52,6 +52,11 @@ service cloud.firestore {
       );
     }
 
+    // Commissioner's private development roadmap.
+    match /adminRoadmap/{docId} {
+      allow read, write: if isCommissioner();
+    }
+
     match /{collection}/{docId} {
       allow read: if collection in ['news', 'champions', 'rivalries', 'charter', 'banners'];
       allow write: if isCommissioner() && collection in ['news', 'champions', 'rivalries', 'charter', 'banners'];

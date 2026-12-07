@@ -1,9 +1,9 @@
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, type CallableRequest } from 'firebase-functions/v2/https';
 
-type Question = { id: string; type: 'text' | 'choice' | 'rating' | 'yesno'; prompt: string; required: boolean; options?: string[]; scale?: number };
+type Question = { id: string; type: 'text' | 'choice' | 'multi' | 'rating' | 'yesno'; prompt: string; required: boolean; options?: string[]; scale?: number; other?: boolean; maxPick?: number };
 type Questionnaire = { title: string; questions: Question[]; published: boolean; deadline?: Timestamp; closedAt?: Timestamp };
-type Answer = string | number | boolean;
+type Answer = string | number | boolean | string[];
 
 /** One submission per member, validated here so required questions can't be skipped from the browser. */
 export async function submitQuestionnaire(req: CallableRequest<{ questionnaireId?: string; answers?: Record<string, Answer> }>) {
@@ -25,7 +25,7 @@ export async function submitQuestionnaire(req: CallableRequest<{ questionnaireId
   const answers: Record<string, Answer> = {};
   for (const question of q.questions) {
     const v = given[question.id];
-    const empty = v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
+    const empty = v === undefined || v === null || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0);
     if (empty) {
       if (question.required) throw new HttpsError('invalid-argument', `Please answer: ${question.prompt}`);
       continue;
@@ -36,9 +36,17 @@ export async function submitQuestionnaire(req: CallableRequest<{ questionnaireId
         answers[question.id] = v.trim();
         break;
       case 'choice':
-        if (typeof v !== 'string' || !question.options?.includes(v)) throw new HttpsError('invalid-argument', `Pick one of the options: ${question.prompt}`);
-        answers[question.id] = v;
+        if (typeof v !== 'string' || !(question.options?.includes(v) || (question.other && v.trim().length <= 200))) throw new HttpsError('invalid-argument', `Pick one of the options: ${question.prompt}`);
+        answers[question.id] = v.trim();
         break;
+      case 'multi': {
+        if (!Array.isArray(v) || v.length > 12 || v.some(x => typeof x !== 'string')) throw new HttpsError('invalid-argument', `Pick from the options: ${question.prompt}`);
+        const picked = [...new Set(v.map(x => x.trim()).filter(Boolean))];
+        const extra = picked.filter(x => !question.options?.includes(x));
+        if (extra.length > (question.other ? 1 : 0) || extra.some(x => x.length > 200) || (question.maxPick && picked.length > question.maxPick)) throw new HttpsError('invalid-argument', `Pick from the options: ${question.prompt}`);
+        answers[question.id] = picked;
+        break;
+      }
       case 'rating':
         if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > (question.scale ?? 5)) throw new HttpsError('invalid-argument', `Pick a rating: ${question.prompt}`);
         answers[question.id] = v;

@@ -4,8 +4,26 @@ import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimes
 import { httpsCallable } from 'firebase/functions';
 import { db, fns } from '../../lib/firebase';
 
-export type QuestionType = 'text' | 'choice' | 'rating' | 'yesno';
-export type Question = { id: string; type: QuestionType; prompt: string; required: boolean; options?: string[]; scale?: number };
+export type QuestionType = 'text' | 'choice' | 'multi' | 'rating' | 'yesno';
+export type Question = {
+  id: string;
+  type: QuestionType;
+  prompt: string;
+  required: boolean;
+  options?: string[];
+  scale?: number;
+  /** Small help text under the question. */
+  note?: string;
+  /** When set, a new page starts at this question with this title. */
+  section?: string;
+  /** Choice and pick-all questions: also offer an "Other" box. */
+  other?: boolean;
+  /** Pick-all questions: the most a person may tick (for "pick your top three"). */
+  maxPick?: number;
+  /** Rating questions: what the lowest and highest numbers mean. */
+  lowLabel?: string;
+  highLabel?: string;
+};
 export type Questionnaire = {
   id: string;
   title: string;
@@ -17,7 +35,7 @@ export type Questionnaire = {
   closedAt?: Timestamp;
   createdAt?: Timestamp;
 };
-export type Answer = string | number | boolean;
+export type Answer = string | number | boolean | string[];
 export type QuestionnaireResponse = {
   questionnaireId: string;
   email: string;
@@ -30,7 +48,8 @@ export type QuestionnaireDraft = { title: string; description: string; questions
 
 export const QUESTION_TYPES: Array<{ value: QuestionType; label: string }> = [
   { value: 'text', label: 'Written answer' },
-  { value: 'choice', label: 'Multiple choice' },
+  { value: 'choice', label: 'Pick one' },
+  { value: 'multi', label: 'Pick all that apply' },
   { value: 'rating', label: 'Rating' },
   { value: 'yesno', label: 'Yes / No' },
 ];
@@ -55,8 +74,10 @@ const clean = (d: QuestionnaireDraft) => ({
     type: q.type,
     prompt: q.prompt.trim(),
     required: q.required,
-    ...(q.type === 'choice' ? { options: (q.options ?? []).map(o => o.trim()).filter(Boolean) } : {}),
-    ...(q.type === 'rating' ? { scale: q.scale === 10 ? 10 : 5 } : {}),
+    ...(q.note?.trim() ? { note: q.note.trim() } : {}),
+    ...(q.section?.trim() ? { section: q.section.trim() } : {}),
+    ...(q.type === 'choice' || q.type === 'multi' ? { options: (q.options ?? []).map(o => o.trim()).filter(Boolean), ...(q.other ? { other: true } : {}), ...(q.type === 'multi' && q.maxPick ? { maxPick: q.maxPick } : {}) } : {}),
+    ...(q.type === 'rating' ? { scale: q.scale === 10 ? 10 : 5, ...(q.lowLabel?.trim() ? { lowLabel: q.lowLabel.trim() } : {}), ...(q.highLabel?.trim() ? { highLabel: q.highLabel.trim() } : {}) } : {}),
   })),
 });
 
@@ -96,6 +117,7 @@ export async function submitResponse(questionnaireId: string, answers: Record<st
 export function answerText(q: Question, a: Answer | undefined): string {
   if (a === undefined) return '';
   if (q.type === 'yesno') return a ? 'Yes' : 'No';
+  if (Array.isArray(a)) return a.join(', ');
   if (q.type === 'rating') return `${a}/${q.scale ?? 5}`;
   return String(a);
 }
@@ -113,6 +135,16 @@ export const newQuestion = (type: QuestionType = 'text'): Question => ({
   type,
   prompt: '',
   required: true,
-  ...(type === 'choice' ? { options: ['', ''] } : {}),
+  ...(type === 'choice' || type === 'multi' ? { options: ['', ''] } : {}),
   ...(type === 'rating' ? { scale: 5 } : {}),
 });
+
+/** Questions grouped into pages: a new page starts at each question that has a section title. */
+export function pagesOf(questions: Question[]): Array<{ title?: string; questions: Question[] }> {
+  const pages: Array<{ title?: string; questions: Question[] }> = [];
+  for (const q of questions) {
+    if (q.section || pages.length === 0) pages.push({ title: q.section, questions: [q] });
+    else pages[pages.length - 1].questions.push(q);
+  }
+  return pages;
+}

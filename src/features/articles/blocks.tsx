@@ -7,7 +7,11 @@ import Box from '@mui/material/Box';
 import type { Config, Data } from '@puckeditor/core';
 import type { Team } from '../../lib/league';
 import { color, font } from '../../theme/tokens';
-import { Tag, TeamAvatar } from '../../ui';
+import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '../../auth/AuthContext';
+import { Pill, Tag, TeamAvatar } from '../../ui';
+import { getMyResponse, isQuestionnaireClosed } from '../questionnaires/store';
+import { useQuestionnaires } from '../questionnaires/useQuestionnaires';
 import { colorField, imageField } from './fields';
 import PollCard from '../polls/PollCard';
 import { formatRemaining } from '../polls/time';
@@ -57,6 +61,7 @@ export type BlockProps = {
   };
   ClosingCard: { text: string; sub: string; bgColor: string; textColor: string; countdownPollId: string };
   Poll: { pollId: string; mode: string; compact?: string };
+  Questionnaire: { questionnaireId: string };
 };
 
 export type ArticleData = Data;
@@ -83,6 +88,28 @@ function EmbeddedPoll({ pollId, mode, compact }: { pollId: string; mode: string;
   if (!pollId.trim()) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>Choose a poll: paste its Poll ID from Admin &gt; Polls.</Box>;
   if (!poll) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>{polls.isLoading ? 'Loading poll…' : 'Poll not available. Log in as a league member to see it.'}</Box>;
   return <Box sx={{ my: 2 }}><PollCard poll={poll} resultsOnly={mode === 'results'} hideQuestion={compact === 'yes'} /></Box>;
+}
+
+/** A questionnaire in an update: shows whether you still owe it and sends you to fill it out. */
+function EmbeddedQuestionnaire({ questionnaireId }: { questionnaireId: string }) {
+  const { user, team } = useAuth();
+  const list = useQuestionnaires();
+  const q = list.data?.find(x => x.id === questionnaireId.trim());
+  const mine = useQuery({ queryKey: ['questionnaire', questionnaireId, 'mine', user?.email], queryFn: () => getMyResponse(questionnaireId, user!.email!), enabled: !!q && !!user?.email && !!team, retry: false });
+  if (!questionnaireId.trim()) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>Choose a questionnaire: paste its ID from Admin &gt; Surveys.</Box>;
+  if (!q) return <Box sx={{ my: 2, color: color.muted, fontSize: 13 }}>{list.isLoading ? 'Loading…' : 'Log in as a manager to see this questionnaire.'}</Box>;
+  const closed = isQuestionnaireClosed(q);
+  const done = !!mine.data;
+  return (
+    <Box sx={{ my: 2, background: color.card2, borderRadius: '16px', p: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+      {done ? <Tag tone="green">Submitted</Tag> : closed ? <Tag tone="cream">Closed</Tag> : <Tag tone="gold">To do</Tag>}
+      <Box sx={{ flex: 1, minWidth: 180 }}>
+        <Box sx={{ fontWeight: 800 }}>{q.title}</Box>
+        <Box sx={{ fontSize: 12, color: color.muted }}>{q.questions.length} questions{q.deadline ? ` · due ${q.deadline.toDate().toLocaleDateString([], { month: 'short', day: 'numeric' })}` : ''}</Box>
+      </Box>
+      <Pill size="sm" variant={done || closed ? undefined : 'primary'} to="/questionnaires">{done ? 'See your answers' : closed ? 'See it' : 'Fill it out'}</Pill>
+    </Box>
+  );
 }
 
 /** Replaces {time} in a line with the time left on a poll, counting down live ("2d 23h", "4m 09s"; "now closed" at the end). */
@@ -126,7 +153,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
         }
       : {}),
     categories: {
-      layout: { title: 'Page layout', components: ['TitleBanner', 'SectionHeading', 'Prose', 'Image', 'Poll', 'ClosingCard'] },
+      layout: { title: 'Page layout', components: ['TitleBanner', 'SectionHeading', 'Prose', 'Image', 'Poll', 'Questionnaire', 'ClosingCard'] },
       weekly: { title: 'Weekly recap', components: ['Callout', 'AwardsList', 'DotPot', 'MatchupList', 'PowerRankings'] },
       season: { title: 'Playoffs & league news', components: ['PlayoffWatch', 'ChampionCard', 'TradeReport', 'RuleChange', 'RivalryBanner', 'RivalryCard'] },
       custom: { title: 'Build your own', components: ['CustomBlock'], defaultExpanded: true },
@@ -657,6 +684,13 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
           compact: { type: 'radio', label: 'Question', options: [{ label: 'Show the question', value: 'no' }, { label: 'Hide it (the headline already says it)', value: 'yes' }] },
         },
         render: ({ pollId, mode, compact }) => <EmbeddedPoll pollId={pollId} mode={mode ?? 'vote'} compact={compact} />,
+      },
+
+      Questionnaire: {
+        label: 'Questionnaire',
+        defaultProps: { questionnaireId: '' },
+        fields: { questionnaireId: { type: 'text', label: 'Questionnaire ID (from Admin > Surveys)' } },
+        render: ({ questionnaireId }) => <EmbeddedQuestionnaire questionnaireId={questionnaireId} />,
       },
 
       ClosingCard: {

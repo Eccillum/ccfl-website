@@ -51,6 +51,8 @@ const AdminCapRookies = lazy(() => import('./pages/admin/AdminCapRookies'));
 const AdminCapSettings = lazy(() => import('./pages/admin/AdminCapSettings'));
 const AdminBanners = lazy(() => import('./pages/admin/AdminBanners'));
 const AdminLabs = lazy(() => import('./pages/admin/AdminLabs'));
+const AdminCalendar = lazy(() => import('./pages/admin/AdminCalendar'));
+const AdminCommish = lazy(() => import('./pages/admin/AdminCommish'));
 const AdminTesters = lazy(() => import('./pages/admin/AdminTesters'));
 const AdminCharter = lazy(() => import('./pages/admin/AdminCharter'));
 const AdminLeague = lazy(() => import('./pages/admin/AdminLeague'));
@@ -135,6 +137,8 @@ export default function App() {
           <Route path="questionnaires" element={<AdminQuestionnaires />} />
           <Route path="banners" element={<AdminBanners />} />
           <Route path="labs" element={<AdminLabs />} />
+          <Route path="calendar" element={<AdminCalendar />} />
+          <Route path="commish" element={<AdminCommish />} />
           <Route path="testers" element={<AdminTesters />} />
           <Route path="cap" element={<ProtectedRoute requireCommissioner requireFlag="cap" />}>
             <Route index element={<AdminCap />} />

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import { annualSalary, formatMoney, guaranteedRemaining, rookieSlotSalary, yearsLeft, type CapConfig } from '../../lib/cap/engine';
+import { annualSalary, formatMoney, guaranteedRemaining, rookieSlotSalary, salaryInSeason, yearsLeft, type CapConfig } from '../../lib/cap/engine';
 import { color, font } from '../../theme/tokens';
 import { Card, SectionTitle } from '../../ui';
 import { capGrid } from './layout';
@@ -33,8 +33,8 @@ export default function TeamCapRundown({ team, config, season, picks = [], names
   const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);
 
   const bySlot = (slot: string) => sum(withContract.filter(p => p.slot === slot).map(p => p.hit));
-  const irRelief = sum(withContract.filter(p => p.slot === 'ir').map(p => annualSalary(p.contract!) - p.hit));
-  const taxiRelief = sum(withContract.filter(p => p.slot === 'taxi').map(p => annualSalary(p.contract!) - p.hit));
+  const irRelief = sum(withContract.filter(p => p.slot === 'ir').map(p => salaryInSeason(p.contract!, season) - p.hit));
+  const taxiRelief = sum(withContract.filter(p => p.slot === 'taxi').map(p => salaryInSeason(p.contract!, season) - p.hit));
 
   // Dead money is only created when a player is cut, so there is none until cuts are recorded.
   const deadThisSeason = 0;

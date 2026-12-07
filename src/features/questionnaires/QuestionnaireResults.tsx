@@ -22,10 +22,27 @@ function Bars({ rows }: { rows: Array<{ label: string; n: number }> }) {
   );
 }
 
+/** An uploaded photo with the team name; click to open the full-size original in a new tab (right-click to save). */
+function PhotoThumb({ team, url }: { team: string; url: string }) {
+  return (
+    <Box component="a" href={url} target="_blank" rel="noreferrer" sx={{ display: 'grid', gap: 0.5, textDecoration: 'none', color: 'inherit', width: 150 }}>
+      <Box component="img" src={url} alt={`${team} photo`} loading="lazy" sx={{ width: 150, height: 150, objectFit: 'cover', borderRadius: '12px', border: `2px solid ${color.line}` }} />
+      <Box sx={{ color: color.gold, fontWeight: 800, fontSize: 13 }}>{team}</Box>
+    </Box>
+  );
+}
+
 type Row = { team: string; email: string; response: Awaited<ReturnType<typeof listResponses>>[number] };
 
 function Summary({ q, rows }: { q: Question; rows: Row[] }) {
   const answers = rows.map(r => ({ team: r.team, a: r.response.answers[q.id] })).filter(x => x.a !== undefined);
+  if (q.type === 'photo') {
+    return answers.length === 0 ? <Box sx={{ color: color.muted, fontSize: 13 }}>No photos yet.</Box> : (
+      <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+        {answers.map((x, i) => <PhotoThumb key={i} team={x.team} url={String(x.a)} />)}
+      </Box>
+    );
+  }
   if (q.type === 'text') {
     return answers.length === 0 ? <Box sx={{ color: color.muted, fontSize: 13 }}>No written answers.</Box> : (
       <Box sx={{ display: 'grid', gap: 1 }}>{answers.map((x, i) => <Box key={i} sx={{ fontSize: 14, lineHeight: 1.5 }}><Box component="span" sx={{ color: color.gold, fontWeight: 800, mr: 1 }}>{x.team}</Box>{String(x.a)}</Box>)}</Box>
@@ -117,7 +134,7 @@ export default function QuestionnaireResults({ q }: { q: Questionnaire }) {
               {q.questions.map(x => (
                 <Box key={x.id}>
                   <Box sx={{ fontSize: 12, fontWeight: 800, color: color.muted }}>{x.prompt}</Box>
-                  <Box sx={{ whiteSpace: 'pre-wrap' }}>{answerText(x, r.response.answers[x.id]) || <span style={{ color: color.muted }}>No answer</span>}</Box>
+                  {x.type === 'photo' && r.response.answers[x.id] ? <PhotoThumb team={r.team} url={String(r.response.answers[x.id])} /> : <Box sx={{ whiteSpace: 'pre-wrap' }}>{answerText(x, r.response.answers[x.id]) || <span style={{ color: color.muted }}>No answer</span>}</Box>}
                 </Box>
               ))}
             </Box>

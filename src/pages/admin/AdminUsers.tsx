@@ -25,6 +25,7 @@ import PresenceDot from '../../features/presence/PresenceDot';
 import { listPresence } from '../../features/presence/store';
 import { color, font } from '../../theme/tokens';
 import EditUserDialog from './EditUserDialog';
+import TeamFirstNames from './TeamFirstNames';
 import { AdminPageHeader, Card, DataHead, DataRow, EmptyState, ErrorState, Label, Loading, Pill, Tag, TeamName, useConfirm } from '../../ui';
 
 const COLS = 'minmax(190px,1.2fr) minmax(210px,1.2fr) 140px 90px 140px';
@@ -214,6 +215,7 @@ export default function AdminUsers() {
           </Box>
         )}
       </Card>
+      {!loading && teams.length > 0 && <TeamFirstNames teams={teams} />}
       {editing && (
         <EditUserDialog
           key={editing.email} user={editing} teams={teams} isMe={editing.email.toLowerCase() === me}

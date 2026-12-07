@@ -19,6 +19,7 @@ export const ROADMAP: RoadmapGroup[] = [
     kind: 'done',
     items: [
       { title: 'Ready on the site', chips: ['Polls', 'Questionnaires', 'Headline tags', 'Read tracking', 'Engagement', 'Rivalry page', 'Champions trophy', 'Testers & flags', 'Loader', 'Preset banners'] },
+      { title: 'Phone check', note: 'Home, Rivalry, Mantel, Questionnaires and the menu fit a 390px phone with no sideways scrolling. Still to try as a non-commissioner: logging in and answering a poll, a questionnaire and a petition.', chips: ['Site'] },
     ],
   },
   {
@@ -38,7 +39,6 @@ export const ROADMAP: RoadmapGroup[] = [
     caption: 'Build order',
     kind: 'next',
     items: [
-      { title: 'Check everything on a phone and as a manager', note: 'Log in with a non-commissioner account and try a poll, a questionnaire and a petition; look at the ballot card, Rivalry page and menu on a phone.', chips: ['Site'] },
       { title: 'Calendar-fed banners', note: 'Live. Banners come from the commissioner calendar for owner-facing events, 30 days out, behind the Cap flag. Dates are confirmed for now and can be edited any time on the Calendar page.', chips: ['Banners', 'Calendar', 'Cap'], to: '/admin/calendar', toLabel: 'Calendar' },
       { title: 'Rivalry text from live stats', note: 'The history and trophy write-ups are typed today and go stale. Generate them from Sleeper after each Week 4.', chips: ['Site'] },
       { title: 'Launch Cap & Contracts', note: 'Still behind the Labs flag. Needs a full test with real numbers, then a cap explainer in the nav.', chips: ['Site', 'Admin', 'Cap'], needs: 'Cap rules finalized', to: '/admin/labs', toLabel: 'Labs' },

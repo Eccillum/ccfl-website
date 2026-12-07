@@ -23,7 +23,7 @@ export const YEAR5: QuestionnaireDraft = {
     t('Other sports and games. What else do you follow or play (other sports, video games, tabletop, anything)?'),
     t('Fun fact. Tell us one thing about you that nobody in this league would guess.'),
     t('Game-day ritual. What is your go-to food, drink or routine on a Sunday?'),
-    t('Your photo. Type "sent" here once you have done it.', { note: 'Please send a clear photo of yourself (face visible, good lighting, solo shot works best) to Matthew by text or email (newtonmatthew@icloud.com). We will use it to create a cartoon avatar of you for the website.' }),
+    { ...newQuestion('photo'), required: false, prompt: 'Your photo. Upload a clear photo of yourself.', note: 'Face visible, good lighting, solo shot works best. We will use it to create a cartoon avatar of you for the website.' },
 
     one('Draft style. Pick the one closest to you.', ['Best player available', 'Positional need', 'RB-heavy', 'Zero-RB', 'QB early', 'Rookies and youth first', 'Win-now vets'], { section: 'Part 3: Your fantasy identity', other: true }),
     one('Dynasty approach. Which are you?', ['Always contending', 'Perpetual rebuilder', 'Buy-low sell-high trader', 'Draft pick hoarder'], { other: true }),

@@ -21,7 +21,8 @@ export function TeamShelfModal({ team, onClose }: { team: Team; onClose: () => v
   const holders = useRivalryHolders();
   const { medals, isLoading, error } = useMedals();
   const titles = champs.items.filter(c => c.championTeam?.id === team.id).map(c => c.year);
-  const runnerUps = champs.items.filter(c => c.secondTeam?.id === team.id).length;
+  const seconds = champs.items.filter(c => c.secondTeam?.id === team.id).map(c => c.year);
+  const thirds = champs.items.filter(c => c.thirdTeam?.id === team.id).map(c => c.year);
   const mine = (medals ?? []).filter(m => !m.provisional && m.team?.id === team.id);
   return (
     <Dialog open onClose={onClose} fullWidth maxWidth="sm" slotProps={{ paper: { sx: { background: color.card, color: color.cream, border: `2.5px solid ${color.line}`, borderRadius: '24px', backgroundImage: 'none', p: { xs: 2, sm: 3 } } } }}>
@@ -30,7 +31,7 @@ export function TeamShelfModal({ team, onClose }: { team: Team; onClose: () => v
         <Box component="button" type="button" onClick={onClose} aria-label="Close" sx={{ all: 'unset', cursor: 'pointer', width: 32, height: 32, display: 'grid', placeItems: 'center', borderRadius: '50%', fontSize: 20, '&:hover': { background: color.row }, '&:focus-visible': { outline: `2px solid ${color.cream}` } }}>×</Box>
       </Box>
       {error ? <ErrorState error={error} /> : isLoading || champs.isLoading ? <Loading label="Polishing the trophies" /> : (
-        <Cabinet team={team} titles={titles} runnerUps={runnerUps} medals={mine} rivalry={holders.get(team.id)} />
+        <Cabinet team={team} titles={titles} seconds={seconds} thirds={thirds} medals={mine} rivalry={holders.get(team.id)} />
       )}
     </Dialog>
   );

@@ -1,7 +1,7 @@
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, type CallableRequest } from 'firebase-functions/v2/https';
 
-type Question = { id: string; type: 'text' | 'choice' | 'multi' | 'rating' | 'yesno'; prompt: string; required: boolean; options?: string[]; scale?: number; other?: boolean; maxPick?: number };
+type Question = { id: string; type: 'text' | 'choice' | 'multi' | 'rating' | 'yesno' | 'photo'; prompt: string; required: boolean; options?: string[]; scale?: number; other?: boolean; maxPick?: number };
 type Questionnaire = { title: string; questions: Question[]; published: boolean; deadline?: Timestamp; closedAt?: Timestamp };
 type Answer = string | number | boolean | string[];
 
@@ -49,6 +49,11 @@ export async function submitQuestionnaire(req: CallableRequest<{ questionnaireId
       }
       case 'rating':
         if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > (question.scale ?? 5)) throw new HttpsError('invalid-argument', `Pick a rating: ${question.prompt}`);
+        answers[question.id] = v;
+        break;
+      case 'photo':
+        // The browser uploads to Storage first and sends the link; only links to this project's questionnaire-photos folder for this questionnaire are accepted.
+        if (typeof v !== 'string' || v.length > 1000 || !v.startsWith('https://firebasestorage.googleapis.com/') || !v.includes(encodeURIComponent(`questionnaire-photos/${id}/`))) throw new HttpsError('invalid-argument', `Upload a photo: ${question.prompt}`);
         answers[question.id] = v;
         break;
       case 'yesno':

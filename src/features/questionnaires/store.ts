@@ -2,9 +2,10 @@
 // required answers and allows one per member (functions/src/questionnaires.ts).
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { db, fns } from '../../lib/firebase';
+import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
+import { db, fns, storage } from '../../lib/firebase';
 
-export type QuestionType = 'text' | 'choice' | 'multi' | 'rating' | 'yesno';
+export type QuestionType = 'text' | 'choice' | 'multi' | 'rating' | 'yesno' | 'photo';
 export type Question = {
   id: string;
   type: QuestionType;
@@ -52,6 +53,7 @@ export const QUESTION_TYPES: Array<{ value: QuestionType; label: string }> = [
   { value: 'multi', label: 'Pick all that apply' },
   { value: 'rating', label: 'Rating' },
   { value: 'yesno', label: 'Yes / No' },
+  { value: 'photo', label: 'Photo upload' },
 ];
 
 const requireDb = () => { if (!db) throw new Error('Firebase is not configured.'); return db; };
@@ -113,10 +115,31 @@ export async function submitResponse(questionnaireId: string, answers: Record<st
   await httpsCallable(fns, 'submitQuestionnaireResponse')({ questionnaireId, answers });
 }
 
+const PHOTO_EDGE = 2400;
+
+/** Uploads a manager's photo for a questionnaire (shrunk to at most 2400px, still plenty for artwork) and returns its link. */
+export async function uploadAnswerPhoto(questionnaireId: string, email: string, file: File): Promise<string> {
+  if (!storage) throw new Error('Storage is not configured.');
+  if (!file.type.startsWith('image/')) throw new Error('Please choose a photo (JPG, PNG or similar).');
+  let bitmap: ImageBitmap;
+  try { bitmap = await createImageBitmap(file); } catch { throw new Error('That photo could not be read. Try a JPG or PNG.'); }
+  const scale = Math.min(1, PHOTO_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(b => (b ? resolve(b) : reject(new Error('Could not prepare the photo.'))), 'image/jpeg', 0.92));
+  const safe = email.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+  const r = storageRef(storage, `questionnaire-photos/${questionnaireId}/${safe}-${Date.now()}.jpg`);
+  await uploadBytes(r, blob, { contentType: 'image/jpeg' });
+  return getDownloadURL(r);
+}
+
 /** Answer as readable text, for tables and CSV. */
 export function answerText(q: Question, a: Answer | undefined): string {
   if (a === undefined) return '';
   if (q.type === 'yesno') return a ? 'Yes' : 'No';
+  if (q.type === 'photo') return String(a);
   if (Array.isArray(a)) return a.join(', ');
   if (q.type === 'rating') return `${a}/${q.scale ?? 5}`;
   return String(a);

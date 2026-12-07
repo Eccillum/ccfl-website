@@ -12,6 +12,8 @@ import { castVote, pollResults } from './polls';
 import { submitQuestionnaire } from './questionnaires';
 import { sendVoteReminders } from './voteReminders';
 import { refreshMarket } from './sleeper';
+import { dailyCheckpoint } from './capAudit';
+export { auditCapConfig, auditContracts, auditMarket } from './capAudit';
 
 initializeApp();
 setGlobalOptions({ region: 'us-central1', maxInstances: 3 });
@@ -57,4 +59,9 @@ export const getDiscordLinkStatus = onCall({ memory: '256MiB', timeoutSeconds: 3
 const reminderWebhook = defineSecret('DISCORD_REMINDER_WEBHOOK');
 export const pollVoteReminders = onSchedule({ schedule: 'every 60 minutes', timeZone: 'America/New_York', memory: '256MiB', timeoutSeconds: 60, secrets: [reminderWebhook] }, async () => {
   await sendVoteReminders(reminderWebhook.value());
+});
+
+/** Daily cap-audit checkpoint: saves the chain head and each team's committed salary. The Discord bot posts it (and every audit entry) to the contracts channel. */
+export const capAuditCheckpoint = onSchedule({ schedule: 'every day 06:30', timeZone: 'America/New_York', memory: '256MiB', timeoutSeconds: 60 }, async () => {
+  await dailyCheckpoint();
 });

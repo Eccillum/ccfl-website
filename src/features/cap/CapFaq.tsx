@@ -80,6 +80,14 @@ const FAQ: Array<{ q: string; a: string[] }> = [
     ],
   },
   {
+    q: 'Can anyone cheat the cap, including the commissioner?',
+    a: [
+      'The Cap Audit, linked in the footer, is a public record of every change to contracts, cap settings and player pricing. Each entry shows what changed, when, and which account did it. It is written automatically by the server, and nobody can add, edit or delete an entry from the website.',
+      'Entries are numbered with no gaps, and each one carries a fingerprint of the one before it, so changing or removing an old entry breaks every entry after it. The Verify button on the audit page re-checks the whole chain in your own browser.',
+      'Each morning the latest fingerprint is posted to the league Discord, so a rewritten history would no longer match what was posted. Edits made straight in the database console show up in the log too, as server changes.',
+    ],
+  },
+  {
     q: 'What can I do that is not live yet?',
     a: [
       'Right now you can view your roster and contracts, and look at each player. Negotiation is being tested, so the Negotiate button may be closed. Restructures, trades through the cap check and the draft signing window will follow.',

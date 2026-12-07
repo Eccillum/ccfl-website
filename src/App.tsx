@@ -42,6 +42,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminUpdates = lazy(() => import('./pages/admin/AdminUpdates'));
 const AdminReads = lazy(() => import('./pages/admin/AdminReads'));
 const AdminUpdateEditor = lazy(() => import('./pages/admin/AdminUpdateEditor'));
+const CapAudit = lazy(() => import('./pages/CapAudit'));
 const Contracts = lazy(() => import('./pages/Contracts'));
 const ContractNegotiation = lazy(() => import('./pages/ContractNegotiation'));
 const AdminCap = lazy(() => import('./pages/admin/AdminCap'));
@@ -94,6 +95,7 @@ export default function App() {
           <Route path="league" element={<LeagueCap />} />
           <Route path="restructure" element={<Restructure />} />
           <Route path="trades" element={<TradeBuilder />} />
+          <Route path="audit" element={<CapAudit />} />
           <Route path=":playerId" element={<ContractNegotiation />} />
         </Route>
         <Route path="legal" element={<Legal />} />

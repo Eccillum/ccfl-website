@@ -91,6 +91,23 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // The cap audit: an append-only, hash-chained log written only by Cloud Functions. Managers (Cap flag) and the commissioner can read it; nobody can write it from the browser.
+    match /capAudit/{entry} {
+      allow read: if isCommissioner() || hasFlag('cap');
+      allow write: if false;
+    }
+    match /capAuditDaily/{day} {
+      allow read: if isCommissioner() || hasFlag('cap');
+      allow write: if false;
+    }
+    match /capAuditMeta/{docId} {
+      allow read: if isCommissioner() || hasFlag('cap');
+      allow write: if false;
+    }
+    match /capAuditEvents/{id} {
+      allow read, write: if false;
+    }
+
     // Daily model-call counter. Function only.
     match /capAiUsage/{day} {
       allow read, write: if false;

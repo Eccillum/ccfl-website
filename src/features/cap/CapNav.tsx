@@ -9,7 +9,7 @@ const ITEMS = [
   { to: '/contracts/restructure', title: 'Restructure', note: 'Free up cap now' },
 ];
 
-/** The four cap tools as raised, pressable buttons, with the current page filled in. */
+/** The cap tools as raised, pressable buttons, with the current page filled in. */
 export default function CapNav() {
   const { pathname } = useLocation();
   return (

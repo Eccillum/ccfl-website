@@ -14,7 +14,6 @@ const FOOTER_LINKS = [
   { label: 'Champions', to: '/champions' },
   { label: 'Headlines', to: '/updates' },
   { label: 'Records', to: '/records' },
-  { label: 'Season Recap', to: '/recap' },
   { label: 'The Draft', to: '/draft' },
   { label: 'Questionnaires', to: '/questionnaires' },
   { label: 'Rivalry Week', to: '/rivalry' },

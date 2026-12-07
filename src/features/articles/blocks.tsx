@@ -393,7 +393,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
       },
 
       PowerRankings: {
-        label: 'The Sofa Standings',
+        label: 'Power Rankings',
         defaultProps: { items: [{ manager: '', record: '', move: 'same', blurb: '' }] },
         fields: {
           items: {

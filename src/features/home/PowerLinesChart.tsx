@@ -48,9 +48,9 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
     raf.current = requestAnimationFrame(tick);
   };
 
-  if (loading && history.length === 0) return <Card><Loading label="Building the week-by-week Sofa Standings" /></Card>;
+  if (loading && history.length === 0) return <Card><Loading label="Building the week-by-week power rankings" /></Card>;
   if (history.length < 2) {
-    return <Card><Box sx={{ color: color.muted, fontWeight: 600 }}>The Sofa Standings appear once two weeks of scores are in.</Box></Card>;
+    return <Card><Box sx={{ color: color.muted, fontWeight: 600 }}>The power rankings appear once two weeks of scores are in.</Box></Card>;
   }
 
   const n = history.length;
@@ -76,7 +76,7 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
     <Card>
       <Box sx={{ color: color.muted, fontWeight: 600 }}>Where every team has ranked, week by week.</Box>
       <Box sx={{ position: 'relative', background: color.card2, borderRadius: '18px', p: '6px', mt: 1.5 }}>
-        <Box component="svg" viewBox={`0 0 ${W} 520`} role="img" aria-label="The Sofa Standings by week" sx={{ width: '100%', display: 'block' }}>
+        <Box component="svg" viewBox={`0 0 ${W} 520`} role="img" aria-label="Power rankings by week" sx={{ width: '100%', display: 'block' }}>
           <defs>
             {ordered.map(t => <clipPath key={t.id} id={`face-${t.id}`}><circle cx={X1 + 25} cy={yAt(final.get(t.rosterId) ?? teams.length)} r={16} /></clipPath>)}
           </defs>

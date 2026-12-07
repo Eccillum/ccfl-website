@@ -14,7 +14,6 @@ const Champions = lazy(() => import('./pages/Champions'));
 const Updates = lazy(() => import('./pages/Updates'));
 const UpdateArticle = lazy(() => import('./pages/UpdateArticle'));
 const Draft = lazy(() => import('./pages/Draft'));
-const Recap = lazy(() => import('./pages/Recap'));
 const Records = lazy(() => import('./pages/Records'));
 const Rivalry = lazy(() => import('./pages/Rivalry'));
 const Questionnaires = lazy(() => import('./pages/Questionnaires'));
@@ -82,7 +81,6 @@ export default function App() {
         <Route path="updates/:id" element={<UpdateArticle />} />
         <Route path="draft" element={<Draft />} />
         <Route path="records" element={<Records />} />
-        <Route path="recap" element={<Recap />} />
         <Route path="rivalry" element={<Rivalry />} />
         <Route path="polls" element={<Navigate to="/updates?category=Polls" replace />} />
         <Route path="questionnaires" element={<Questionnaires />} />

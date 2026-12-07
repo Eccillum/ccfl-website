@@ -51,7 +51,6 @@ export const ROADMAP: RoadmapGroup[] = [
     items: [
       { title: 'Rivalry and trophy posts in Discord' },
       { title: 'Unread-headline reminders' },
-      { title: 'Season recap page' },
       { title: 'Banners on phones' },
       { title: 'Reminders for questionnaires' },
     ],

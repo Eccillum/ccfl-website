@@ -33,7 +33,7 @@ function PresetCard({ p, now }: { p: PresetState; now: number }) {
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 0.5 }}>
         {status}
         <Box sx={{ fontFamily: font.display, fontSize: 20 }}>{p.label}</Box>
-        <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 700 }}>{p.at ? `${when(p.at)}${p.source === 'sleeper' ? ' · from Sleeper' : p.source === 'default' ? ' · proposed date' : ''}${!passed ? ` · ${formatRemaining(new Date(p.at).getTime() - now)} left` : ''}` : 'No date yet'}</Box>
+        <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 700 }}>{p.at ? `${when(p.at)}${p.source === 'sleeper' ? ' · from Sleeper' : ''}${!passed ? ` · ${formatRemaining(new Date(p.at).getTime() - now)} left` : ''}` : 'No date yet'}</Box>
       </Box>
       <Box sx={{ fontWeight: 800 }}>{p.text}</Box>
       <Box sx={{ fontSize: 12, color: color.muted, mt: 0.25 }}>{p.hint}</Box>
@@ -111,11 +111,13 @@ export default function AdminBanners() {
                   {b === showing ? <Tag tone="green">Showing now</Tag> : passed ? <Tag tone="cream">Passed</Tag> : b.active === false ? <Tag tone="cream">Off</Tag> : <Tag tone="gold">Waiting</Tag>}
                   <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 700 }}>{when(b.at)}{!passed ? ` · ${formatRemaining(new Date(b.at).getTime() - now)} left` : ''}</Box>
                 </Box>
-                <Box sx={{ fontWeight: 800 }}>{b.message}</Box>
+                <Box sx={{ fontWeight: 800 }}>{b.message}{b.calendar && <Box component="span" sx={{ ml: 1 }}><Tag tone="blue">From calendar</Tag></Box>}</Box>
                 {b.link && <Box sx={{ fontSize: 12, color: color.muted }}>Links to {b.link}</Box>}
                 <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
+                  {b.calendar ? <Pill size="sm" to="/admin/calendar">Change in calendar</Pill> : <>
                   {!passed && <Pill size="sm" onClick={() => save.mutate({ id: (b as unknown as { id: string }).id, data: { active: b.active === false } })}>{b.active === false ? 'Turn on' : 'Turn off'}</Pill>}
                   <Pill size="sm" onClick={() => { void confirm({ message: 'Delete this banner?', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate((b as unknown as { id: string }).id); }); }}>Delete</Pill>
+                  </>}
                 </Box>
               </Card>
             );

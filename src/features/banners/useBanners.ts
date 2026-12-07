@@ -1,24 +1,25 @@
 // Banners: a strip at the top of the site counting down to something. Some are presets that fill themselves in
-// (the rookie draft comes straight from Sleeper); the rest are presets the commissioner dates once.
+// (the rookie draft comes straight from Sleeper). Other dates come from the commissioner calendar: an event with banner wording
+// is copied into a "cal-<id>" banner whenever the calendar is saved.
 // Editing a preset saves an override under the id "preset-<id>"; resetting deletes it.
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useAuth } from '../../auth/AuthContext';
 import { useContent } from '../../hooks/useContent';
 import { useCurrentLeague } from '../../hooks/useSleeper';
 import { sleeperApi } from '../../lib/sleeper/api';
+import { SEED_EVENTS } from '../admin/calendar';
+import type { FlagKey } from '../flags';
 import type { WithId } from '../../lib/store/collections';
 
-export type Banner = { message: string; at: string; link?: string; active: boolean; preset?: string };
+export type Banner = { message: string; at: string; link?: string; active: boolean; preset?: string; calendar?: boolean; flag?: string | null };
 export type Shown = { message: string; at: string; link?: string; live?: boolean };
 
-export type Preset = { id: string; label: string; message: string; link: string; auto?: 'draft'; hint: string; defaultAt?: string };
+export type Preset = { id: string; label: string; message: string; link: string; auto?: 'draft'; hint: string };
 
 /** The standing banners. `message` gets the countdown added after it, like "Draft starts in 3d 4h". */
 export const PRESETS: Preset[] = [
   { id: 'draft', label: 'Draft', message: 'Draft starts in', link: '/draft', auto: 'draft', hint: 'Fills in from the draft time you set in Sleeper. Goes to "Draft is live" once it starts.' },
-  { id: 'contracts-open', label: 'Contracts open', message: 'Contract negotiations open in', link: '/contracts', hint: 'Set the day the negotiation window opens.', defaultAt: '2027-03-15T00:00:00-07:00' },
-  { id: 'contracts-due', label: 'Contracts finalized', message: 'Contracts must be finalized in', link: '/contracts', hint: 'Set the day every contract and restructure has to be done.', defaultAt: '2027-04-02T23:59:00-07:00' },
-  { id: 'kickoff', label: 'Season kickoff', message: 'Week 1 kicks off in', link: '/standings', hint: 'Set the first game of the season.', defaultAt: '2027-09-09T17:20:00-07:00' },
 ];
 
 export type PresetState = Preset & {
@@ -28,7 +29,7 @@ export type PresetState = Preset & {
   live: boolean;
   active: boolean;
   /** Where the date came from. */
-  source: 'sleeper' | 'edited' | 'default' | 'none';
+  source: 'sleeper' | 'edited' | 'none';
   override?: WithId<Banner>;
 };
 
@@ -54,7 +55,7 @@ export function useBannerData() {
   const presets: PresetState[] = PRESETS.map(p => {
     const override = items.find(b => b.id === overrideId(p.id));
     const sleeperAt = p.auto === 'draft' && draftAt ? new Date(draftAt).toISOString() : undefined;
-    const at = override?.at || sleeperAt || p.defaultAt;
+    const at = override?.at || sleeperAt;
     const live = p.auto === 'draft' && liveDraft;
     return {
       ...p,
@@ -62,21 +63,28 @@ export function useBannerData() {
       at,
       live,
       active: override?.active !== false,
-      source: override?.at ? 'edited' : sleeperAt ? 'sleeper' : p.defaultAt ? 'default' : 'none',
+      source: override?.at ? 'edited' : sleeperAt ? 'sleeper' : 'none',
       override,
     };
   });
   return { custom, presets, isLoading };
 }
 
+/** Calendar countdowns only appear this many days before their date, so next season's dates do not show months early. */
+export const CALENDAR_BANNER_DAYS = 30;
+
+/** The flag a banner sits behind. Banners made from the built-in calendar events fall back to that event's flag until the calendar next syncs them. */
+const flagOf = (b: { id?: string; flag?: string | null }) => b.flag ?? SEED_EVENTS.find(e => `cal-${e.id}` === b.id || `cal-${e.id}-end` === b.id)?.flag;
+
 /** The banner to show: a live one first, then whichever active banner is closest and still ahead. */
 export function useActiveBanner() {
   const { custom, presets } = useBannerData();
+  const { hasFlag } = useAuth();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 60_000); return () => window.clearInterval(t); }, []);
   const live = presets.find(p => p.live && p.active);
   const timed: Shown[] = [
-    ...custom.filter(b => b.active !== false).map(b => ({ message: b.message, at: b.at, link: b.link })),
+    ...custom.filter(b => b.active !== false && (!b.calendar || new Date(b.at).getTime() - now <= CALENDAR_BANNER_DAYS * 86_400_000) && (!flagOf(b) || hasFlag(flagOf(b) as FlagKey))).map(b => ({ message: b.message, at: b.at, link: b.link })),
     ...presets.filter(p => !p.live && p.active && p.at).map(p => ({ message: p.text, at: p.at!, link: p.override?.link || p.link })),
   ].filter(b => new Date(b.at).getTime() > now).sort((a, b) => a.at.localeCompare(b.at));
   const banner: Shown | undefined = live ? { message: live.text, at: '', link: live.override?.link || live.link, live: true } : timed[0];

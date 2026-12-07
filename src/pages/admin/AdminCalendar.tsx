@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useContent } from '../../hooks/useContent';
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import { downloadIcs } from '../../features/admin/ics';
-import { useDraftStart } from '../../features/banners/useBanners';
-import { useCalendar, withDraft, WHO, type CalEvent } from '../../features/admin/calendar';
+import { useAuth } from '../../auth/AuthContext';
+import type { FlagKey } from '../../features/flags';
+import { useDraftStart, type Banner } from '../../features/banners/useBanners';
+import { bannerTemplate, canBanner, desiredBanners, syncBanners, useCalendar, withDraft, WHO, type CalEvent } from '../../features/admin/calendar';
 import { color, font } from '../../theme/tokens';
 import { AdminPageHeader, Card, EmptyState, Pill, Tag } from '../../ui';
 
@@ -34,6 +38,21 @@ function Editor({ ev, onSave, onCancel, onDelete }: { ev: CalEvent; onSave: (e: 
           {WHO.map(w => <MenuItem key={w} value={w}>{w}</MenuItem>)}
         </TextField>
       </Box>
+      <Box component="label" sx={{ display: 'flex', gap: 1.25, alignItems: 'center', cursor: 'pointer', fontSize: 13, fontWeight: 700 }}>
+        <Box component="input" type="checkbox" checked={f.flag === 'cap'} onChange={e => set({ flag: e.target.checked ? 'cap' : undefined })} sx={{ accentColor: color.green, width: 16, height: 16 }} />
+        Part of Cap &amp; Contracts <Box component="span" sx={{ color: color.muted, fontWeight: 600 }}>(hidden, with its banner, unless that Labs flag is on)</Box>
+      </Box>
+      {canBanner(f) && (
+        <Box component="label" sx={{ display: 'flex', gap: 1.25, alignItems: 'flex-start', cursor: 'pointer', background: color.row, borderRadius: '12px', p: '10px 12px' }}>
+          <Box component="input" type="checkbox" checked={!!f.banner} onChange={e => set({ banner: e.target.checked || undefined })} sx={{ mt: '3px', accentColor: color.green, width: 16, height: 16 }} />
+          <Box>
+            <Box sx={{ fontWeight: 800, fontSize: 13.5 }}>Show a countdown banner on the site</Box>
+            <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 600, mt: '2px' }}>
+              Says “{bannerTemplate(f).start} 3d 4h”{bannerTemplate(f).end ? `, then “${bannerTemplate(f).end} …” once it opens` : ''}. Owners see it at the top of every page.
+            </Box>
+          </Box>
+        </Box>
+      )}
       <TextField size="small" label="Note" multiline minRows={2} value={f.note ?? ''} onChange={e => set({ note: e.target.value || undefined })} />
       <Box sx={{ display: 'flex', gap: 1 }}>
         <Pill size="sm" onClick={() => ok && onSave({ ...f, title: f.title.trim(), endDate: f.endDate && f.endDate > f.date ? f.endDate : undefined })}>Save</Pill>
@@ -59,7 +78,11 @@ function Countdown({ ev, today }: { ev: CalEvent; today: string }) {
 export default function AdminCalendar() {
   const stored = useCalendar();
   const { save, saving, error } = stored;
-  const events = withDraft(stored.events, useDraftStart());
+  const draftAt = useDraftStart();
+  const { hasFlag } = useAuth();
+  const allEvents = withDraft(stored.events, draftAt);
+  // Contract and cap events only show while the Cap & Contracts flag is on (Labs).
+  const events = allEvents.filter(ev => !ev.flag || hasFlag(ev.flag as FlagKey));
   const today = new Date();
   const todayIso = iso(today.getFullYear(), today.getMonth(), today.getDate());
   const [mode, setMode] = useState<'month' | 'list'>('month');
@@ -71,7 +94,20 @@ export default function AdminCalendar() {
   const isNew = editing && !events.some(x => x.id === editing.id);
 
   const sorted = [...events].sort((a, b) => a.date.localeCompare(b.date) || (a.time ?? '').localeCompare(b.time ?? ''));
-  const commit = (next: CalEvent[], after?: () => void) => save(next, { onSuccess: after });
+  const banners = useContent<Banner>('banners', []);
+  const qc = useQueryClient();
+  const refreshBanners = (list: CalEvent[]) => { void syncBanners(withDraft(list, draftAt), banners.items).then(n => { if (n) void qc.invalidateQueries({ queryKey: ['content', 'banners'] }); }).catch(() => undefined); };
+  const commit = (next: CalEvent[], after?: () => void) => save(next, { onSuccess: () => { refreshBanners(next); after?.(); } });
+  // Keep the site banners in step with the calendar when the page opens (the starting list is not saved until an edit).
+  const tried = useRef('');
+  useEffect(() => {
+    if (banners.isLoading) return;
+    const sig = JSON.stringify(desiredBanners(allEvents)) + banners.items.length;
+    if (tried.current === sig) return;
+    tried.current = sig;
+    refreshBanners(stored.events);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [banners.isLoading, banners.items, stored.events, draftAt]);
   const upsert = (ev: CalEvent) => { commit(stored.events.some(x => x.id === ev.id) ? stored.events.map(x => (x.id === ev.id ? ev : x)) : [...stored.events, ev], () => setEditing(null)); };
   const toggle = (ev: CalEvent) => commit(stored.events.map(x => (x.id === ev.id ? { ...x, done: !x.done } : x)));
   const shift = (n: number) => setView(v => { const d = new Date(v.y, v.m + n, 1); return { y: d.getFullYear(), m: d.getMonth() }; });

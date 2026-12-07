@@ -44,7 +44,7 @@ function Ruling({ outcome, leagueVote, turnout }: { outcome: Outcome; leagueVote
     <Box sx={{ mb: 1.5, p: '12px 14px', borderRadius: '14px', border: `2px solid ${outcome.result === 'passed' ? color.gold : color.line}`, background: 'rgba(255,255,255,0.04)' }}>
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 0.5 }}><Tag tone={t.tone}>Ruling</Tag><Box sx={{ fontFamily: font.display, fontSize: 22 }}>{t.title}</Box></Box>
       <Box sx={{ fontSize: 13, lineHeight: 1.5 }}>{detail}</Box>
-      {outcome.result === 'passed' && <Box sx={{ fontSize: 12, color: color.muted, mt: 0.5 }}>Takes effect next season unless the proposal said otherwise, and goes in the Charter change log.</Box>}
+      {outcome.result === 'passed' && <Box sx={{ fontSize: 12, color: color.muted, mt: 0.5 }}>Takes effect next season unless the proposal said otherwise.</Box>}
     </Box>
   );
 }

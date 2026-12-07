@@ -29,6 +29,9 @@ const Login = lazy(() => import('./pages/Login'));
 const SignUp = lazy(() => import('./pages/SignUp'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
+const LeagueCap = lazy(() => import('./pages/LeagueCap'));
+const Restructure = lazy(() => import('./pages/Restructure'));
+const TradeBuilder = lazy(() => import('./pages/TradeBuilder'));
 const Trades = lazy(() => import('./pages/cap/Trades'));
 const Negotiation = lazy(() => import('./pages/cap/Negotiation'));
 const ContractView = lazy(() => import('./pages/cap/ContractView'));
@@ -86,6 +89,9 @@ export default function App() {
         <Route path="history" element={<History />} />
         <Route path="contracts" element={<ProtectedRoute requireMember requireFlag="cap" />}>
           <Route index element={<Contracts />} />
+          <Route path="league" element={<LeagueCap />} />
+          <Route path="restructure" element={<Restructure />} />
+          <Route path="trades" element={<TradeBuilder />} />
           <Route path=":playerId" element={<ContractNegotiation />} />
         </Route>
         <Route path="legal" element={<Legal />} />

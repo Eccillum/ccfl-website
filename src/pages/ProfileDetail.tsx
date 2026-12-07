@@ -79,8 +79,15 @@ export default function ProfileDetail() {
   const trophies: [number, number, number] = [1, 2, 3].map(n => seasonsFor.filter(x => place(x.season) === n).length) as [number, number, number];
   const history: HistoryRow[] = [...seasonsFor].reverse().map(x => {
     const made = po.some(g => g.season === x.season) || (x.season === season && (playoffPicture(x.teams).info.get(team.id)?.playoff ?? false));
-    const p = place(x.season);
-    return { season: x.season, team: x.team, playoffs: made, finish: p ? ordinal(p) : made ? 'Playoffs' : null };
+    let p = place(x.season);
+    // Finished seasons: anyone the bracket didn't place is ranked after the placed teams by regular-season standing.
+    const placed = league?.finishes.get(x.season);
+    if (!p && x.season !== season && placed && placed.size > 0) {
+      const rest = sortedStandings(x.teams).filter(t => !placed.has(t.id));
+      const at = rest.findIndex(t => t.id === team.id);
+      if (at >= 0) p = Math.max(...placed.values()) + at + 1;
+    }
+    return { season: x.season, team: x.team, playoffs: made, finish: p ? ordinal(p) : x.season === season ? 'TBD' : made ? 'Playoffs' : null };
   });
   // Bank: placement prizes + weekly high-score money - entry fees, per season.
   const bankOf = (id: string, seasonsIn: string[]) =>
@@ -143,7 +150,7 @@ export default function ProfileDetail() {
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5, mt: 1.5, alignItems: 'start' }}>
           <Box sx={inner}>
             <FeatureCard title="Biggest blowout" sub={blowout ? `${blowout.season} VS ${vsName(blowout.opp)}` : 'YEAR VS —'} value={blowout ? `+${fmt(blowout.pts - blowout.oppPts)}` : null} rank={rankOf(team.id, metric(id => { const b = best(gamesOf(id), g => g.pts - g.oppPts); return b ? b.pts - b.oppPts : undefined; }))} />
-            <FeatureCard title="Highest combined score" sub={combined ? `${team.short} · ${vsName(combined.opp)}` : 'TEAM — · TEAM —'} value={combined ? fmt(combined.pts + combined.oppPts) : null} rank={rankOf(team.id, metric(id => { const b = best(gamesOf(id), g => g.pts + g.oppPts); return b ? b.pts + b.oppPts : undefined; }))} />
+            <FeatureCard title="Highest combined score" sub={combined ? `${combined.season} VS ${vsName(combined.opp)}` : 'YEAR VS —'} value={combined ? fmt(combined.pts + combined.oppPts) : null} rank={rankOf(team.id, metric(id => { const b = best(gamesOf(id), g => g.pts + g.oppPts); return b ? b.pts + b.oppPts : undefined; }))} />
           </Box>
           <BankCard bars rows title="Career bank" sub="Profit since 2023" bank={ready ? careerBank : undefined} rank={ready ? rankOf(team.id, nets(seasonsOf)) : undefined} />
         </Box>

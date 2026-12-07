@@ -1,3 +1,4 @@
+import CapNav from '../features/cap/CapNav';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import MenuItem from '@mui/material/MenuItem';
@@ -79,6 +80,7 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
         <TeamAvatar team={t.team} size={64} />
         <DisplayTitle accent="green" size={52} sx={{ m: 0 }}>{t.team.name}</DisplayTitle>
       </Box>
+      <CapNav />
       {moved && <Box sx={{ mb: 2 }}><ErrorState title="Check your team link" error="The Sleeper owner of this team doesn't match your linked account. Ask the commissioner to relink it." /></Box>}
       <Box sx={capGrid()}>
         <CapStat label="Salary cap" value={formatMoney(config.cap)} />

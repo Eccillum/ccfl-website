@@ -58,13 +58,13 @@ service cloud.firestore {
     }
 
     // Cap tool (commissioner only for now; manager read access comes with the manager tool).
-    // Managers read the settings and only their own team's contracts; only commissioners write.
+    // Managers read the settings and every team's contracts (the league cap page and trade builder need them); only commissioners write.
     match /capConfig/{docId} {
       allow read: if isCommissioner() || hasFlag('cap');
       allow write: if isCommissioner();
     }
     match /capContracts/{playerId} {
-      allow read: if isCommissioner() || (hasFlag('cap') && resource.data.rosterId == myRosterId());
+      allow read: if isCommissioner() || hasFlag('cap');
       allow write: if isCommissioner();
     }
 
@@ -192,6 +192,17 @@ service cloud.firestore {
         && (!('note' in request.resource.data) || (request.resource.data.note is string && request.resource.data.note.size() < 1000))
         && request.resource.data.keys().hasOnly(['username', 'email', 'displayName', 'note', 'status', 'createdAt']);
       allow read, update, delete: if isCommissioner();
+    }
+
+    // First names shown on manager profiles: public to read. A manager sets their own team's; the commissioner sets any.
+    match /managerNames/{rosterId} {
+      allow read: if true;
+      allow delete: if isCommissioner();
+      allow create, update: if (isCommissioner() || (isManager() && string(myRosterId()) == rosterId))
+        && request.resource.data.keys().hasOnly(['firstName'])
+        && request.resource.data.firstName is string
+        && request.resource.data.firstName.size() > 0
+        && request.resource.data.firstName.size() <= 30;
     }
 
     match /approvedUsers/{userEmail} {

@@ -28,5 +28,7 @@ export const sleeperApi = {
   drafts: (id: string, signal?: AbortSignal) => sleeperGet<SleeperDraft[]>(`/league/${id}/drafts`, signal),
   draftPicks: (draftId: string, signal?: AbortSignal) =>
     sleeperGet<SleeperDraftPick[]>(`/draft/${draftId}/picks`, signal),
+  tradedPicks: (id: string, signal?: AbortSignal) =>
+    sleeperGet<{ season: string; round: number; roster_id: number; owner_id: number }[]>(`/league/${id}/traded_picks`, signal),
   players: (signal?: AbortSignal) => sleeperGet<Record<string, SleeperPlayer>>('/players/nfl', signal),
 };

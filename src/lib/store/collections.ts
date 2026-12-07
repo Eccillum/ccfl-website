@@ -94,7 +94,20 @@ export async function approveSignupRequest(request: SignupRequest, role: Role = 
     approvedAt: serverTimestamp(),
     ...(link ?? {}),
   });
+  if (link && request.displayName?.trim()) await setManagerFirstName(link.rosterId, request.displayName);
   await updateDoc(doc(requireDb(), 'signupRequests', request.id), { status: 'approved' });
+}
+
+/** Public first names by roster id, shown on manager profiles. */
+export async function getManagerNames(): Promise<Map<number, string>> {
+  const snap = await getDocs(collection(requireDb(), 'managerNames'));
+  return new Map(snap.docs.flatMap(d => (typeof d.data().firstName === 'string' ? [[Number(d.id), d.data().firstName as string] as [number, string]] : [])));
+}
+
+export async function setManagerFirstName(rosterId: number, firstName: string) {
+  const name = firstName.trim().slice(0, 30);
+  if (!name) return;
+  await setDoc(doc(requireDb(), 'managerNames', String(rosterId)), { firstName: name });
 }
 
 export async function rejectSignupRequest(id: string) {
@@ -112,7 +125,12 @@ export async function setUserTeam(email: string, link: TeamLink | null, create?:
   const ref = doc(requireDb(), 'approvedUsers', email.toLowerCase());
   const fields = link ? { ...link } : { sleeperUserId: deleteField(), sleeperUsername: deleteField(), rosterId: deleteField() };
   // `create` lets a commissioner who has no approved-user record yet (they sign in via the config list) link a team to themselves.
+  const before = (await getDoc(ref)).data() as ApprovedUser | undefined;
   await setDoc(ref, { ...(create ? { email: email.toLowerCase(), ...create } : {}), ...fields }, { merge: true });
+  // The first name they gave when they asked for access follows them onto the team page; a team they leave loses it.
+  if (typeof before?.rosterId === 'number' && before.rosterId !== link?.rosterId) await deleteDoc(doc(requireDb(), 'managerNames', String(before.rosterId)));
+  const name = before?.displayName ?? create?.displayName;
+  if (link && name?.trim()) await setManagerFirstName(link.rosterId, name.split(' ')[0]);
 }
 
 /** Edit everything editable on an approved account in one write. The email is the record's id, so it can't change. */
@@ -123,6 +141,7 @@ export async function updateApprovedUser(email: string, edit: { displayName: str
     role: edit.role,
     ...(edit.link ?? { sleeperUserId: deleteField(), sleeperUsername: deleteField(), rosterId: deleteField() }),
   });
+  if (edit.link && name) await setManagerFirstName(edit.link.rosterId, name);
 }
 
 export async function removeApprovedUser(email: string) {

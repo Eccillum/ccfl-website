@@ -29,7 +29,8 @@ export default function LinkDiscord() {
   const showCode = fresh && left > 0;
 
   // Once linked there is nothing left to do here (unlink is /unlink in Discord), so the card goes away.
-  if (!isFirebaseConfigured || status.data?.linked) return null;
+  // Wait for the answer first, otherwise the card flashes up for people who are already linked.
+  if (!isFirebaseConfigured || status.isPending || status.data?.linked) return null;
   return (
     <Card tone="card2" flat sx={{ mt: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, flexWrap: 'wrap' }}>

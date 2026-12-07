@@ -158,6 +158,8 @@ export type Contract = {
   guaranteed: number;
   /** Present on rookie-scale contracts. */
   rookie?: RookieInfo;
+  /** Restructures already done: `bonus` dollars of that season's salary were turned into a bonus spread over the seasons left. */
+  restructures?: Array<{ season: number; bonus: number }>;
   /** 'opening' = set by the opening-salary calculator (safe to re-price); anything else was entered by hand. */
   source?: 'opening' | 'manual';
 };
@@ -169,11 +171,48 @@ export type RosterSlot = 'starter' | 'bench' | 'ir' | 'taxi';
 
 export const yearsLeft = (c: Contract, season: number) => Math.max(0, c.startSeason + c.years - season);
 
-/** Flat yearly salary. Restructures (bonus proration) will replace this with per-year rows. */
+/** Flat yearly salary before any restructure. */
 export const annualSalary = (c: Contract) => (c.years > 0 ? Math.round(c.total / c.years) : 0);
 
+/** Most of a season's salary that can be turned into bonus in one restructure. */
+export const RESTRUCTURE_MAX_SHARE = 0.5;
+
+const seasonsFrom = (c: Contract, from: number) => c.startSeason + c.years - from;
+
+/** Salary-plus-bonus-share a contract carries in a season, with its restructures applied. */
+export function salaryInSeason(c: Contract, season: number): number {
+  let v = annualSalary(c);
+  for (const r of c.restructures ?? []) {
+    const n = seasonsFrom(c, r.season);
+    const share = n > 0 ? Math.round(r.bonus / n) : 0;
+    if (season === r.season) v += share - r.bonus;
+    else if (season > r.season && season < r.season + n) v += share;
+  }
+  return v;
+}
+
+/** Bonus money not yet charged to the cap after `season` has been paid for. Stays on the books if he is cut or traded. */
+export function unamortizedBonus(c: Contract, season: number): number {
+  let total = 0;
+  for (const r of c.restructures ?? []) {
+    const n = seasonsFrom(c, r.season);
+    const left = r.season + n - season;
+    if (n > 0 && season >= r.season && left > 0) total += Math.round((r.bonus * left) / n);
+  }
+  return total;
+}
+
+/** One restructure per player per season, and only with two or more seasons left. */
+export const canRestructure = (c: Contract, season: number) =>
+  yearsLeft(c, season) >= 2 && !(c.restructures ?? []).some(r => r.season === season);
+
+export const maxRestructureBonus = (c: Contract, season: number) => Math.floor(salaryInSeason(c, season) * RESTRUCTURE_MAX_SHARE);
+
+/** Apply a restructure: this season's cap hit falls by bonus x (1 - 1/seasons left); later seasons rise by bonus / seasons left. */
+export const restructured = (c: Contract, season: number, bonus: number): Contract => ({ ...c, restructures: [...(c.restructures ?? []), { season, bonus }] });
+
 export function capHit(c: Contract, status: PlayerStatus, cfg: CapConfig): number {
-  const base = annualSalary(c);
+  const base = salaryInSeason(c, Number(cfg.season));
   switch (status) {
     case 'retired': return 0;
     case 'taxi': return cfg.taxiCapHit;
@@ -205,7 +244,7 @@ export function guaranteedRemaining(c: Contract, season: number): number {
 export const cutPlayer = (c: Contract, season: number): DeadMoney => ({
   rosterId: c.rosterId,
   season,
-  amount: guaranteedRemaining(c, season),
+  amount: guaranteedRemaining(c, season) + unamortizedBonus(c, season),
   sourcePlayerId: c.playerId,
 });
 

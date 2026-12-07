@@ -12,7 +12,7 @@ export default function SignUp() {
   const { user } = useAuth();
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState(user?.email ?? '');
-  const [displayName, setDisplayName] = useState(user?.displayName ?? '');
+  const [displayName, setDisplayName] = useState((user?.displayName ?? '').split(' ')[0]);
   const [note, setNote] = useState('');
 
   const request = useMutation({ mutationFn: submitSignupRequest });
@@ -36,7 +36,7 @@ export default function SignUp() {
           <Box component="form" onSubmit={onSubmit} sx={{ display: 'grid', gap: 2 }}>
             <TextField label="Sleeper username" value={username} onChange={e => setUsername(e.target.value)} required />
             <TextField label="Google email" type="email" value={email} onChange={e => setEmail(e.target.value)} required />
-            <TextField label="Display name" value={displayName} onChange={e => setDisplayName(e.target.value)} />
+            <TextField label="First name" value={displayName} onChange={e => setDisplayName(e.target.value)} required helperText="Shown on your manager profile." slotProps={{ htmlInput: { maxLength: 30 } }} />
             <TextField label="Note to the commissioner" value={note} onChange={e => setNote(e.target.value)} multiline minRows={3} />
             {!isFirebaseConfigured && <ErrorState title="Requests are unavailable" error="Firebase isn't configured for this deployment." />}
             {request.error && <ErrorState error={request.error} title="Couldn't send request" />}

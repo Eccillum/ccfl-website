@@ -30,7 +30,7 @@ export default function EditUserDialog({ user, teams, isMe, saving, error, onSav
           <Box sx={{ fontSize: 14, overflowWrap: 'anywhere' }}>{user.email}</Box>
           <Box sx={{ fontSize: 11, color: color.muted }}>The sign-in email can&apos;t be changed. Remove the member and approve a new request to use a different one.{joined ? ` Joined ${joined.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}.` : ''}</Box>
         </Box>
-        <TextField size="small" label="Display name" value={displayName} onChange={e => setDisplayName(e.target.value)} disabled={saving} />
+        <TextField size="small" label="First name" value={displayName} onChange={e => setDisplayName(e.target.value)} disabled={saving} />
         <TextField select size="small" label="Team" value={rosterId} onChange={e => setRosterId(e.target.value === '' ? '' : Number(e.target.value))} disabled={saving} helperText="The only team they can manage on Contracts.">
           <MenuItem value="">Not linked</MenuItem>
           {teams.map(t => <MenuItem key={t.rosterId} value={t.rosterId}>{t.name}{t.user?.username ? ` (@${t.user.username})` : ''}</MenuItem>)}

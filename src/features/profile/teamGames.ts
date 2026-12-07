@@ -49,8 +49,8 @@ export function buildLeagueGames(seasons: SeasonInput[]): LeagueGames {
       if (m.w == null || m.l == null) continue;
       const w = idOf.get(m.w);
       const l = idOf.get(m.l);
-      if (m.p === 1) { if (w) place.set(w, 1); if (l) place.set(l, 2); }
-      if (m.p === 3 && w) place.set(w, 3);
+      // Sleeper's `p` is the place the winner takes; the loser takes the next one (1st/2nd, 3rd/4th, 5th/6th ...).
+      if (typeof m.p === 'number') { if (w) place.set(w, m.p); if (l) place.set(l, m.p + 1); }
     }
     finishes.set(season, place);
     const ap = new Map<string, { w: number; l: number }>();

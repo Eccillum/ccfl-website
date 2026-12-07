@@ -1,4 +1,6 @@
 import { isActive } from '../presence/store';
+import { useAuth } from '../../auth/AuthContext';
+import { useManagerName } from './useManagerName';
 import { useOwnerPresence } from '../presence/useOwnerPresence';
 import { useState, type ReactNode } from 'react';
 import Box from '@mui/material/Box';
@@ -60,9 +62,9 @@ export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string
           aria-label={t.name}
           aria-current={t.id === activeId ? 'page' : undefined}
           title={t.name}
-          sx={{ borderRadius: '50%', p: '3px', border: t.id === activeId ? outline : '2.5px solid transparent', display: 'block', opacity: t.id === activeId ? 1 : 0.85, '&:hover': { opacity: 1 } }}
+          sx={{ borderRadius: largeAvatar(t.avatarUrl) !== t.avatarUrl ? '50%' : '14px', p: '3px', border: t.id === activeId ? outline : '2.5px solid transparent', display: 'block', opacity: t.id === activeId ? 1 : 0.85, '&:hover': { opacity: 1 } }}
         >
-          <TeamAvatar team={t} size={38} radius="50%" />
+          <TeamAvatar team={t} size={38} crop />
         </Box>
       ))}
     </Box>
@@ -72,6 +74,30 @@ export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string
 type Action = { label: string; icon: IconName; to?: string; modal?: 'shelf' | 'medals'; scroll?: string };
 
 const tileSx = { textAlign: 'center', cursor: 'pointer', background: 'none', border: 0, p: 0, color: 'inherit', font: 'inherit', display: 'block', '&:hover .tile': { background: color.cream, '& svg': { stroke: color.ground } } } as const;
+
+/** First name under the portrait. The manager sees an inline box to add or change their own. */
+function FirstName({ rosterId }: { rosterId: number }) {
+  const { team: mine } = useAuth();
+  const { name, save } = useManagerName(rosterId);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const own = mine?.rosterId === rosterId;
+  if (editing) {
+    return (
+      <Box component="form" onSubmit={e => { e.preventDefault(); if (draft.trim()) save.mutate(draft, { onSuccess: () => setEditing(false) }); }} sx={{ mt: 1.5, display: 'flex', gap: 0.75, justifyContent: 'center' }}>
+        <Box component="input" autoFocus value={draft} maxLength={30} onChange={e => setDraft(e.target.value)} placeholder="First name" aria-label="Your first name" sx={{ minWidth: 0, width: '100%', font: 'inherit', fontWeight: 800, textAlign: 'center', background: color.card2, color: color.cream, border: `2px solid ${color.line}`, borderRadius: '10px', px: 1, py: 0.5 }} />
+        <Pill size="sm" variant="primary" type="submit" disabled={save.isPending || !draft.trim()}>Save</Pill>
+      </Box>
+    );
+  }
+  if (!name && !own) return null;
+  return (
+    <Box sx={{ mt: 1.5, textAlign: 'center', fontFamily: font.display, fontSize: { xs: 17, md: 22 }, letterSpacing: '0.04em', textTransform: 'uppercase', lineHeight: 1.1 }}>
+      {name ?? <Box component="button" type="button" onClick={() => { setDraft(''); setEditing(true); }} sx={{ all: 'unset', cursor: 'pointer', color: color.gold, fontSize: 13, fontWeight: 800, textDecoration: 'underline' }}>Add your first name</Box>}
+      {name && own && <Box component="button" type="button" aria-label="Change your first name" onClick={() => { setDraft(name); setEditing(true); }} sx={{ all: 'unset', cursor: 'pointer', ml: 1, fontSize: 12, color: color.muted, fontFamily: 'inherit', textDecoration: 'underline' }}>edit</Box>}
+    </Box>
+  );
+}
 
 export function ProfileHeader({ team }: { team: Team }) {
   const owner = useOwnerPresence(team.rosterId);
@@ -98,9 +124,12 @@ export function ProfileHeader({ team }: { team: Team }) {
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 3 }, pb: 1 }}>
       {/* Full portrait where we have one; a silhouette otherwise. */}
-      <Box sx={{ flex: 'none', position: 'relative', width: { xs: 104, sm: 150, md: 190 } }}>
+      <Box sx={{ flex: 'none', width: { xs: 104, sm: 150, md: 190 } }}>
+        <Box sx={{ position: 'relative' }}>
         <Box aria-hidden sx={{ width: '100%', aspectRatio: '1', borderRadius: { xs: '22px', md: '34px' }, background: color.card2, border: `4px solid ${color.cream}`, boxShadow: `5px 5px 0 ${color.black}`, overflow: 'hidden', position: 'relative' }}>
-          {portrait ? <Box component="img" src={portrait} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : (
+          {portrait && portrait !== team.avatarUrl ? <Box component="img" src={portrait} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : team.avatarUrl ? (
+            <Box component="img" src={team.avatarUrl} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transform: 'scale(1.3)' }} />
+          ) : (
             <>
               <Box sx={{ position: 'absolute', left: '50%', top: '20%', width: '34%', height: '34%', transform: 'translateX(-50%)', borderRadius: '50%', background: color.line }} />
               <Box sx={{ position: 'absolute', left: '50%', top: '60%', width: '74%', height: '70%', transform: 'translateX(-50%)', borderRadius: '50% 50% 0 0', background: color.line }} />
@@ -115,6 +144,8 @@ export function ProfileHeader({ team }: { team: Team }) {
             sx={{ position: 'absolute', right: { xs: -6, md: -8 }, bottom: { xs: -6, md: -8 }, width: { xs: 22, md: 28 }, height: { xs: 22, md: 28 }, borderRadius: '50%', boxSizing: 'border-box', background: online ? color.green : color.card2, border: `4px solid ${color.shell}`, outline: online ? 'none' : `3px solid ${color.muted}`, outlineOffset: -7, boxShadow: online ? `0 0 0 3px ${color.green}55` : 'none' }}
           />
         )}
+        </Box>
+        <FirstName rosterId={team.rosterId} />
       </Box>
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: { xs: 1.5, md: 2 } }}>
         <Box component="h1" sx={{ m: 0, pb: 1.25, borderBottom: `4px solid ${color.line}`, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 28, sm: 40, md: 56 }, letterSpacing: '0.02em', textTransform: 'uppercase', lineHeight: 1.05, overflowWrap: 'anywhere' }}>

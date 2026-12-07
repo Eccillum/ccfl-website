@@ -1,3 +1,4 @@
+import { restructureContract } from './restructure';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { defineSecret } from 'firebase-functions/params';
@@ -22,6 +23,7 @@ export const negotiateOffer = onCall({ secrets: [ANTHROPIC_API_KEY], memory: '25
 export const acceptPlayerCounter = onCall({ memory: '256MiB', timeoutSeconds: 30 }, acceptCounter);
 
 /** Fifth-year option: quote the price, exercise or decline. */
+export const restructurePlayerContract = onCall({ memory: '256MiB', timeoutSeconds: 30 }, restructureContract);
 export const decideFifthYearOption = onCall({ memory: '256MiB', timeoutSeconds: 30 }, decideOption);
 
 /** Commissioner button: rebuild the market snapshot now. */

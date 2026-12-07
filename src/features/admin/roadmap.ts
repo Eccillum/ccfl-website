@@ -17,16 +17,6 @@ export const ROADMAP: RoadmapGroup[] = [
     ],
   },
   {
-    name: 'Decided',
-    items: [
-      { status: 'no', title: 'Rivalry Week: no bonus, fixed pairings', note: 'Week 4 counts in the standings like any other game. Teams cannot join or leave a pairing; a replacement manager inherits the rival.' },
-      { status: 'no', title: 'Headline tags for Discord routing', note: 'Headlines route by category only.' },
-      { status: 'no', title: 'Discord DM reminders', note: 'Not used.' },
-      { status: 'no', title: 'Privacy policy update for the bot', note: 'Not needed for now.' },
-      { status: 'no', title: 'Forum or comments on headlines', note: 'Discord stays the conversation place.' },
-    ],
-  },
-  {
     name: 'Later',
     items: [
       { status: 'later', title: 'Launch Cap & Contracts', note: 'Still behind the Labs flag. Needs a full test with real numbers before owners see it, then a cap explainer in the nav.' },

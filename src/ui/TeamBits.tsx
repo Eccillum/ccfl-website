@@ -7,7 +7,7 @@ import type { Team } from '../lib/league';
 type Identity = Pick<Team, 'name' | 'short' | 'avatarUrl'> & { id?: string };
 
 /** Square illustrated avatar; falls back to the team's initial. */
-export function TeamAvatar({ team, size = 34, radius }: { team: Pick<Identity, 'name' | 'avatarUrl'>; size?: number; radius?: number | string }) {
+export function TeamAvatar({ team, size = 34, radius, crop }: { team: Pick<Identity, 'name' | 'avatarUrl'>; size?: number; radius?: number | string; /** Zoom flat icons so their own rounded edge and shadow are cropped away. */ crop?: boolean }) {
   // A face-only portrait (it has a fuller `-large` twin) is shown as a circle when small.
   const faceOnly = size < 100 && largeAvatar(team.avatarUrl) !== team.avatarUrl;
   const r = faceOnly ? '50%' : radius ?? Math.round(size * 0.22);
@@ -18,6 +18,13 @@ export function TeamAvatar({ team, size = 34, radius }: { team: Pick<Identity, '
         sx={{ width: size, height: size, flex: 'none', display: 'grid', placeItems: 'center', background: color.card2, border: `2px solid ${color.line}`, borderRadius: `${r}px`, fontFamily: font.display, fontSize: size * 0.5 }}
       >
         {team.name.charAt(0).toUpperCase()}
+      </Box>
+    );
+  }
+  if (crop && !faceOnly && size < 100) {
+    return (
+      <Box sx={{ width: size, height: size, flex: 'none', overflow: 'hidden', borderRadius: `${r}px`, display: 'block' }}>
+        <Box component="img" src={team.avatarUrl} alt="" loading="lazy" sx={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover', transform: 'scale(1.3)' }} />
       </Box>
     );
   }

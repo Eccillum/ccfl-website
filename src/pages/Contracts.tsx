@@ -13,6 +13,7 @@ import TeamCapRundown from '../features/cap/TeamCapRundown';
 import PlayerOverview from '../features/cap/PlayerOverview';
 import { useCapLeague, type RosterPlayer } from '../features/cap/useCapLeague';
 import { useMarket } from '../features/cap/useMarket';
+import { useLeaguePicks } from '../features/cap/useTeamPicks';
 import { useCurrentLeague, useLeagueTeams } from '../hooks/useSleeper';
 import { setUserTeam } from '../lib/store/collections';
 import { annualSalary, formatMoney, optionDue, yearsLeft } from '../lib/cap/engine';
@@ -65,6 +66,9 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
   const { isCommissioner } = useAuth();
   const { teams, config, season, isLoading, error } = useCapLeague(rosterId);
   const market = useMarket();
+  const { leagueId } = useCurrentLeague();
+  const leagueTeams = useLeagueTeams(leagueId).data?.teams ?? [];
+  const { picks } = useLeaguePicks(leagueTeams.map(x => x.rosterId));
   const [openId, setOpenId] = useState<string | null>(null);
   if (isLoading || market.isLoading) return <Loading label="Loading your roster" />;
   if (error) return <ErrorState error={error} />;
@@ -89,7 +93,7 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
         <CapStat label="Contracts" value={`${t.withContract} / ${t.players.length}`} sub={`${expiring.length} expiring`} />
       </Box>
       {market.missing && <Box sx={{ mt: 2 }}><EmptyState>Player pricing hasn&apos;t been generated yet, so negotiation isn&apos;t ready.{isCommissioner ? <Box sx={{ mt: 1.5 }}><RefreshMarket /></Box> : null}</EmptyState></Box>}
-      <TeamCapRundown team={t} config={config} season={season} />
+      <TeamCapRundown team={t} config={config} season={season} picks={picks} names={new Map(leagueTeams.map(x => [x.rosterId, x.short]))} />
       {t.withContract === 0 && <Box sx={{ mt: 2 }}><EmptyState>The commissioner hasn&apos;t entered contracts for your roster yet.</EmptyState></Box>}
 
       <SectionTitle>Expiring contracts</SectionTitle>

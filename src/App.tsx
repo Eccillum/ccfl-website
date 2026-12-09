@@ -7,6 +7,7 @@ import { ConfirmProvider } from './ui';
 
 // Pages are code-split; each one is a default export in src/pages.
 import { usePresenceBeat } from './features/presence/usePresenceBeat';
+import { useTrafficCount } from './features/traffic/useTrafficCount';
 const Home = lazy(() => import('./pages/Home'));
 const ProfileDetail = lazy(() => import('./pages/ProfileDetail'));
 const Standings = lazy(() => import('./pages/Standings'));
@@ -69,6 +70,7 @@ function RedirectProfile() {
 
 export default function App() {
   usePresenceBeat(); // covers the admin area too, which sits outside SiteLayout
+  useTrafficCount();
   return (
     <ConfirmProvider>
     <Routes>

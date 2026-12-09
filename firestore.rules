@@ -120,6 +120,18 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['flags', 'updatedAt']);
     }
 
+    // Traffic: anyone may add exactly one view to today's counter (never edit or delete); only the commissioner reads it.
+    match /trafficDaily/{day} {
+      allow read: if isCommissioner();
+      allow create, update: if day.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['day', 'views', 'visitors', 'members', 'paths'])
+        && request.resource.data.day == day
+        && request.resource.data.views - (resource == null ? 0 : resource.data.get('views', 0)) == 1
+        && request.resource.data.visitors - (resource == null ? 0 : resource.data.get('visitors', 0)) in [0, 1]
+        && request.resource.data.members - (resource == null ? 0 : resource.data.get('members', 0)) in [0, 1]
+        && request.resource.data.paths.size() <= 150;
+    }
+
     // Presence: a member refreshes only their own heartbeat; the commissioner reads them all.
     match /presence/{userEmail} {
       allow read: if isCommissioner();

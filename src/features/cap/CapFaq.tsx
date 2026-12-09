@@ -13,7 +13,7 @@ const FAQ: Array<{ q: string; a: string[] }> = [
   {
     q: 'What is a cap hit?',
     a: [
-      'Usually a player’s yearly salary. It changes with his roster spot: a player in one of your three Sleeper IR slots counts at 75%, and a rookie on your taxi squad counts a flat $250K.',
+      'Usually a player’s yearly salary. It changes with his roster spot: a player in one of your three Sleeper IR slots counts at 75%, and a rookie on your taxi squad counts a flat $500K.',
       'Relief follows the Sleeper slot, not the NFL injury label, so an injured player left on your bench still counts in full.',
     ],
   },
@@ -21,15 +21,15 @@ const FAQ: Array<{ q: string; a: string[] }> = [
     q: 'How were my players’ salaries set?',
     a: [
       'Rosters carried over, and every player was priced once from his last three seasons of results: 50% for the most recent, 30% for the one before and 20% for the one before that. A single big year is pulled back toward his other seasons.',
-      'Players are ranked within their position, and the rank maps onto that position’s salary scale. Veterans got 2-year deals.',
+      'Players are ranked within their position, and the rank maps onto that position’s salary scale. Veterans got 1-year deals that start in 2027, so none of them count against the 2026 cap. Everyone on one is up for a new contract during 2027.',
     ],
   },
   {
     q: 'How do rookie contracts work?',
     a: [
       'Rookies are paid by draft slot, set by round and pick like the NFL’s wage scale. The first pick of a round earns the most and the last pick the least. Every pick from round 4 on is paid the same as round 4.',
-      'Rookie deals run 4 years. First-round picks also get a fifth-year option, decided in the final year, and priced at the average of the top salaries at their position.',
-      'A rookie on your taxi squad counts $250K. Move him to the active roster and he counts his full slot salary. He can’t go back to taxi.',
+      'Rookie deals run 4 years. First-round picks also get a fifth-year option, decided in the final year, and priced at the average of the 3rd to 12th highest salaries at their position.',
+      'A rookie on your taxi squad counts $500K. Move him to the active roster and he counts his full slot salary. He can’t go back to taxi.',
     ],
   },
   {

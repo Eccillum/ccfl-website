@@ -22,6 +22,7 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
     cap: String(initial.cap / M),
     minSalary: String(initial.minSalary / M),
     taxi: String(initial.taxiCapHit / M),
+    step: String(initial.salaryStep / M),
     ir: String(initial.irShare * 100),
     susSeason: String(initial.suspensionSeasonEndingShare * 100),
     susFull: String(initial.suspensionFullSeasonShare * 100),
@@ -34,7 +35,9 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
     curve: String(initial.opening.curve),
     spikeRatio: String(initial.opening.spikeRatio),
     spikeDiscount: String(initial.opening.spikeDiscount * 100),
+    fullGames: String(initial.opening.fullWeightGames),
     openYears: String(initial.opening.years),
+    openStart: String(initial.opening.startSeason),
     openGuar: String(initial.opening.guaranteedShare * 100),
     nWeights: [initial.negotiation.weights.production, initial.negotiation.weights.situation, initial.negotiation.weights.role, initial.negotiation.weights.ageInjury, initial.negotiation.weights.capLoyalty].map(w => String(Math.round(w * 100))),
     guaranteeBonus: String(initial.negotiation.guaranteeBonus * 100),
@@ -54,7 +57,8 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
     aiEnabled: initial.ai.enabled,
     aiMax: String(initial.ai.maxCallsPerDay),
     rookieYears: String(initial.rookie.years),
-    optionTopN: String(initial.rookie.optionTopN),
+    optionFrom: String(initial.rookie.optionFromRank),
+    optionTo: String(initial.rookie.optionToRank),
     rookieScale: initial.rookie.slotScale.map(s => ({ first: String(s.first / M), last: String(s.last / M) })),
     rookieGuar: initial.rookie.guaranteedShare.map(g => String(g * 100)),
     scale: Object.fromEntries(POSITIONS.map(p => [p, { top: String(initial.salaryScale[p].top / M), floor: String(initial.salaryScale[p].floor / M) }])),
@@ -66,6 +70,7 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
     cap: Math.round(num(f.cap) * M),
     minSalary: Math.round(num(f.minSalary) * M),
     taxiCapHit: Math.round(num(f.taxi) * M),
+    salaryStep: Math.round(num(f.step) * M),
     irShare: num(f.ir) / 100,
     suspensionSeasonEndingShare: num(f.susSeason) / 100,
     suspensionFullSeasonShare: num(f.susFull) / 100,
@@ -79,7 +84,9 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
       curve: num(f.curve),
       spikeRatio: num(f.spikeRatio),
       spikeDiscount: num(f.spikeDiscount) / 100,
+      fullWeightGames: num(f.fullGames),
       years: num(f.openYears),
+      startSeason: num(f.openStart),
       guaranteedShare: num(f.openGuar) / 100,
     },
     ai: { model: f.aiModel.trim(), enabled: f.aiEnabled, maxCallsPerDay: num(f.aiMax) },
@@ -99,13 +106,14 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
     rookie: {
       ...initial.rookie,
       years: num(f.rookieYears),
-      optionTopN: num(f.optionTopN),
+      optionFromRank: num(f.optionFrom),
+      optionToRank: num(f.optionTo),
       slotScale: f.rookieScale.map(s => ({ first: Math.round(num(s.first) * M), last: Math.round(num(s.last) * M) })),
       guaranteedShare: f.rookieGuar.map(g => num(g) / 100),
     },
     salaryScale: Object.fromEntries(POSITIONS.map(p => [p, { top: Math.round(num(f.scale[p].top) * M), floor: Math.round(num(f.scale[p].floor) * M) }])) as CapConfig['salaryScale'],
   };
-  const values = [next.cap, next.minSalary, next.taxiCapHit, next.irShare, next.suspensionSeasonEndingShare, next.suspensionFullSeasonShare, next.maxYears, next.maxCounters, next.insultRatio, ...next.slotSalaries, ...next.opening.weights, ...Object.values(next.opening.depth), next.opening.curve, next.opening.spikeRatio, next.opening.spikeDiscount, next.opening.years, next.opening.guaranteedShare, next.rookie.years, next.rookie.optionTopN, ...next.rookie.slotScale.flatMap(s => [s.first, s.last]), ...next.rookie.guaranteedShare, ...POSITIONS.flatMap(p => [next.salaryScale[p].top, next.salaryScale[p].floor])];
+  const values = [next.cap, next.minSalary, next.taxiCapHit, Math.max(next.salaryStep, 0) || NaN, next.irShare, next.suspensionSeasonEndingShare, next.suspensionFullSeasonShare, next.maxYears, next.maxCounters, next.insultRatio, ...next.slotSalaries, ...next.opening.weights, ...Object.values(next.opening.depth), next.opening.curve, next.opening.spikeRatio, next.opening.spikeDiscount, next.opening.fullWeightGames, next.opening.years, next.opening.startSeason, next.opening.guaranteedShare, next.rookie.years, next.rookie.optionFromRank, next.rookie.optionToRank, ...next.rookie.slotScale.flatMap(s => [s.first, s.last]), ...next.rookie.guaranteedShare, ...POSITIONS.flatMap(p => [next.salaryScale[p].top, next.salaryScale[p].floor])];
   const nv = next.negotiation;
   const weightSum = f.nWeights.reduce((a, w) => a + num(w), 0);
   const negNums = [...Object.values(nv.weights), nv.guaranteeBonus, nv.guaranteeBonusRange.min, nv.guaranteeBonusRange.max, nv.lengthPenalty, nv.maxDiscount, nv.closeRatio, nv.closeBump, nv.patience.min, nv.patience.max, nv.patience.insult, nv.patience.counter, nv.counterBase, nv.counterPerWillingness, next.ai.maxCallsPerDay];
@@ -122,6 +130,7 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
         <Field label="Salary cap ($M)" value={f.cap} onChange={cap => set({ cap })} />
         <Field label="Minimum salary ($M)" value={f.minSalary} onChange={minSalary => set({ minSalary })} />
         <Field label="Taxi cap hit ($M)" value={f.taxi} onChange={taxi => set({ taxi })} />
+        <Field label="Round salaries to ($M)" value={f.step} onChange={step => set({ step })} hint="0.1 = nearest $100K" />
         <Field label="Max contract years" value={f.maxYears} onChange={maxYears => set({ maxYears })} />
         <Field label="IR cap hit (%)" value={f.ir} onChange={ir => set({ ir })} hint="Share that still counts" />
         <Field label="Suspension: season-ending (%)" value={f.susSeason} onChange={susSeason => set({ susSeason })} />
@@ -154,7 +163,9 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
         <Field label="Curve" value={f.curve} onChange={curve => set({ curve })} hint="1 = straight line" />
         <Field label="Spike ratio" value={f.spikeRatio} onChange={spikeRatio => set({ spikeRatio })} hint="x his other seasons" />
         <Field label="Spike discount (%)" value={f.spikeDiscount} onChange={spikeDiscount => set({ spikeDiscount })} />
+        <Field label="Games for a full-weight season" value={f.fullGames} onChange={fullGames => set({ fullGames })} hint="Fewer games count in proportion" />
         <Field label="Opening contract years" value={f.openYears} onChange={openYears => set({ openYears })} />
+        <Field label="Opening deals start in" value={f.openStart} onChange={openStart => set({ openStart })} hint="Season, e.g. 2027" />
         <Field label="Guaranteed (%)" value={f.openGuar} onChange={openGuar => set({ openGuar })} hint="Of opening total" />
         {POSITIONS.map(p => <Field key={p} label={`${p} depth`} value={f.depth[p]} onChange={v => set({ depth: { ...f.depth, [p]: v } })} />)}
       </Card>
@@ -191,7 +202,7 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
       </Card>
 
       <Box sx={{ fontFamily: font.display, fontSize: 22, mt: 2.5, mb: 0.5 }}>ROOKIE SCALE ($M)</Box>
-      <Box sx={{ color: color.muted, fontSize: 13, mb: 1 }}>Salary for the first and last pick of each round; picks in between step down evenly. First-round picks get a fifth-year option priced at the average of the top salaries at their position.</Box>
+      <Box sx={{ color: color.muted, fontSize: 13, mb: 1 }}>Salary for the first and last pick of each round; picks in between step down evenly. First-round picks get a fifth-year option priced at the average of the 3rd to 12th highest salaries at their position.</Box>
       <Card sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, gap: 1.75 }}>
         {f.rookieScale.map((s, i) => (
           <Box key={i} sx={{ display: 'grid', gap: 1 }}>
@@ -201,7 +212,8 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
           </Box>
         ))}
         <Field label="Rookie deal years" value={f.rookieYears} onChange={rookieYears => set({ rookieYears })} />
-        <Field label="Option: top salaries averaged" value={f.optionTopN} onChange={optionTopN => set({ optionTopN })} />
+        <Field label="Option: first salary rank averaged" value={f.optionFrom} onChange={optionFrom => set({ optionFrom })} />
+        <Field label="Option: last salary rank averaged" value={f.optionTo} onChange={optionTo => set({ optionTo })} />
       </Card>
 
       <Box sx={{ mt: 2.5, display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>

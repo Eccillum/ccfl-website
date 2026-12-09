@@ -235,7 +235,7 @@ function FifthYearOption({ playerId, years }: { playerId: string; years: number 
       <Card sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
         <Box sx={{ flex: '1 1 240px' }}>
           <Box sx={{ fontFamily: font.display, fontSize: 24 }}>{o.quote.data ? `${formatMoney(o.quote.data.price)} a year` : 'Loading price…'}</Box>
-          <Box sx={{ color: color.muted, fontSize: 13 }}>Adds a {years + 1}th year, fully guaranteed. The price is the average of the top salaries at his position.</Box>
+          <Box sx={{ color: color.muted, fontSize: 13 }}>Adds a {years + 1}th year, fully guaranteed. The price is the average of the 3rd to 12th highest salaries at his position.</Box>
         </Box>
         <Pill variant="primary" disabled={busy || !o.quote.data?.due} onClick={() => o.exercise.mutate()}>{o.exercise.isPending ? 'Exercising…' : 'Exercise option'}</Pill>
         <Pill disabled={busy || !o.quote.data?.due} onClick={() => o.decline.mutate()}>Decline</Pill>

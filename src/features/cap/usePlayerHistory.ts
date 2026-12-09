@@ -28,11 +28,11 @@ export function usePlayerHistory(count = 3) {
   const isLoading = results.some(r => r.isLoading);
   const key = results.map(r => r.dataUpdatedAt).join(',');
 
-  const { points, usage } = useMemo(
+  const { points, usage, games } = useMemo(
     () => aggregateHistory(seasons.map(season => jobs.flatMap((job, ji) => (job.season === season ? [results[ji].data] : [])))),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [key],
   );
 
-  return { seasons, points, usage, isLoading, progress: `${loaded} / ${results.length}` };
+  return { seasons, points, usage, games, isLoading, progress: `${loaded} / ${results.length}` };
 }

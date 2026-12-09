@@ -30,7 +30,7 @@ export async function decideOption(req: CallableRequest): Promise<{ price: numbe
   const position = market.players[playerId]?.position;
   if (!position) throw new HttpsError('failed-precondition', 'That player is not in the market data.');
 
-  // Price: the average of the top salaries at his position across every contract in the league.
+  // Price: the average of the 3rd to 12th highest salaries at his position across every contract in the league (see cap settings).
   const salaries = all.docs.map(d => d.data() as Contract).filter(c => market.players[c.playerId]?.position === position).map(annualSalary);
   const price = fifthYearPrice(salaries, cfg);
   const due = optionDue(contract, market.season);

@@ -6,11 +6,11 @@ import { useSaveCapConfig } from '../../features/cap/store';
 import { useMarket } from '../../features/cap/useMarket';
 import { capGrid } from '../../features/cap/layout';
 import { useCapLeague } from '../../features/cap/useCapLeague';
-import { formatMoney } from '../../lib/cap/engine';
+import { formatMoney, salaryInSeason, yearsLeft } from '../../lib/cap/engine';
 import { color, font } from '../../theme/tokens';
 import { AdminPageHeader, Card, DataHead, DataRow, ErrorState, Loading, Pill, Tag, TeamAvatar } from '../../ui';
 
-export const CAP_COLS = 'minmax(0,1.5fr) 56px 90px 90px 90px minmax(80px,1fr)';
+export const CAP_COLS = 'minmax(0,1.5fr) 56px 90px 90px 90px 100px minmax(80px,1fr)';
 
 export function CapTabs() {
   return (
@@ -24,7 +24,7 @@ export function CapTabs() {
 }
 
 export default function AdminCap() {
-  const { teams, config, isLoading, error } = useCapLeague();
+  const { teams, config, season, isLoading, error } = useCapLeague();
   const navigate = useNavigate();
   const saveConfig = useSaveCapConfig();
   const market = useMarket();
@@ -61,10 +61,12 @@ export default function AdminCap() {
 
       <Card sx={{ mt: 3 }}>
         <Box sx={{ overflowX: 'auto' }}>
-          <Box sx={{ minWidth: 640 }}>
-            <DataHead cols={CAP_COLS} labels={['Team', 'Roster', 'Contracts', 'Cap used', 'Cap room', 'Status']} />
+          <Box sx={{ minWidth: 740 }}>
+            <DataHead cols={CAP_COLS} labels={['Team', 'Roster', 'Contracts', 'Cap used', 'Cap room', `${season + 1} space`, 'Status']} />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {teams.map(t => {
+                // Cap left for next season after contracts that run past this one, before re-signings and draft picks.
+                const nextRoom = config.cap - t.players.reduce((a, p) => a + (p.contract && yearsLeft(p.contract, season) >= 2 ? salaryInSeason(p.contract, season + 1) : 0), 0);
                 const pctUsed = Math.min(100, Math.round((t.used / config.cap) * 100));
                 return (
                   <DataRow
@@ -89,6 +91,7 @@ export default function AdminCap() {
                       <Box sx={{ height: 4, borderRadius: 2, background: color.card2, mt: 0.5 }}><Box sx={{ width: `${pctUsed}%`, height: '100%', borderRadius: 2, background: t.over ? color.red : color.green }} /></Box>
                     </Box>
                     <b style={{ color: t.room < 0 ? color.red : undefined }}>{formatMoney(t.room)}</b>
+                    <b style={{ color: nextRoom < 0 ? color.red : undefined }}>{formatMoney(nextRoom)}</b>
                     <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
                       {t.over && <Tag tone="red">Over cap</Tag>}
                       {t.irCount > 0 && <Tag tone="gold">{t.irCount} IR</Tag>}

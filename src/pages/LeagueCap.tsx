@@ -2,8 +2,10 @@ import CapNav from '../features/cap/CapNav';
 import { useState } from 'react';
 import Box from '@mui/material/Box';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import { useCapLeague, type CapTeam } from '../features/cap/useCapLeague';
-import { annualSalary, formatMoney, unamortizedBonus, yearsLeft } from '../lib/cap/engine';
+import { SortBar } from '../features/cap/ContractSort';
+import { useContractSort } from '../features/cap/useContractSort';
+import { useCapLeague, type CapTeam, type RosterPlayer } from '../features/cap/useCapLeague';
+import { annualSalary, formatMoney, unamortizedBonus, yearsToGo } from '../lib/cap/engine';
 import { color, font } from '../theme/tokens';
 import { Card, DataHead, DataRow, DisplayTitle, EmptyState, ErrorState, Loading, Tag, TeamAvatar } from '../ui';
 
@@ -12,18 +14,20 @@ const COLS = '28px minmax(0,1.6fr) 1fr 1fr 70px';
 const COLS_NARROW = '22px minmax(0,1fr) 70px 70px';
 
 function TeamRoster({ t, season, cfg }: { t: CapTeam; season: number; cfg: ReturnType<typeof useCapLeague>['config'] }) {
-  const rows = t.players.filter(p => p.contract).sort((a, b) => b.hit - a.hit);
+  const sorter = useContractSort<RosterPlayer>(season, p => p, { key: 'hit', dir: 'desc' });
+  const rows = sorter.apply(t.players.filter(p => p.contract));
   const dead = t.players.reduce((a, p) => a + (p.contract ? unamortizedBonus(p.contract, season) : 0), 0);
   return (
     <Box sx={{ background: color.card2, borderRadius: '14px', p: 1.5, mt: 0.75 }}>
       {rows.length === 0 ? <Box sx={{ color: color.muted }}>No contracts entered for this team yet.</Box> : (
         <Box sx={{ display: 'grid', gap: '4px' }}>
+          <SortBar sort={sorter.sort} toggle={sorter.toggle} keys={['perYear', 'yearsLeft', 'hit']} />
           {rows.map(p => (
             <Box key={p.id} sx={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.6fr) 44px 80px 56px 80px', gap: 1, alignItems: 'center', fontSize: 13, py: '3px' }}>
               <Box sx={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</Box>
               <Box sx={{ color: color.muted, fontWeight: 700 }}>{p.position}</Box>
               <Box>{formatMoney(annualSalary(p.contract!))}/yr</Box>
-              <Box sx={{ color: color.muted }}>{yearsLeft(p.contract!, season)} yr</Box>
+              <Box sx={{ color: color.muted }}>{yearsToGo(p.contract!, season)} yr</Box>
               <Box sx={{ fontWeight: 800, textAlign: 'right' }}>{formatMoney(p.hit)}</Box>
             </Box>
           ))}

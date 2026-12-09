@@ -42,11 +42,12 @@ export function buildMarketPlayers(
   rostered: RosteredPlayer[],
   points: Map<string, Array<number | null>>,
   usage: Map<string, Array<Usage | null>>,
+  games: Map<string, Array<number | null>>,
   seasonCount: number,
   cfg: CapConfig,
 ): Record<string, MarketPlayer> {
   const empty = Array.from({ length: seasonCount }, () => null);
-  const priced = openingSalaries(rostered.map(p => ({ playerId: p.id, position: p.position, seasonPoints: points.get(p.id) ?? empty })), cfg);
+  const priced = openingSalaries(rostered.map(p => ({ playerId: p.id, position: p.position, seasonPoints: points.get(p.id) ?? empty, seasonGames: games.get(p.id) })), cfg);
   const byId = new Map(priced.map(p => [p.playerId, p]));
   const overall = new Map([...priced].filter(p => p.score !== null).sort((a, b) => b.score! - a.score!).map((p, i) => [p.playerId, i + 1]));
   const out: Record<string, MarketPlayer> = {};

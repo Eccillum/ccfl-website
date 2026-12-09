@@ -6,8 +6,10 @@ import { CapStat, Metric, PlayerChips, PlayerRowCard } from '../../features/cap/
 import { capGrid } from '../../features/cap/layout';
 import { useContractMutations } from '../../features/cap/store';
 import { useCapLeague, type RosterPlayer } from '../../features/cap/useCapLeague';
+import { SortBar } from '../../features/cap/ContractSort';
+import { useContractSort } from '../../features/cap/useContractSort';
 import { usePlayerHistory } from '../../features/cap/usePlayerHistory';
-import { annualSalary, formatMoney, M, usageLabel, usageRate, yearsLeft, type CapConfig, type Contract, type Usage } from '../../lib/cap/engine';
+import { annualSalary, formatMoney, M, usageLabel, usageRate, yearsToGo, type CapConfig, type Contract, type Usage } from '../../lib/cap/engine';
 import { record } from '../../lib/league';
 import { color, font } from '../../theme/tokens';
 import { AdminPageHeader, Card, EmptyState, ErrorState, Loading, Pill, Tag, TeamAvatar, useConfirm } from '../../ui';
@@ -55,6 +57,7 @@ export default function AdminCapTeam() {
   const { rosterId } = useParams();
   const { teams, config, season, isLoading, error } = useCapLeague();
   const history = usePlayerHistory(config.opening.weights.length);
+  const sorter = useContractSort<RosterPlayer>(season, p => p, { key: 'hit', dir: 'desc' });
   if (isLoading) return <Loading label="Loading roster from Sleeper" />;
   if (error) return <ErrorState error={error} />;
   const t = teams.find(x => String(x.team.rosterId) === rosterId);
@@ -77,8 +80,9 @@ export default function AdminCapTeam() {
         <Box sx={{ color: color.muted, fontSize: 13, mb: 1.5 }}>
           Roster, ages and injury designations are live from Sleeper. Enter total salary, years and guaranteed money; the cap hit follows the Sleeper slot (IR 75%, taxi flat).
         </Box>
+        <SortBar sort={sorter.sort} toggle={sorter.toggle} />
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          {t.players.map(p => (
+          {sorter.apply(t.players).map(p => (
             <PlayerRow key={`${p.id}-${p.contract?.total ?? 0}-${p.contract?.years ?? 0}-${p.contract?.guaranteed ?? 0}`} p={p} rosterId={t.team.rosterId} season={season} config={config} usage={history.usage.get(p.id)} />
           ))}
         </Box>
@@ -107,7 +111,7 @@ function PlayerRow({ p, rosterId, season, config, usage }: { p: RosterPlayer; ro
       <Metric label="Per year" width={76}>
         <Box>
           {p.contract ? formatMoney(annualSalary(p.contract)) : '—'}
-          {p.contract && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.muted, lineHeight: 1 }}>{yearsLeft(p.contract, season)} yr left</Box>}
+          {p.contract && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.muted, lineHeight: 1 }}>{yearsToGo(p.contract, season)} yr left</Box>}
         </Box>
       </Metric>
       <ContractEditor p={p} rosterId={rosterId} season={season} />

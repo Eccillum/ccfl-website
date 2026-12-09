@@ -10,6 +10,8 @@ import type { Usage } from './engine';
 export function aggregateHistory(weeks: Array<Array<SleeperMatchup[] | undefined>>) {
   const points = new Map<string, Array<number | null>>();
   const usage = new Map<string, Array<Usage | null>>();
+  /** Games played per season: weeks the player scored. Byes and injured weeks score nothing and are not games. */
+  const games = new Map<string, Array<number | null>>();
   const n = weeks.length;
   weeks.forEach((season, si) => {
     const totals = new Map<string, number>();
@@ -19,6 +21,9 @@ export function aggregateHistory(weeks: Array<Array<SleeperMatchup[] | undefined
         for (const [pid, p] of Object.entries(m.players_points ?? {})) {
           totals.set(pid, (totals.get(pid) ?? 0) + p);
           if (p === 0) continue;
+          const g = games.get(pid) ?? Array.from({ length: n }, () => null as number | null);
+          g[si] = (g[si] ?? 0) + 1;
+          games.set(pid, g);
           const row = usage.get(pid) ?? Array.from({ length: n }, () => null as Usage | null);
           const u = row[si] ?? { started: 0, benched: 0 };
           if (starters.has(pid)) u.started += 1;
@@ -34,5 +39,5 @@ export function aggregateHistory(weeks: Array<Array<SleeperMatchup[] | undefined
       points.set(pid, row);
     }
   });
-  return { points, usage };
+  return { points, usage, games };
 }

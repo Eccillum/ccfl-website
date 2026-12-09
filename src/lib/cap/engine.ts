@@ -10,6 +10,8 @@ export type CapConfig = {
   cap: number;
   minSalary: number;
   taxiCapHit: number;
+  /** Every computed salary is rounded to a multiple of this (default $100K). */
+  salaryStep: number;
   /** Share of the cap hit that still counts for a player in a Sleeper IR slot. */
   irShare: number;
   suspensionSeasonEndingShare: number;
@@ -33,7 +35,11 @@ export type CapConfig = {
     spikeRatio: number;
     /** How much of a spike is discounted (0 keeps it, 1 treats it like his other seasons). */
     spikeDiscount: number;
+    /** A season counts in full once he has played this many games; fewer games count in proportion. */
+    fullWeightGames: number;
     years: number;
+    /** First season the opening contracts count against the cap. Before it, they cost nothing. */
+    startSeason: number;
     guaranteedShare: number;
   };
   /** Which Claude model voices the players, and how much it may be used. Replies fall back to built-in wording when off, over the limit or failing. */
@@ -67,8 +73,9 @@ export type CapConfig = {
     years: number;
     /** Share of the contract guaranteed, per round. */
     guaranteedShare: number[];
-    /** The fifth-year option costs the average of this many top salaries at his position. */
-    optionTopN: number;
+    /** The fifth-year option costs the average of the salaries ranked from this place to `optionToRank` at his position (3 to 12). */
+    optionFromRank: number;
+    optionToRank: number;
     teams: number;
   };
 };
@@ -76,15 +83,16 @@ export type CapConfig = {
 export const M = 1_000_000;
 
 export const DEFAULT_CAP_CONFIG: CapConfig = {
-  version: 3,
+  version: 4,
   season: '2026',
   cap: 200 * M,
   minSalary: 1 * M,
-  taxiCapHit: 250_000,
+  taxiCapHit: 500_000,
+  salaryStep: 100_000,
   irShare: 0.75,
   suspensionSeasonEndingShare: 0.5,
-  suspensionFullSeasonShare: 0.25,
-  slotSalaries: [9 * M, 6.5 * M, 4 * M, 2.5 * M],
+  suspensionFullSeasonShare: 0.5,
+  slotSalaries: [9 * M, 5.5 * M, 4 * M, 2.5 * M],
   maxYears: 5,
   maxCounters: 3,
   insultRatio: 0.7,
@@ -103,7 +111,9 @@ export const DEFAULT_CAP_CONFIG: CapConfig = {
     curve: 2,
     spikeRatio: 1.5,
     spikeDiscount: 0.5,
-    years: 2,
+    fullWeightGames: 8,
+    years: 1,
+    startSeason: 2027,
     guaranteedShare: 0.5,
   },
   ai: { model: 'claude-haiku-5-5', enabled: false, maxCallsPerDay: 200 },
@@ -121,16 +131,17 @@ export const DEFAULT_CAP_CONFIG: CapConfig = {
     guaranteeBonusRange: { min: 0.05, max: 0.25 },
   },
   rookie: {
-    // Averages match the rulebook's round salaries (R1 $9M, R2 $6.5M, R3 $4M, R4 $2.5M).
+    // Averages match the rulebook's round salaries (R1 $9M, R2 $5.5M, R3 $4M, R4 $2.5M).
     slotScale: [
       { first: 12 * M, last: 6 * M },
-      { first: 8 * M, last: 5 * M },
+      { first: 6 * M, last: 5 * M },
       { first: 4.8 * M, last: 3.2 * M },
       { first: 3 * M, last: 2 * M },
     ],
     years: 4,
     guaranteedShare: [1, 0.75, 0.5, 0.25],
-    optionTopN: 5,
+    optionFromRank: 3,
+    optionToRank: 12,
     teams: 12,
   },
 };
@@ -170,6 +181,12 @@ export type PlayerStatus = 'active' | 'ir' | 'taxi' | 'suspended-season' | 'susp
 export type RosterSlot = 'starter' | 'bench' | 'ir' | 'taxi';
 
 export const yearsLeft = (c: Contract, season: number) => Math.max(0, c.startSeason + c.years - season);
+
+/** Years he still has on the deal, as shown to people: a contract that starts later shows its full length, not the wait. */
+export const yearsToGo = (c: Contract, season: number) => Math.min(c.years, yearsLeft(c, season));
+
+/** True when the deal exists but starts in a later season, so it costs nothing yet. */
+export const notStarted = (c: Contract, season: number) => season < c.startSeason;
 
 /** Flat yearly salary before any restructure. */
 export const annualSalary = (c: Contract) => (c.years > 0 ? Math.round(c.total / c.years) : 0);
@@ -212,6 +229,8 @@ export const maxRestructureBonus = (c: Contract, season: number) => Math.floor(s
 export const restructured = (c: Contract, season: number, bonus: number): Contract => ({ ...c, restructures: [...(c.restructures ?? []), { season, bonus }] });
 
 export function capHit(c: Contract, status: PlayerStatus, cfg: CapConfig): number {
+  // A contract that hasn't started yet costs nothing this season.
+  if (Number(cfg.season) < c.startSeason) return 0;
   const base = salaryInSeason(c, Number(cfg.season));
   switch (status) {
     case 'retired': return 0;
@@ -237,7 +256,7 @@ export const capRoom = (used: number, cfg: CapConfig) => cfg.cap - used;
 /** Guaranteed money still owed after `season - startSeason` years have been paid. */
 export function guaranteedRemaining(c: Contract, season: number): number {
   if (c.years <= 0) return 0;
-  return Math.round(c.guaranteed * (yearsLeft(c, season) / c.years));
+  return Math.round(c.guaranteed * (Math.min(c.years, yearsLeft(c, season)) / c.years));
 }
 
 /** Cutting a player: all remaining guaranteed money hits this season's cap at once. The rest disappears. */
@@ -272,6 +291,8 @@ export type PriceInput = {
   position: Position;
   /** Fantasy points per season, most recent first (index 0 = last season). `null` = not in the league that year. */
   seasonPoints: Array<number | null>;
+  /** Games played in each of those seasons. When missing, the season totals are used as they are. */
+  seasonGames?: Array<number | null>;
 };
 
 export type Priced = {
@@ -285,10 +306,20 @@ export type Priced = {
   shortHistory: boolean;
 };
 
-/** Weighted blend of a player's seasons, renormalised over the seasons he has, with a single-season spike pulled back. */
-export function blendedScore(points: Array<number | null>, cfg: CapConfig): number | null {
+/**
+ * Weighted blend of a player's seasons, in points per game, renormalised over the seasons he has, with a single-season
+ * spike pulled back. A season counts in proportion to games played up to `fullWeightGames`, so a season in progress or
+ * cut short by injury counts for what it shows without being swamped by full seasons.
+ */
+export function blendedScore(points: Array<number | null>, cfg: CapConfig, games?: Array<number | null>): number | null {
   const o = cfg.opening;
-  const have = points.map((p, i) => ({ p: p ?? null, w: o.weights[i] ?? 0 })).filter((x): x is { p: number; w: number } => x.p !== null && x.p > 0 && x.w > 0);
+  const have = points
+    .map((p, i) => {
+      const g = games?.[i] ?? null;
+      const reliability = games ? Math.min(1, (g ?? 0) / Math.max(1, o.fullWeightGames)) : 1;
+      return { p: p !== null && p > 0 ? (games && g ? p / g : p) : null, w: (o.weights[i] ?? 0) * reliability };
+    })
+    .filter((x): x is { p: number; w: number } => x.p !== null && x.w > 0);
   if (!have.length) return null;
   let vals = have.map(h => h.p);
   if (have.length >= 2) {
@@ -304,18 +335,46 @@ export function blendedScore(points: Array<number | null>, cfg: CapConfig): numb
   return vals.reduce((a, v, i) => a + v * have[i].w, 0) / wsum;
 }
 
+/** Rounds a dollar amount to the league's salary increment. */
+export const roundToStep = (x: number, cfg: Pick<CapConfig, 'salaryStep'>) => Math.round(x / Math.max(1, cfg.salaryStep)) * Math.max(1, cfg.salaryStep);
+
 /** Salary for a rank (1 = best) within a position, on that position's scale. */
 export function salaryForRank(rank: number, position: Position, cfg: CapConfig): number {
   const { top, floor } = cfg.salaryScale[position];
   const depth = cfg.opening.depth[position];
   if (rank > depth) return floor;
   const pct = depth <= 1 ? 1 : 1 - (rank - 1) / (depth - 1);
-  return Math.round((floor + (top - floor) * Math.pow(pct, cfg.opening.curve)) / 10_000) * 10_000;
+  return roundToStep(floor + (top - floor) * Math.pow(pct, cfg.opening.curve), cfg);
 }
 
-/** Prices every player: blend the seasons, rank within position, map the rank onto the scale. */
+/**
+ * Prices every player: blend the seasons in points per game, pull a small sample toward replacement level, rank within
+ * position, map the rank onto the scale. A player with fewer than `fullWeightGames` games across all seasons is
+ * treated as partly unknown: his score is mixed with the score of the last player priced above the floor at his
+ * position, in proportion to the games he is short. One big week can't make a star.
+ */
 export function openingSalaries(players: PriceInput[], cfg: CapConfig): Priced[] {
-  const scored = players.map(p => ({ p, score: blendedScore(p.seasonPoints, cfg), seasons: p.seasonPoints.filter(x => x !== null && x > 0).length }));
+  const need = Math.max(1, cfg.opening.fullWeightGames);
+  const raw = players.map(p => ({
+    p,
+    score: blendedScore(p.seasonPoints, cfg, p.seasonGames),
+    seasons: p.seasonPoints.filter(x => x !== null && x > 0).length,
+    games: p.seasonGames ? p.seasonGames.reduce<number>((a, g) => a + (g ?? 0), 0) : need,
+  }));
+  // Replacement level per position: the score of the last player priced above the floor, among players with enough games.
+  const baseline = new Map<Position, number>();
+  for (const pos of Object.keys(cfg.salaryScale) as Position[]) {
+    const reliable = raw.filter(r => r.p.position === pos && r.score !== null && r.games >= need).map(r => r.score!).sort((a, b) => b - a);
+    const b = reliable[Math.min(cfg.opening.depth[pos], reliable.length) - 1];
+    if (b !== undefined) baseline.set(pos, b);
+  }
+  const scored = raw.map(r => {
+    if (r.score === null || r.games >= need) return r;
+    const base = baseline.get(r.p.position);
+    if (base === undefined) return r;
+    const share = Math.max(0, r.games) / need;
+    return { ...r, score: r.score * share + base * (1 - share) };
+  });
   const ranks = new Map<string, number>();
   for (const pos of Object.keys(cfg.salaryScale) as Position[]) {
     scored
@@ -346,7 +405,7 @@ export function rookieSlotSalary(round: number, pickInRound: number, cfg: CapCon
   if (!r) return cfg.minSalary;
   const n = cfg.rookie.teams;
   const t = n <= 1 ? 0 : (Math.min(Math.max(pickInRound, 1), n) - 1) / (n - 1);
-  return Math.round((r.first - (r.first - r.last) * t) / 10_000) * 10_000;
+  return roundToStep(r.first - (r.first - r.last) * t, cfg);
 }
 
 /** A full rookie contract: slot salary for the scale's length, guaranteed share by round. First-rounders get a pending fifth-year option. */
@@ -370,9 +429,9 @@ export function rookieContract(rosterId: number, playerId: string, info: Omit<Ro
 export const optionDue = (c: Contract, season: number) =>
   c.rookie?.round === 1 && c.rookie.option === 'pending' && yearsLeft(c, season) === 1;
 
-/** Option price: the average of the top `optionTopN` yearly salaries at the player's position across the league. */
+/** Option price: the average of the yearly salaries ranked `optionFromRank` to `optionToRank` at the player's position across the league. */
 export function fifthYearPrice(yearlySalariesAtPosition: number[], cfg: CapConfig): number {
-  const top = [...yearlySalariesAtPosition].sort((a, b) => b - a).slice(0, cfg.rookie.optionTopN);
+  const top = [...yearlySalariesAtPosition].sort((a, b) => b - a).slice(Math.max(0, cfg.rookie.optionFromRank - 1), cfg.rookie.optionToRank);
   return top.length ? Math.round(top.reduce((a, b) => a + b, 0) / top.length) : cfg.minSalary;
 }
 
@@ -558,7 +617,7 @@ export function decideOffer(offer: Offer, ask: number, state: NegotiationState, 
 
 /** Moves the deal toward `target` utility on the lever this player cares about, then tops up salary if still short. */
 function buildCounter(offer: Offer, target: number, prefs: NegotiationPrefs, cfg: CapConfig): { counter: Offer; lever: Lever } {
-  const round = (x: number) => Math.round(x / 10_000) * 10_000;
+  const round = (x: number) => roundToStep(x, cfg);
   const yearly = offer.total / offer.years;
   let years = offer.years;
   let share = offer.guaranteed / offer.total;

@@ -3,7 +3,7 @@ import { DEFAULT_CAP_CONFIG as D, type CapConfig } from './engine';
 
 export function mergeConfig(saved: Partial<CapConfig> | undefined): CapConfig {
   const s = saved ?? {};
-  // Version 2: opening deals are 2 years. Older saved settings still carried the first draft's 3.
+  // Version 4: opening deals are 1 year, starting 2027. Older saved settings carried 3, then 2.
   const stale = (s.version ?? 0) < D.version;
   return {
     ...D,
@@ -23,7 +23,15 @@ export function mergeConfig(saved: Partial<CapConfig> | undefined): CapConfig {
       patience: { ...D.negotiation.patience, ...(stale ? {} : s.negotiation?.patience) },
       guaranteeBonusRange: { ...D.negotiation.guaranteeBonusRange, ...s.negotiation?.guaranteeBonusRange },
     },
-    rookie: { ...D.rookie, ...s.rookie, ...(stale ? { years: D.rookie.years } : {}) },
+    rookie: {
+      ...D.rookie,
+      ...s.rookie,
+      ...(stale ? { years: D.rookie.years } : {}),
+      // Version 4: round 2 now starts at $6M (workbook scale). Older saved settings carried $8M.
+      ...(stale && s.rookie?.slotScale ? { slotScale: s.rookie.slotScale.map((r, i) => (i === 1 ? D.rookie.slotScale[1] : r)) } : {}),
+    },
+    // Version 4: taxi hit $500K, full-season suspension 50%, salaries round to $100K.
+    ...(stale ? { taxiCapHit: D.taxiCapHit, suspensionFullSeasonShare: D.suspensionFullSeasonShare, slotSalaries: s.slotSalaries ? s.slotSalaries.map((v, i) => (i === 1 ? D.slotSalaries[1] : v)) : D.slotSalaries } : {}),
     version: D.version,
   };
 }

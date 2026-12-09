@@ -33,7 +33,7 @@ const blocks: Block[] = [
     rows: [
       { label: 'Active roster', value: '100%', note: 'Full salary.' },
       { label: 'Injured reserve', value: '75%', note: 'Any of your three Sleeper IR slots.' },
-      { label: 'Taxi squad (rookies)', value: '$250K', note: 'A flat figure until you promote him.' },
+      { label: 'Taxi squad (rookies)', value: '$500K', note: 'A flat figure until you promote him.' },
     ],
   }),
   { type: 'Callout', props: { eyebrow: 'Rookie contract length', number: '4 years', body: 'Paid by draft slot like the NFL wage scale. First-round picks also get a fifth-year option.' } },
@@ -46,10 +46,10 @@ const blocks: Block[] = [
 
   heading('How salaries and rookie deals work'),
   prose('Starting salaries',
-    'Rosters carried over, and every player was priced once from his last three seasons of results: 50% for the most recent, 30% for the one before and 20% for the one before that. A single big year is pulled back toward his other seasons. Players are ranked within their position, and that rank maps onto the position’s salary scale. Veterans started on 2-year deals.'),
+    'Rosters carried over, and every player was priced once from his last three seasons of results: 50% for the most recent, 30% for the one before and 20% for the one before that. A single big year is pulled back toward his other seasons. Players are ranked within their position, and that rank maps onto the position’s salary scale. Veterans started on 1-year deals that begin in 2027, so nothing counts against the 2026 cap.'),
   prose('Rookies',
-    'Rookies are paid by draft slot, set by round and pick. The first pick of a round earns the most and the last pick the least. Every pick from round 4 on is paid the same as round 4. Rookie deals run four years, and first-round picks can have a fifth-year option, decided in the final year and priced at the average of the top salaries at their position.',
-    'A rookie on your taxi squad counts $250K. Move him to the active roster and he counts his full slot salary. He can’t go back to taxi.'),
+    'Rookies are paid by draft slot, set by round and pick. The first pick of a round earns the most and the last pick the least. Every pick from round 4 on is paid the same as round 4. Rookie deals run four years, and first-round picks can have a fifth-year option, decided in the final year and priced at the average of the 3rd to 12th highest salaries at their position.',
+    'A rookie on your taxi squad counts $500K. Move him to the active roster and he counts his full slot salary. He can’t go back to taxi.'),
 
   heading('FAQ'),
   prose('What does a player want?',

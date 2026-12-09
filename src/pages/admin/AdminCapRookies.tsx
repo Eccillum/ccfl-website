@@ -2,7 +2,9 @@ import Box from '@mui/material/Box';
 import { CapStat, Metric, PlayerChips, PlayerRowCard } from '../../features/cap/CapUI';
 import { capGrid } from '../../features/cap/layout';
 import { useContractMutations } from '../../features/cap/store';
-import { useCapLeague } from '../../features/cap/useCapLeague';
+import { SortBar } from '../../features/cap/ContractSort';
+import { useContractSort } from '../../features/cap/useContractSort';
+import { useCapLeague, type CapTeam, type RosterPlayer } from '../../features/cap/useCapLeague';
 import { annualSalary, declineOption, exerciseOption, fifthYearPrice, formatMoney, optionDue, rookieSlotSalary, yearsLeft } from '../../lib/cap/engine';
 import { color, font } from '../../theme/tokens';
 import { AdminPageHeader, Card, EmptyState, ErrorState, Loading, Tag, TeamAvatar, Pill } from '../../ui';
@@ -11,6 +13,7 @@ import { CapTabs } from './AdminCap';
 export default function AdminCapRookies() {
   const { teams, config, season, isLoading, error } = useCapLeague();
   const { save } = useContractMutations();
+  const sorter = useContractSort<{ t: CapTeam; p: RosterPlayer }>(season, x => x.p);
   if (isLoading) return <Loading label="Loading rosters and draft history from Sleeper" />;
   if (error) return <ErrorState error={error} />;
 
@@ -29,12 +32,13 @@ export default function AdminCapRookies() {
         <CapStat label="Rookie contracts" value={rookies.length} sub="From the league draft" />
         <CapStat label="Fifth-year options due" value={due.length} sub="First-rounders, final year" />
         <CapStat label="Rookie deal length" value={`${config.rookie.years} yrs`} />
-        <CapStat label="Option price basis" value={`Top ${config.rookie.optionTopN}`} sub="Avg salary at position" />
+        <CapStat label="Option price basis" value={`${config.rookie.optionFromRank} to ${config.rookie.optionToRank}`} sub="Avg of those salaries at position" />
       </Box>
       <Card sx={{ mt: 3 }}>
+        <SortBar sort={sorter.sort} toggle={sorter.toggle} keys={['perYear', 'yearsLeft']} />
         {rookies.length === 0 ? <EmptyState>No rookies found on rosters.</EmptyState> : (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            {rookies.map(({ t, p }) => {
+            {sorter.apply(rookies).map(({ t, p }) => {
               const r = p.rookie!;
               const c = p.contract;
               const isDue = c ? optionDue(c, season) : false;

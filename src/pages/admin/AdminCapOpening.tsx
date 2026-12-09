@@ -12,7 +12,7 @@ import { CapTabs } from './AdminCap';
 
 export default function AdminCapOpening() {
   const confirm = useConfirm();
-  const { teams, config, season, isLoading, error } = useCapLeague();
+  const { teams, config, isLoading, error } = useCapLeague();
   const history = usePlayerHistory(config.opening.weights.length);
   const { saveMany } = useContractMutations();
   const [rosterId, setRosterId] = useState<number | 'all'>('all');
@@ -20,9 +20,9 @@ export default function AdminCapOpening() {
 
   const priced = useMemo(() => {
     const inputs = teams.flatMap(t => t.players).filter(p => ['QB', 'RB', 'WR', 'TE', 'K', 'DEF'].includes(String(p.position)))
-      .map(p => ({ playerId: p.id, position: p.position as Position, seasonPoints: history.points.get(p.id) ?? history.seasons.map(() => null) }));
+      .map(p => ({ playerId: p.id, position: p.position as Position, seasonPoints: history.points.get(p.id) ?? history.seasons.map(() => null), seasonGames: history.games.get(p.id) }));
     return new Map(openingSalaries(inputs, config).map(p => [p.playerId, p]));
-  }, [teams, history.points, history.seasons, config]);
+  }, [teams, history.points, history.games, history.seasons, config]);
 
   if (isLoading) return <Loading label="Loading rosters from Sleeper" />;
   if (history.isLoading) return <Loading label={`Loading ${history.seasons.length} seasons of results (${history.progress})`} />;
@@ -44,7 +44,7 @@ export default function AdminCapOpening() {
       if (p.rookie) return rookieContract(t.team.rosterId, p.id, p.rookie, config);
       const salary = priced.get(p.id)!.salary;
       const total = salary * config.opening.years;
-      return { playerId: p.id, rosterId: t.team.rosterId, startSeason: season, years: config.opening.years, total, guaranteed: Math.round(total * config.opening.guaranteedShare), source: 'opening' };
+      return { playerId: p.id, rosterId: t.team.rosterId, startSeason: config.opening.startSeason, years: config.opening.years, total, guaranteed: Math.round(total * config.opening.guaranteedShare), source: 'opening' };
     });
     saveMany.mutate(contracts, { onSuccess: () => setDone(`Applied ${contracts.length} opening contracts.`) });
   };
@@ -72,7 +72,7 @@ export default function AdminCapOpening() {
         <Pill variant="primary" disabled={!unset.length || saveMany.isPending} onClick={() => { setDone(undefined); if (unset.length === fresh) apply(); else void confirm({ message: `Re-price ${unset.length - fresh} existing contracts with the current settings? Hand-entered contracts are kept.`, confirmLabel: 'Re-price' }).then(ok => { if (ok) apply(); }); }}>
           {saveMany.isPending ? 'Applying…' : fresh === unset.length ? `Apply to ${unset.length} player${unset.length === 1 ? '' : 's'}` : `Apply / re-price ${unset.length} players`}
         </Pill>
-        <Box sx={{ fontSize: 13, color: color.muted }}>{config.opening.years}-year deals, {Math.round(config.opening.guaranteedShare * 100)}% guaranteed. Re-applying re-prices opening contracts; contracts you entered by hand are never overwritten.</Box>
+        <Box sx={{ fontSize: 13, color: color.muted }}>{config.opening.years}-year deals starting in {config.opening.startSeason}, {Math.round(config.opening.guaranteedShare * 100)}% guaranteed. Re-applying re-prices opening contracts; contracts you entered by hand are never overwritten.</Box>
         {done && <Box sx={{ fontWeight: 800 }}>{done}</Box>}
       </Box>
       {saveMany.error && <ErrorState error={saveMany.error} title="Could not apply" />}
@@ -99,7 +99,7 @@ export default function AdminCapOpening() {
                 }
               >
                 {history.seasons.map((season, i) => <Metric key={season} label={`${season} pts`} width={58}>{pts[i] != null ? Math.round(pts[i]!) : '—'}</Metric>)}
-                <Metric label="Score" width={48}>{r?.score != null ? Math.round(r.score) : '—'}</Metric>
+                <Metric label="Pts/game" width={48}>{r?.score != null ? r.score.toFixed(1) : '—'}</Metric>
                 <Metric label="Pos rank" width={56}>{r?.rank ?? '—'}</Metric>
                 <Metric label="Opening / yr" width={92}>
                   <Box>{formatMoney(salaryOf(p))}{p.rookie ? <Box component="span" sx={{ display: 'block', fontSize: 9, color: color.blue, lineHeight: 1 }}>rookie slot</Box> : r?.shortHistory && <Box component="span" sx={{ display: 'block', fontSize: 9, color: color.muted, lineHeight: 1 }}>short history</Box>}</Box>

@@ -7,7 +7,7 @@ import { color, font } from '../../theme/tokens';
 import { Card, Pill } from '../../ui';
 
 const SLOT = 9.0;
-const TAXI = 0.25;
+const TAXI = 0.5;
 
 export default function RookieView() {
   const [choice, setChoice] = useState<'taxi' | 'active'>('taxi');
@@ -31,7 +31,7 @@ export default function RookieView() {
       </Box>
       <Card sx={{ mt: 3, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
         <Box sx={{ fontFamily: font.display, fontSize: 24 }}>WHERE DOES HE PLAY THIS SEASON?</Box>
-        {option('taxi', 'Keep on taxi squad', TAXI, 'A flat $250K no matter where he was drafted. He cannot start, and he can be promoted at any time.')}
+        {option('taxi', 'Keep on taxi squad', TAXI, 'A flat $500K no matter where he was drafted. He cannot start, and he can be promoted at any time.')}
         {option('active', 'Promote to active roster', SLOT, 'He counts at the full slot salary he was drafted at, and he can never go back to taxi.')}
         <Box><Pill variant="primary" disabled>Confirm (not wired up yet)</Pill></Box>
       </Card>

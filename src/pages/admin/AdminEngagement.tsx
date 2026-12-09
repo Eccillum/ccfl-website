@@ -6,6 +6,7 @@ import { usePetitions } from '../../features/petitions/store';
 import { isPollClosed } from '../../features/polls/store';
 import { usePolls } from '../../features/polls/usePolls';
 import { listPresence } from '../../features/presence/store';
+import { listTraffic } from '../../features/traffic/store';
 import { listReads } from '../../features/reads/store';
 import { listQuestionnaires } from '../../features/questionnaires/store';
 import { formatDate, type NewsItem } from '../../features/content';
@@ -23,6 +24,7 @@ const ago = (d?: Date) => {
   const m = Math.max(1, Math.round((Date.now() - d.getTime()) / 60000));
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 };
+const pageLabel = (k: string) => (k === 'home' ? 'Home' : `/${k.split('-').map(s => (s === 'id' ? ':id' : s)).join('/')}`);
 const COLS = 'minmax(150px,1.4fr) 0.9fr 0.7fr 0.9fr 0.8fr 1.3fr 0.8fr';
 
 function Cell({ done, total, text }: { done?: boolean; total?: boolean; text: string }) {
@@ -40,6 +42,7 @@ export default function AdminEngagement() {
   const ballots = useAdminQuery('ballots', listBallots);
   const responses = useAdminQuery('responses', listAllResponses);
   const surveys = useAdminQuery('surveys', () => listQuestionnaires(true));
+  const traffic = useAdminQuery('traffic', () => listTraffic(30));
   const polls = usePolls();
   const petitions = usePetitions();
   const news = useContent<NewsItem>('news', []);
@@ -81,13 +84,23 @@ export default function AdminEngagement() {
   const open = (polls.data ?? []).filter(p => !isPollClosed(p));
   const unlinked = rows.filter(r => !r.user);
 
+  const trafficDays = traffic.data ?? [];
+  const last14 = trafficDays.slice(0, 14);
+  const maxViews = Math.max(1, ...last14.map(d => d.views));
+  const weekDays = trafficDays.slice(0, 7);
+  const week = { views: weekDays.reduce((a, d) => a + d.views, 0), visitors: weekDays.reduce((a, d) => a + d.visitors, 0), members: weekDays.reduce((a, d) => a + d.members, 0) };
+  const best = [...trafficDays].sort((a, b) => b.views - a.views)[0];
+  const pageTotals = new Map<string, number>();
+  for (const d of weekDays) for (const [k, n] of Object.entries(d.paths)) pageTotals.set(k, (pageTotals.get(k) ?? 0) + n);
+  const topPages = [...pageTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
+
   const tile = (label: string, value: string, sub: string) => (
     <Card sx={{ textAlign: 'center' }}><Label>{label}</Label><Box sx={{ fontFamily: font.display, fontSize: 40, lineHeight: 1.1, my: 0.5 }}>{value}</Box><Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{sub}</Box></Card>
   );
 
   return (
     <>
-      <AdminPageHeader title="ENGAGEMENT" sub="Who is taking part, per team. Use it before a vote to see who is missing." />
+      <AdminPageHeader title="ENGAGEMENT" sub="Site traffic, and who is taking part, per team. Use it before a vote to see who is missing." />
       {failed != null && <Box sx={{ mb: 2 }}><ErrorState error={failed} title="Some numbers could not load" /></Box>}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
         {tile('Accounts linked', `${linked.length}/${rows.length}`, 'teams with a manager account')}
@@ -95,6 +108,49 @@ export default function AdminEngagement() {
         {tile('Seen this week', `${seenWeek}/${rows.length}`, 'opened the site in 7 days')}
         {tile('Headlines read', `${readAvg}%`, 'of the last 5, on average')}
       </Box>
+
+      <Card sx={{ mb: 3 }}>
+        <Box component="h2" sx={H2}>TRAFFIC</Box>
+        {trafficDays.length === 0 ? (
+          <Box sx={{ color: color.muted, fontSize: 14 }}>No visits recorded yet. Every page view, signed in or not, is counted once this version of the site is live. Your own visits and the admin pages are left out.</Box>
+        ) : (
+          <>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2, mb: 2.5 }}>
+              {tile('Page views', String(week.views), 'last 7 days')}
+              {tile('Visitors', String(week.visitors), 'a browser counts once per day')}
+              {tile('Not signed in', `${week.visitors ? Math.round(((week.visitors - week.members) / week.visitors) * 100) : 0}%`, 'of visitors, last 7 days')}
+              {tile('Best day', String(best?.views ?? 0), best ? `views on ${best.day}` : 'no data')}
+            </Box>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.2fr 1fr' }, gap: 3 }}>
+              <Box>
+                <Label>Last 14 days</Label>
+                <Box sx={{ display: 'grid', gap: '4px', mt: 1 }}>
+                  {last14.map(d => (
+                    <Box key={d.day} sx={{ display: 'grid', gridTemplateColumns: '64px 1fr 96px', gap: 1, alignItems: 'center', fontSize: 12, fontWeight: 700 }}>
+                      <span style={{ color: color.muted }}>{d.day.slice(5)}</span>
+                      <Box sx={{ height: 10, borderRadius: 5, background: color.card2 }}><Box sx={{ width: `${Math.round((d.views / maxViews) * 100)}%`, height: '100%', borderRadius: 5, background: color.green }} /></Box>
+                      <span>{d.views} views · {d.visitors} vis.</span>
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+              <Box>
+                <Label>Top pages, last 7 days</Label>
+                <Box sx={{ display: 'grid', gap: '4px', mt: 1 }}>
+                  {topPages.map(([k, n]) => (
+                    <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, fontSize: 13, fontWeight: 700 }}>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pageLabel(k)}</span><span>{n}</span>
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            </Box>
+            <Box sx={{ mt: 1.5, fontSize: 12, color: color.muted, lineHeight: 1.5 }}>
+              Counted in your own database: no names, emails or IP addresses. Visitors are browsers, so one person on a phone and a laptop counts twice. Days run on Eastern time.
+            </Box>
+          </>
+        )}
+      </Card>
 
       {open.length > 0 && (
         <Card sx={{ mb: 3 }}>

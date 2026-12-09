@@ -1,14 +1,14 @@
 import Box from '@mui/material/Box';
 import Dialog from '@mui/material/Dialog';
 import { useAuth } from '../../auth/AuthContext';
-import { annualSalary, formatMoney, usageLabel, usageRate, yearsLeft, type CapConfig } from '../../lib/cap/engine';
+import { annualSalary, formatMoney, notStarted, usageLabel, usageRate, yearsLeft, yearsToGo, type CapConfig } from '../../lib/cap/engine';
 import { color, font } from '../../theme/tokens';
 import { Pill, Tag, TeamAvatar } from '../../ui';
 import { assessPlayer } from './assessment';
 import { nflNameStyle } from './nflTheme';
 import { useTeamContext } from './useTeamContext';
 import { PlayerChips } from './CapUI';
-import type { CapTeam, RosterPlayer } from './useCapLeague';
+import { useCapLeague, type CapTeam, type RosterPlayer } from './useCapLeague';
 import type { useMarket } from './useMarket';
 
 type Props = {
@@ -30,6 +30,52 @@ const Block = ({ title, children }: { title: string; children: React.ReactNode }
     {children}
   </Box>
 );
+
+/** The three players at his position closest to him in the market rankings, with their contract terms for comparison. */
+function SimilarContracts({ player: p, market, season }: { player: RosterPlayer; market: ReturnType<typeof useMarket>; season: number }) {
+  const { teams, isLoading } = useCapLeague();
+  const myRank = market.priced.get(p.id)?.rank ?? null;
+  const mySalary = p.contract ? annualSalary(p.contract) : null;
+  const near = teams
+    .flatMap(t => t.players.map(x => ({ x, team: t.team.short })))
+    .filter(({ x }) => x.id !== p.id && x.position === p.position && x.contract)
+    .map(o => {
+      const rank = market.priced.get(o.x.id)?.rank ?? null;
+      // Closest in position rank when both are ranked; otherwise closest in salary.
+      const gap = myRank !== null && rank !== null ? Math.abs(rank - myRank) : Math.abs(annualSalary(o.x.contract!) - (mySalary ?? annualSalary(o.x.contract!))) / 1_000_000 + 1000;
+      return { ...o, rank, gap };
+    })
+    .sort((a, b) => a.gap - b.gap)
+    .slice(0, 3);
+  return (
+    <Block title="SIMILAR CONTRACTS">
+      {isLoading ? <Box sx={{ color: color.muted, fontSize: 13 }}>Loading…</Box> : near.length === 0 ? <Box sx={{ color: color.muted, fontSize: 13 }}>No comparable contracts have been entered yet.</Box> : (
+        <>
+          <Box sx={{ color: color.muted, fontSize: 12, mb: 1 }}>{myRank !== null ? `The three ${p.position}s ranked closest to him (${p.position}${myRank}).` : `The three ${p.position}s paid closest to him.`}</Box>
+          <Box sx={{ display: 'grid', gap: '6px' }}>
+            {near.map(({ x, team, rank }) => {
+              const c = x.contract!;
+              return (
+                <Box key={x.id} sx={{ background: color.row, borderRadius: '12px', px: 1.5, py: 1 }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, alignItems: 'baseline' }}>
+                    <Box sx={{ fontFamily: font.display, fontSize: 16, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{x.name}</Box>
+                    <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700, whiteSpace: 'nowrap' }}>{rank ? `${x.position}${rank} · ` : ''}{team}{x.age != null && ` · Age ${x.age}`}</Box>
+                  </Box>
+                  <Box sx={{ display: 'flex', gap: '4px 16px', flexWrap: 'wrap', fontSize: 13, fontWeight: 700, mt: 0.5 }}>
+                    <span>{formatMoney(annualSalary(c))}/yr</span>
+                    <span>{yearsToGo(c, season)} yr left</span>
+                    <span>{formatMoney(c.total)} total</span>
+                    <span>{formatMoney(c.guaranteed)} guaranteed</span>
+                  </Box>
+                </Box>
+              );
+            })}
+          </Box>
+        </>
+      )}
+    </Block>
+  );
+}
 
 /** A modal overview of one player: contract, production, background, and how he feels about re-signing. */
 export default function PlayerOverview({ player: p, team, config, season, market, onClose }: Props) {
@@ -68,8 +114,8 @@ export default function PlayerOverview({ player: p, team, config, season, market
         {c ? (
           <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.5 }}>
             <Box><Label>Per year</Label><Big>{formatMoney(annualSalary(c))}</Big></Box>
-            <Box><Label>Years left</Label><Big>{yearsLeft(c, season)}</Big></Box>
-            <Box><Label>Cap hit</Label><Big>{formatMoney(p.hit)}</Big></Box>
+            <Box><Label>Years left</Label><Big>{yearsToGo(c, season)}</Big></Box>
+            <Box><Label>Cap hit</Label><Big>{formatMoney(p.hit)}</Big>{notStarted(c, season) && <Box sx={{ fontSize: 11, fontWeight: 700, color: color.gold }}>Starts {c.startSeason}</Box>}</Box>
             <Box><Label>Total</Label><Big>{formatMoney(c.total)}</Big></Box>
             <Box><Label>Guaranteed</Label><Big>{formatMoney(c.guaranteed)}</Big></Box>
             <Box><Label>Roster spot</Label><Big>{p.slot === 'ir' ? 'IR' : p.slot === 'taxi' ? 'Taxi' : p.slot === 'starter' ? 'Starter' : 'Bench'}</Big></Box>
@@ -110,6 +156,8 @@ export default function PlayerOverview({ player: p, team, config, season, market
           </Box>
         </Box>
       </Block>
+
+      <SimilarContracts player={p} market={market} season={season} />
 
       {canNegotiate && <Box sx={{ mt: 2.5 }}><Pill variant="primary" to={`/contracts/${p.id}`}>Negotiate</Pill></Box>}
     </Dialog>

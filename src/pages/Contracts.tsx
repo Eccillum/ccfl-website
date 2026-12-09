@@ -9,14 +9,16 @@ import { CapStat, InjuryChip, Metric, PlayerRowCard } from '../features/cap/CapU
 import { capGrid } from '../features/cap/layout';
 import RefreshMarket from '../features/cap/RefreshMarket';
 import CapFaq from '../features/cap/CapFaq';
-import TeamCapRundown from '../features/cap/TeamCapRundown';
+import { SortBar } from '../features/cap/ContractSort';
+import { useContractSort } from '../features/cap/useContractSort';
+import TeamCapRundown, { DraftPicksCard } from '../features/cap/TeamCapRundown';
 import PlayerOverview from '../features/cap/PlayerOverview';
 import { useCapLeague, type RosterPlayer } from '../features/cap/useCapLeague';
 import { useMarket } from '../features/cap/useMarket';
 import { useLeaguePicks } from '../features/cap/useTeamPicks';
 import { useCurrentLeague, useLeagueTeams } from '../hooks/useSleeper';
 import { setUserTeam } from '../lib/store/collections';
-import { annualSalary, formatMoney, optionDue, yearsLeft } from '../lib/cap/engine';
+import { annualSalary, formatMoney, notStarted, optionDue, yearsLeft, yearsToGo } from '../lib/cap/engine';
 import { color, font } from '../theme/tokens';
 import { Card, DisplayTitle, EmptyState, ErrorState, Loading, Pill, SectionTitle, Tag, TeamAvatar } from '../ui';
 
@@ -70,6 +72,7 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
   const leagueTeams = useLeagueTeams(leagueId).data?.teams ?? [];
   const { picks } = useLeaguePicks(leagueTeams.map(x => x.rosterId));
   const [openId, setOpenId] = useState<string | null>(null);
+  const sorter = useContractSort<RosterPlayer>(season, p => p, { key: 'hit', dir: 'desc' });
   if (isLoading || market.isLoading) return <Loading label="Loading your roster" />;
   if (error) return <ErrorState error={error} />;
   const t = teams[0];
@@ -93,7 +96,7 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
         <CapStat label="Contracts" value={`${t.withContract} / ${t.players.length}`} sub={`${expiring.length} expiring`} />
       </Box>
       {market.missing && <Box sx={{ mt: 2 }}><EmptyState>Player pricing hasn&apos;t been generated yet, so negotiation isn&apos;t ready.{isCommissioner ? <Box sx={{ mt: 1.5 }}><RefreshMarket /></Box> : null}</EmptyState></Box>}
-      <TeamCapRundown team={t} config={config} season={season} picks={picks} names={new Map(leagueTeams.map(x => [x.rosterId, x.short]))} />
+      <TeamCapRundown team={t} config={config} season={season} picks={picks} />
       {t.withContract === 0 && <Box sx={{ mt: 2 }}><EmptyState>The commissioner hasn&apos;t entered contracts for your roster yet.</EmptyState></Box>}
 
       <SectionTitle>Expiring contracts</SectionTitle>
@@ -113,21 +116,23 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
 
       <SectionTitle>Roster and contracts</SectionTitle>
       <Card>
+        <SortBar sort={sorter.sort} toggle={sorter.toggle} />
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          {t.players.map(p => (
+          {sorter.apply(t.players).map(p => (
             <PlayerRowCard key={p.id} identity={<Identity p={p} onOpen={() => setOpenId(p.id)} />}>
               <Metric label="Roster" width={58} center><Tag tone={SLOT_TONE[p.slot]}>{SLOT_LABEL[p.slot]}</Tag></Metric>
               <Metric label="Per year" width={76}>{p.contract ? formatMoney(annualSalary(p.contract)) : '—'}</Metric>
-              <Metric label="Years left" width={60}>{p.contract ? yearsLeft(p.contract, season) : '—'}</Metric>
+              <Metric label="Years left" width={60}>{p.contract ? yearsToGo(p.contract, season) : '—'}</Metric>
               <Metric label="Total" width={70}>{p.contract ? formatMoney(p.contract.total) : '—'}</Metric>
               <Metric label="Guaranteed" width={80}>{p.contract ? formatMoney(p.contract.guaranteed) : '—'}</Metric>
               <Metric label="Cap hit" width={76}>
-                <Box>{p.contract ? formatMoney(p.hit) : '—'}{p.contract && p.status !== 'active' && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.muted, lineHeight: 1 }}>{p.slot === 'ir' ? '75% IR' : 'taxi flat'}</Box>}</Box>
+                <Box>{p.contract ? formatMoney(p.hit) : '—'}{p.contract && notStarted(p.contract, season) && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.gold, lineHeight: 1 }}>starts {p.contract.startSeason}</Box>}{p.contract && !notStarted(p.contract, season) && p.status !== 'active' && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.muted, lineHeight: 1 }}>{p.slot === 'ir' ? '75% IR' : 'taxi flat'}</Box>}</Box>
               </Metric>
             </PlayerRowCard>
           ))}
         </Box>
       </Card>
+      <Box sx={{ mt: 2 }}><DraftPicksCard team={t} config={config} season={season} picks={picks} names={new Map(leagueTeams.map(x => [x.rosterId, x.short]))} /></Box>
       <CapFaq />
       <PlayerOverview player={t.players.find(x => x.id === openId) ?? null} team={t} config={config} season={season} market={market} onClose={() => setOpenId(null)} />
     </>

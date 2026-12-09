@@ -40,12 +40,12 @@ export async function refreshMarket(): Promise<MarketDoc> {
     return [{ id, name: p.full_name ?? `${p.first_name} ${p.last_name}`, position: p.position as RosteredPlayer['position'], age: p.age, yearsExp: p.years_exp, injury: p.injury_status, nflTeam: p.team }];
   });
 
-  // The last N seasons, most recent first, 17 weeks each.
+  // The last N seasons, most recent first, 17 weeks each. The season in progress counts, scaled by games played.
   const seasons = SEASONS.slice(-cfg.opening.weights.length).reverse();
   const weeks = await Promise.all(
     seasons.map(s => Promise.all(Array.from({ length: 17 }, (_, i) => sget<SleeperMatchup[]>(`/league/${leagueIdForSeason(s)}/matchups/${i + 1}`).catch(() => undefined)))),
   );
-  const { points, usage } = aggregateHistory(weeks);
+  const { points, usage, games } = aggregateHistory(weeks);
 
   // Each franchise's record and titles across every season, matched by Sleeper owner.
   const ownerToRoster = new Map(rosters.flatMap(r => (r.owner_id ? [[r.owner_id, r.roster_id] as [string, number]] : [])));
@@ -80,7 +80,7 @@ export async function refreshMarket(): Promise<MarketDoc> {
 
   for (const [key, a] of acc) { const r = accuracyRatio(a); if (r !== null && teams[key]) teams[key].accuracy = Math.round(r * 1000) / 1000; }
 
-  const doc: MarketDoc = { season: Number(season), leagueId, updatedAt: Date.now(), seasons, teams, players: buildMarketPlayers(rostered, points, usage, seasons.length, cfg) };
+  const doc: MarketDoc = { season: Number(season), leagueId, updatedAt: Date.now(), seasons, teams, players: buildMarketPlayers(rostered, points, usage, games, seasons.length, cfg) };
   const col = getFirestore().collection('capMarket');
   await col.doc('current').set(doc);
   // Managers read this copy: the same production data with every price removed.

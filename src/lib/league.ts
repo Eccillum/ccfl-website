@@ -42,12 +42,15 @@ const points = (whole = 0, decimal = 0) => whole + decimal / 100;
 
 export function buildTeams(users: SleeperUser[], rosters: SleeperRoster[]): Team[] {
   const usersById = new Map(users.map(u => [u.user_id, u]));
+  // 2023 had only two Sleeper divisions, and those were the two conferences: "West" was the NFC and "East" the AFC.
+  const conferenceDivisions = rosters.some(r => (r.settings.division ?? 0) > 2);
+  const twoConferences: Record<number, Conference> = { 1: 'NFC', 2: 'AFC' };
   return rosters.map(r => {
     const user = r.owner_id ? usersById.get(r.owner_id) : undefined;
     const name = teamNameFor(user);
     const franchise = findFranchise(r.owner_id, name);
-    const div = r.settings.division ? DIVISIONS[r.settings.division] : undefined;
-    const conference = div?.conference ?? franchise?.conference ?? 'Other';
+    const div = conferenceDivisions && r.settings.division ? DIVISIONS[r.settings.division] : undefined;
+    const conference = div?.conference ?? (!conferenceDivisions && r.settings.division ? twoConferences[r.settings.division] : undefined) ?? franchise?.conference ?? 'Other';
     return {
       id: franchise?.id ?? `roster-${r.roster_id}`,
       rosterId: r.roster_id,

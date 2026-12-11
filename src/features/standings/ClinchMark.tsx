@@ -2,9 +2,9 @@ import Box from '@mui/material/Box';
 import type { Clinch } from '../../lib/clinch';
 import { color, font } from '../../theme/tokens';
 
-const TONE: Record<Clinch, string> = { '*': color.gold, z: color.green, y: color.blue, e: color.red };
+const TONE: Record<Clinch, string> = { '*': color.gold, z: color.green, y: color.blue, x: color.cream, e: color.red };
 
-/** The little letters before a team name: z, y, * or e (a team can carry both z and *). */
+/** The little letters before a team name: z, y, x, * or e (a team can carry both z and *). */
 export default function ClinchMark({ mark }: { mark?: Clinch | Clinch[] }) {
   const marks = mark === undefined ? [] : Array.isArray(mark) ? mark : [mark];
   return (

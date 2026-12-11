@@ -6,18 +6,20 @@ import { playoffPicture } from './playoffs';
  *  z  clinched the bye (conference No. 1 seed)
  *  *  clinched the best record in the whole league (always shown together with z)
  *  y  clinched the division
+ *  x  clinched a playoff spot (a wild card, or any team already sure of a place)
  *  e  eliminated from playoff contention
  *
  * Only wins and games left are used (not the schedule), and a marker appears only when it holds no matter
  * how tiebreakers fall: a tie on wins counts as "could go either way". So a marker can show a little later
  * than it mathematically might, but it never shows wrongly. Finished seasons use the real final bracket.
  */
-export type Clinch = '*' | 'z' | 'y' | 'e';
+export type Clinch = '*' | 'z' | 'y' | 'x' | 'e';
 
 export const CLINCH_GLOSSARY: Array<{ mark: Clinch; text: string }> = [
   { mark: '*', text: 'Clinched No. 1 seed' },
   { mark: 'z', text: 'Clinched bye' },
   { mark: 'y', text: 'Clinched division' },
+  { mark: 'x', text: 'Clinched a playoff spot' },
   { mark: 'e', text: 'Eliminated from playoff contention' },
 ];
 
@@ -41,6 +43,7 @@ export function clinchMarkers(teams: Team[], regularSeasonGames: number): Map<st
         if (i >= c.playoffCount) out.set(t.id, ['e']);
         else if (i === 0) out.set(t.id, ['z']);
         else if (winners.has(t.id)) out.set(t.id, ['y']);
+        else out.set(t.id, ['x']);
       });
     }
     const top = [...teams].sort((a, b) => winPct(b) - winPct(a) || b.pointsFor - a.pointsFor)[0];
@@ -58,10 +61,13 @@ export function clinchMarkers(teams: Team[], regularSeasonGames: number): Map<st
     const clinchedTop = clinchedBye && teams.filter(o => o.id !== t.id).every(o => min > wins(o) + left(o));
     const canWinDivision = !rivals.some(r => wins(r) > max);
     const strictlyAhead = conf.filter(o => wins(o) > max).length;
+    // Sure of a seat: at most one other team in the conference can still finish level with or ahead of him.
+    const clinchedSpot = conf.filter(o => wins(o) + left(o) >= min).length <= 1;
     const eliminated = !canWinDivision && strictlyAhead >= 3;
     if (clinchedTop) out.set(t.id, ['z', '*']);
     else if (clinchedBye) out.set(t.id, ['z']);
     else if (clinchedDivision) out.set(t.id, ['y']);
+    else if (clinchedSpot) out.set(t.id, ['x']);
     else if (eliminated) out.set(t.id, ['e']);
   }
   return out;

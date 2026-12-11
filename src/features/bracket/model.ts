@@ -6,7 +6,9 @@ export const CARD_H = 91;
 export const BYE_H = 50;
 /** Row centres inside a match card (border 2.5 + header 16 + rows of 34). */
 export const ROW_Y = [35.5, 71] as const;
-const GROUP_STRIDE = 270;
+/** Room between the AFC/NFC pill and the first card under it. */
+const PILL_GAP = 16;
+const GROUP_STRIDE = 270 + PILL_GAP;
 
 export type Slot =
   | { kind: 'team'; team: Team; seed: number; byeId?: string }
@@ -54,10 +56,10 @@ export function layoutConferenceBracket(groups: Group[], start: number, kind: 'p
     const top = gi * GROUP_STRIDE;
     const [s1, s2, s3] = g.seeds;
     const c = g.conference;
-    nodes.push({ id: `${c}-bye`, type: 'bye', col: 0, x: 0, y: top + 44, h: BYE_H, weeks: [], team: s1, seed: 1, conference: c });
-    const r1y = top + 130;
+    nodes.push({ id: `${c}-bye`, type: 'bye', col: 0, x: 0, y: top + 44 + PILL_GAP, h: BYE_H, weeks: [], team: s1, seed: 1, conference: c });
+    const r1y = top + 130 + PILL_GAP;
     nodes.push({ id: `${c}-r1`, type: 'match', col: 0, x: 0, y: r1y, h: CARD_H, weeks: wk.r1, conference: c, slots: [{ kind: 'team', team: s2, seed: 2 }, { kind: 'team', team: s3, seed: 3 }] });
-    const mid = (top + 44 + BYE_H / 2 + r1y + CARD_H / 2) / 2;
+    const mid = (top + 44 + PILL_GAP + BYE_H / 2 + r1y + CARD_H / 2) / 2;
     nodes.push({ id: `${c}-cf`, type: 'match', col: 1, x: CARD_W + COL_GAP, y: mid - CARD_H / 2, h: CARD_H, weeks: wk.cf, conference: c, slots: [{ kind: 'team', team: s1, seed: 1, byeId: `${c}-bye` }, { kind: 'from', id: `${c}-r1`, take: 'w' }] });
   });
 
@@ -78,7 +80,7 @@ export function layoutConferenceBracket(groups: Group[], start: number, kind: 'p
   return {
     nodes,
     width: 3 * CARD_W + 2 * COL_GAP,
-    height: Math.max(GROUP_STRIDE + 130 + CARD_H, py + CARD_H) + 5,
+    height: Math.max(GROUP_STRIDE + 130 + PILL_GAP + CARD_H, py + CARD_H) + 5,
     groups: groups.map((g, i) => ({ conference: g.conference, y: i * GROUP_STRIDE })),
     columns: [
       { label: 'WILD CARD', weeks: wk.r1 },

@@ -1,5 +1,6 @@
 import Box from '@mui/material/Box';
 import { WEEK_12_ARTICLE, WEEK_12_META } from '../../features/articles/week12';
+import { WEEK_13_ARTICLE, WEEK_13_META } from '../../features/articles/week13';
 import { CAP_FEATURE_ARTICLE, CAP_FEATURE_META } from '../../features/articles/capFeature';
 import { formatDate, type NewsItem } from '../../features/content';
 import { useContent, useContentMutations } from '../../hooks/useContent';
@@ -20,6 +21,11 @@ export default function AdminUpdates() {
         {!isSample && !items.some(i => i.title === CAP_FEATURE_META.title) && (
           <Pill disabled={create.isPending} onClick={() => create.mutate({ ...CAP_FEATURE_META, blocksJson: JSON.stringify(CAP_FEATURE_ARTICLE) })}>
             {create.isPending ? 'Saving…' : 'Add the Caps & Contracts article (draft)'}
+          </Pill>
+        )}
+        {!items.some(i => i.title === WEEK_13_META.title) && (
+          <Pill variant="primary" disabled={create.isPending} onClick={() => create.mutate({ ...WEEK_13_META, blocksJson: JSON.stringify(WEEK_13_ARTICLE) })}>
+            {create.isPending ? 'Posting…' : 'Post the Week 13 recap'}
           </Pill>
         )}
         {isSample && (

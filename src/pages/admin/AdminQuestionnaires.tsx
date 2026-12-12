@@ -21,6 +21,10 @@ export default function AdminQuestionnaires() {
   const confirm = useConfirm();
   const qc = useQueryClient();
   const list = useQuestionnaires();
+  const [copied, setCopied] = useState<string | null>(null);
+  const share = (id: string) => {
+    void navigator.clipboard.writeText(`https://ccfl.football/questionnaires#${id}`).then(() => { setCopied(id); setTimeout(() => setCopied(c => (c === id ? null : c)), 2000); });
+  };
   const [editing, setEditing] = useState<{ id?: string; draft: QuestionnaireDraft; locked: boolean } | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ['questionnaires'] });
@@ -61,6 +65,7 @@ export default function AdminQuestionnaires() {
                   <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mt: 1.5 }}>
                     {!q.published && <Pill size="sm" variant="primary" disabled={act.isPending} onClick={() => { void confirm({ message: 'Publish this to every manager? It also posts a headline, and the questions lock once someone answers.', confirmLabel: 'Publish' }).then(ok => { if (ok) act.mutate(async () => { await publishQuestionnaire(q.id); if (!news.items.some(n => n.questionnaireId === q.id)) await createNews.mutateAsync(questionnaireUpdate(q.id, q.title, q.description ?? '', q.deadline?.toDate())); }); }); }}>Publish</Pill>}
                     {q.published && <Pill size="sm" active={open === q.id} onClick={() => setOpen(open === q.id ? null : q.id)}>{open === q.id ? 'Hide results' : 'Results'}</Pill>}
+                    {q.published && <Pill size="sm" onClick={() => share(q.id)}>{copied === q.id ? 'Link copied' : 'Share'}</Pill>}
                     <Pill size="sm" onClick={() => void edit(q)}>Edit</Pill>
                     <Pill size="sm" onClick={() => duplicate(q)}>Duplicate</Pill>
                     {q.published && !closed && <Pill size="sm" disabled={act.isPending} onClick={() => { void confirm({ message: 'Close this now? Members will no longer be able to submit.', confirmLabel: 'Close now' }).then(ok => { if (ok) act.mutate(() => closeQuestionnaire(q.id)); }); }}>Close now</Pill>}

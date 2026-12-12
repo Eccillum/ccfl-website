@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
-import { useQueries } from '@tanstack/react-query';
-import { powerHistory } from '../../lib/powerHistory';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { powerHistory, type PowerWeek } from '../../lib/powerHistory';
+import { preseasonRanks, rostersAtCutoff } from '../../lib/preseasonPower';
 import { sleeperApi } from '../../lib/sleeper/api';
 import type { Team } from '../../lib/league';
 import { color, font, outline } from '../../theme/tokens';
@@ -17,7 +18,7 @@ const STEP = 38.2;
 const PLAYOFF_SPOTS = 6;
 
 export default function PowerLinesChart({ teams, leagueId, throughWeek }: { teams: Team[]; leagueId: string | undefined; throughWeek: number }) {
-  const last = Math.min(Math.max(throughWeek, 1), 18);
+  const last = Math.min(Math.max(throughWeek, 1), 17);
   const weekNums = Array.from({ length: last }, (_, i) => i + 1);
   const results = useQueries({
     queries: weekNums.map(w => ({
@@ -26,8 +27,28 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
       enabled: !!leagueId,
     })),
   });
-  const loading = results.some(r => r.isLoading);
-  const history = powerHistory(teams, results.map(r => r.data));
+  // Preseason column: once the draft is finished, rank rosters as they stood when it ended.
+  const drafts = useQuery({ queryKey: ['sleeper', 'drafts-meta', leagueId], queryFn: ({ signal }) => sleeperApi.drafts(leagueId!, signal), enabled: !!leagueId });
+  const finished = (drafts.data ?? []).filter(d => d.status === 'complete');
+  const cutoff = finished.length ? Math.max(...finished.map(d => d.last_picked ?? 0)) : 0;
+  const preOn = finished.length > 0;
+  const leagueQ = useQuery({ queryKey: ['sleeper', 'league', leagueId], queryFn: ({ signal }) => sleeperApi.league(leagueId!, signal), enabled: preOn });
+  const rostersQ = useQuery({ queryKey: ['sleeper', 'rosters', leagueId], queryFn: ({ signal }) => sleeperApi.rosters(leagueId!, signal), enabled: preOn });
+  const playersQ = useQuery({ queryKey: ['sleeper', 'players'], queryFn: ({ signal }) => sleeperApi.players(signal), staleTime: 12 * 3_600_000, gcTime: Infinity, enabled: preOn });
+  const txQ = useQueries({
+    queries: weekNums.map(w => ({
+      queryKey: ['sleeper', 'transactions', leagueId, w],
+      queryFn: ({ signal }: { signal: AbortSignal }) => sleeperApi.transactions(leagueId!, w, signal),
+      enabled: preOn,
+    })),
+  });
+  const preLoading = preOn && (leagueQ.isLoading || rostersQ.isLoading || playersQ.isLoading || txQ.some(r => r.isLoading));
+  const loading = results.some(r => r.isLoading) || preLoading;
+  const weekly = powerHistory(teams, results.map(r => r.data));
+  const pre: PowerWeek[] = preOn && leagueQ.data?.roster_positions && rostersQ.data && playersQ.data && !txQ.some(r => !r.data)
+    ? [{ week: 0, ranks: preseasonRanks(rostersAtCutoff(rostersQ.data, txQ.flatMap(r => r.data ?? []), cutoff), playersQ.data, leagueQ.data.roster_positions) }]
+    : [];
+  const history = [...pre, ...weekly];
 
   const [progress, setProgress] = useState(1);
   const [playing, setPlaying] = useState(false);
@@ -50,7 +71,7 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
 
   if (loading && history.length === 0) return <Card><Loading label="Building the week-by-week power rankings" /></Card>;
   if (history.length < 2) {
-    return <Card><Box sx={{ color: color.muted, fontWeight: 600 }}>The power rankings appear once two weeks of scores are in.</Box></Card>;
+    return <Card><Box sx={{ color: color.muted, fontWeight: 600 }}>The power rankings appear once the draft is finished, then fill in week by week.</Box></Card>;
   }
 
   const n = history.length;
@@ -83,7 +104,7 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
           {history.map((h, i) => (
             <g key={h.week}>
               <line x1={xAt(i)} y1={40} x2={xAt(i)} y2={500} stroke={color.line} strokeWidth={1.5} />
-              <text x={xAt(i)} y={28} fill={color.muted} fontSize={13} fontWeight={800} textAnchor="middle" fontFamily={font.body}>W{h.week}</text>
+              <text x={xAt(i)} y={28} fill={color.muted} fontSize={13} fontWeight={800} textAnchor="middle" fontFamily={font.body}>{h.week === 0 ? 'PRE' : `W${h.week}`}</text>
             </g>
           ))}
           {teams.map((_, r) => (

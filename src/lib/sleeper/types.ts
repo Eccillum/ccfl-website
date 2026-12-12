@@ -20,6 +20,7 @@ export type SleeperLeague = {
   total_rosters: number;
   avatar: string | null;
   draft_id?: string;
+  roster_positions?: string[];
   settings: Record<string, number | string | undefined> & {
     playoff_week_start?: number;
     playoff_teams?: number;
@@ -79,6 +80,8 @@ export type SleeperDraft = {
   status: string;
   type: string;
   start_time: number | null;
+  /** When the last pick was made (ms); the draft is finished once status is 'complete'. */
+  last_picked?: number | null;
   settings: Record<string, number>;
   slot_to_roster_id: Record<string, number> | null;
   draft_order: Record<string, number> | null;
@@ -117,6 +120,8 @@ export type SleeperPlayer = {
   status: string | null;
   injury_status: string | null;
   college: string | null;
+  /** Sleeper's overall player rank: lower is better, huge for players nobody searches for. */
+  search_rank?: number | null;
 };
 
 export type SleeperTransaction = {

@@ -59,13 +59,17 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
     if (s.kind === 'team') return { team: s.team, seed: s.seed, pts: ptsOf(s.team, wks) };
     const src = results.get(s.id);
     const who = s.take === 'w' ? 'Winner' : 'Loser';
-    const names = src?.sides.map(x => x.team?.short).filter(Boolean).join(' / ');
     const got = s.take === 'w' ? src?.winner : src?.loser;
     if (src?.final && got) {
       const seed = src.sides.find(x => x.team === got)?.seed;
       return { team: got, seed, pts: ptsOf(got, wks) };
     }
-    return { label: names ? `${who} of ${names}` : `${who} of earlier game`, pts: 0 };
+    const from = layout.nodes.find(x => x.id === s.id);
+    const conf = from?.conference;
+    let label = `${who} of earlier game`;
+    if (conf && s.id.endsWith('-r1')) label = `${who} of ${conf} wild card`;
+    else if (conf && s.id.endsWith('-cf')) label = s.take === 'w' ? `${conf} ${kind === 'playoff' ? 'Champion' : 'Toilet Champion'}` : `Loser of ${conf} conference final`;
+    return { label, pts: 0 };
   };
   for (const n of [...layout.nodes].filter(n => n.type === 'match').sort((a, b) => a.col - b.col)) {
     const [a, b] = n.slots!;

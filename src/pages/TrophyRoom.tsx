@@ -69,7 +69,7 @@ export default function TrophyRoom() {
                   <Box sx={{ display: 'flex', gap: 1, flex: 'none', pl: 1 }}>
                     <IconLink to="/champions" label="Champions"><rect x="22" y="28" width="56" height="50" rx="6" /><path d="M22 44h56M36 20v14M64 20v14" /></IconLink>
                     <IconButton onClick={() => setOpenTeam(t)} label={`${t.short} medals`}><path d="M32 22h36v22a18 18 0 0 1-36 0zM32 30h-10c0 12 6 18 12 18M68 30h10c0 12-6 18-12 18M50 62v12M38 78h24" /></IconButton>
-                    <IconLink to={`/profiles/${t.id}`} label="Profile"><circle cx="50" cy="40" r="16" /><path d="M24 80c4-18 48-18 52 0" /></IconLink>
+                    <IconLink to={`/managers/${t.id}`} label="Profile"><circle cx="50" cy="40" r="16" /><path d="M24 80c4-18 48-18 52 0" /></IconLink>
                   </Box>
                 </Box>
                 <Box>

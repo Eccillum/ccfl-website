@@ -106,8 +106,8 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
             {expiring.map(p => (
               <PlayerRowCard key={p.id} identity={<Identity p={p} onOpen={() => setOpenId(p.id)} />}>
                 <Metric label="Per year" width={80}>{formatMoney(annualSalary(p.contract!))}</Metric>
-                {optionDue(p.contract!, season) && <Metric label="5th-year option" width={120}>{canNegotiate ? <Pill size="sm" variant="primary" to={`/contracts/${p.id}`}>Decide option</Pill> : <Tag tone="gold">Option due</Tag>}</Metric>}
-                <Metric label="Negotiation" width={170}>{canNegotiate ? <Pill size="sm" variant="primary" to={`/contracts/${p.id}`}>Negotiate</Pill> : <Pill size="sm" disabled>Window closed</Pill>}</Metric>
+                {optionDue(p.contract!, season) && <Metric label="5th-year option" width={120}>{canNegotiate ? <Pill size="sm" variant="primary" to={`/my-team/${p.id}`}>Decide option</Pill> : <Tag tone="gold">Option due</Tag>}</Metric>}
+                <Metric label="Negotiation" width={170}>{canNegotiate ? <Pill size="sm" variant="primary" to={`/my-team/${p.id}`}>Negotiate</Pill> : <Pill size="sm" disabled>Window closed</Pill>}</Metric>
               </PlayerRowCard>
             ))}
           </Box>

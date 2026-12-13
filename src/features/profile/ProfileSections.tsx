@@ -58,7 +58,7 @@ export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string
         <Box
           key={t.id}
           component={RouterLink}
-          to={`/profiles/${t.id}`}
+          to={`/managers/${t.id}`}
           aria-label={t.name}
           aria-current={t.id === activeId ? 'page' : undefined}
           title={t.name}
@@ -108,7 +108,7 @@ export function ProfileHeader({ team }: { team: Team }) {
     { label: 'Schedule', icon: 'cal', scroll: 'schedule' },
     { label: 'History', icon: 'trend', scroll: 'season-history' },
     { label: 'Draft', icon: 'list', to: `/draft?team=${encodeURIComponent(team.id)}` },
-    { label: 'Rivalry Wk', icon: 'bolt', to: '/rivalry' },
+    { label: 'Rivalry Wk', icon: 'bolt', to: '/rivalries' },
     { label: 'Rivalries', icon: 'swords', scroll: 'versus' },
     { label: 'Medals', icon: 'star', modal: 'medals' },
   ];
@@ -304,7 +304,7 @@ export function Trophies({ counts }: { counts: [number, number, number] }) {
   );
 }
 
-export type HistoryRow = { season: string; team: Team; playoffs: boolean; finish: string | null };
+export type HistoryRow = { season: string; team: Team; playoffs: boolean; finish: string | null; /** Season still in its regular season, so a miss is not final yet. */ undecided?: boolean };
 
 export function SeasonHistory({ rows }: { rows: HistoryRow[] }) {
   const [filter, setFilter] = useState<string>('ALL');
@@ -323,13 +323,16 @@ export function SeasonHistory({ rows }: { rows: HistoryRow[] }) {
             {['Year', 'W – L', 'PA', 'Avg pts', 'Pts ag', 'Finish'].map(h => <Label key={h}>{h}</Label>)}
           </Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            {shown.map(({ season, team, playoffs, finish }) => {
+            {shown.map(({ season, team, playoffs, finish, undecided }) => {
               const g = team.wins + team.losses + team.ties;
               return (
                 <Box key={season} sx={{ display: 'grid', gridTemplateColumns: cols, gap: 1, alignItems: 'center', background: color.row, borderRadius: '14px', p: 1.25, fontWeight: 700, fontSize: 14 }}>
                   <Box sx={{ background: color.card, borderRadius: 99, px: 1.5, py: 0.5, textAlign: 'center', width: 'fit-content' }}>{season}</Box>
                   <Box sx={{ fontFamily: font.display, fontSize: 22 }}>{record(team).replace('-', ' – ')}</Box>
-                  <Box sx={{ width: 22, height: 22, borderRadius: '50%', background: playoffs ? color.green : color.card, color: color.ground, display: 'grid', placeItems: 'center', fontSize: 12 }} title={playoffs ? 'Made the playoffs' : 'Missed the playoffs'}>{playoffs ? '✓' : ''}</Box>
+                  <Box
+                    sx={{ width: 22, height: 22, borderRadius: '50%', background: playoffs ? color.green : undecided ? color.card : color.red, color: color.ground, display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800 }}
+                    title={playoffs ? 'Made the playoffs' : undecided ? 'Playoffs not decided yet' : 'Missed the playoffs'}
+                  >{playoffs ? '✓' : undecided ? '' : '✕'}</Box>
                   <Box>{g ? fmt(team.pointsFor / g) : '—'}</Box>
                   <Box>{g ? fmt(team.pointsAgainst / g) : '—'}</Box>
                   <Box>{finish ?? '—'}</Box>

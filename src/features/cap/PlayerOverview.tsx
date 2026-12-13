@@ -134,7 +134,7 @@ export default function PlayerOverview({ player: p, team, config, season, market
 
       <Block title="BACKGROUND">
         <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: 1.5 }}>
-          <Box><Label>Drafted by you</Label><Big>{p.rookie ? `${p.rookie.draftSeason} · R${p.rookie.round}.${String(p.rookie.pick).padStart(2, '0')}` : 'Not a rookie pick'}</Big></Box>
+          <Box><Label>League rookie draft</Label><Big>{p.rookie ? `${p.rookie.draftSeason} · R${p.rookie.round}.${String(p.rookie.pick).padStart(2, '0')}` : 'Not a rookie pick'}</Big></Box>
           {p.rookie && <Box><Label>Pick overall</Label><Big>#{p.rookie.overall}</Big></Box>}
         </Box>
       </Block>
@@ -159,7 +159,7 @@ export default function PlayerOverview({ player: p, team, config, season, market
 
       <SimilarContracts player={p} market={market} season={season} />
 
-      {canNegotiate && <Box sx={{ mt: 2.5 }}><Pill variant="primary" to={`/contracts/${p.id}`}>Negotiate</Pill></Box>}
+      {canNegotiate && <Box sx={{ mt: 2.5 }}><Pill variant="primary" to={`/my-team/${p.id}`}>Negotiate</Pill></Box>}
     </Dialog>
   );
 }

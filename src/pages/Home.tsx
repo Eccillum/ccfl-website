@@ -18,13 +18,13 @@ import { Card, DataRow, DisplayTitle, EmptyState, Icon, PillBar, Pill, QueryBoun
 const MENU: Array<{ label: string; icon: IconName; to: string }> = [
   // Row 1: the season. Row 2: history and the league's business.
   { label: 'Standings', icon: 'list', to: '/standings' },
-  { label: 'Headlines', icon: 'chat', to: '/updates' },
-  { label: 'Managers', icon: 'face', to: '/profiles' },
+  { label: 'Headlines', icon: 'chat', to: '/headlines' },
+  { label: 'Managers', icon: 'face', to: '/managers' },
   { label: 'Draft', icon: 'cal', to: '/draft' },
   { label: 'Records', icon: 'bars', to: '/records' },
   { label: 'Champions', icon: 'flag', to: '/champions' },
   { label: 'Trophy Room', icon: 'cup', to: '/trophy-room' },
-  { label: 'Rivalries', icon: 'swords', to: '/rivalry' },
+  { label: 'Rivalries', icon: 'swords', to: '/rivalries' },
   { label: 'Medals', icon: 'star', to: '/medals' },
   { label: 'Polls', icon: 'chat', to: '/polls' },
   { label: 'Questionnaires', icon: 'doc', to: '/questionnaires' },
@@ -89,7 +89,7 @@ function LatestNews() {
     <Card>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexWrap: 'wrap', gap: 1 }}>
         <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: 30 }}>LATEST NEWS</Box>
-        <Pill size="sm" to="/updates">All news</Pill>
+        <Pill size="sm" to="/headlines">All news</Pill>
       </Box>
       {latest.length === 0 ? (
         <EmptyState>No news yet. The commissioners' desk is quiet.</EmptyState>
@@ -101,7 +101,7 @@ function LatestNews() {
                 <Tag tone="blue">{n.category}</Tag>
                 <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{formatDate(n.date)}</Box>
               </Box>
-              <Box component={Link} to={`/updates/${n.id}`} sx={{ display: 'block', fontFamily: font.display, fontSize: 20, color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{n.title}</Box>
+              <Box component={Link} to={`/headlines/${n.id}`} sx={{ display: 'block', fontFamily: font.display, fontSize: 20, color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{n.title}</Box>
             </Box>
           ))}
         </Box>

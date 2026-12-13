@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import ProtectedRoute from './auth/ProtectedRoute';
 import AdminLayout from './components/AdminLayout';
 import SiteLayout from './components/SiteLayout';
@@ -63,9 +63,24 @@ const AdminPolls = lazy(() => import('./pages/admin/AdminPolls'));
 const AdminQuestionnaires = lazy(() => import('./pages/admin/AdminQuestionnaires'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 
+/** Old address to its new home, keeping the id and any ?query (shared links, Discord posts and bookmarks keep working). */
+function MovedTo({ base }: { base: string }) {
+  const p = useParams();
+  const { search } = useLocation();
+  const rest = p.teamId ?? p.id;
+  return <Navigate to={`${base}${rest ? `/${rest}` : ''}${search}`} replace />;
+}
+
+/** An old address with anything after it (`/contracts/league`) to the same place under its new name. */
+function MovedPrefix({ base }: { base: string }) {
+  const rest = useParams()['*'];
+  const { search } = useLocation();
+  return <Navigate to={`${base}${rest ? `/${rest}` : ''}${search}`} replace />;
+}
+
 function RedirectProfile() {
   const { id } = useParams();
-  return <Navigate to={`/profiles/${id}`} replace />;
+  return <Navigate to={`/managers/${id}`} replace />;
 }
 
 export default function App() {
@@ -76,23 +91,29 @@ export default function App() {
     <Routes>
       <Route element={<SiteLayout />}>
         <Route index element={<Home />} />
-        <Route path="profiles" element={<ProfileDetail />} />
-        <Route path="profiles/:teamId" element={<ProfileDetail />} />
+        <Route path="managers" element={<ProfileDetail />} />
+        <Route path="managers/:teamId" element={<ProfileDetail />} />
+        <Route path="profiles" element={<MovedTo base="/managers" />} />
+        <Route path="profiles/:teamId" element={<MovedTo base="/managers" />} />
+        <Route path="updates" element={<MovedTo base="/headlines" />} />
+        <Route path="updates/:id" element={<MovedTo base="/headlines" />} />
+        <Route path="rivalry" element={<MovedTo base="/rivalries" />} />
         <Route path="standings" element={<Standings />} />
         <Route path="champions" element={<Champions />} />
-        <Route path="updates" element={<Updates />} />
-        <Route path="updates/:id" element={<UpdateArticle />} />
+        <Route path="headlines" element={<Updates />} />
+        <Route path="headlines/:id" element={<UpdateArticle />} />
         <Route path="draft" element={<Draft />} />
         <Route path="records" element={<Records />} />
-        <Route path="rivalry" element={<Rivalry />} />
-        <Route path="polls" element={<Navigate to="/updates?category=Polls" replace />} />
+        <Route path="rivalries" element={<Rivalry />} />
+        <Route path="polls" element={<Navigate to="/headlines?category=Polls" replace />} />
         <Route path="questionnaires" element={<Questionnaires />} />
         <Route path="petitions" element={<Petitions />} />
         <Route path="medals" element={<Medals />} />
         <Route path="constitution" element={<Constitution />} />
         <Route path="trophy-room" element={<TrophyRoom />} />
         <Route path="history" element={<History />} />
-        <Route path="contracts" element={<ProtectedRoute requireMember requireFlag="cap" />}>
+        <Route path="contracts/*" element={<MovedPrefix base="/my-team" />} />
+        <Route path="my-team" element={<ProtectedRoute requireMember requireFlag="cap" />}>
           <Route index element={<Contracts />} />
           <Route path="league" element={<LeagueCap />} />
           <Route path="restructure" element={<Restructure />} />
@@ -120,13 +141,13 @@ export default function App() {
         </Route>
 
         {/* Legacy URLs from the previous site */}
-        <Route path="teams" element={<Navigate to="/profiles" replace />} />
+        <Route path="teams" element={<Navigate to="/managers" replace />} />
         <Route path="teams/:id" element={<RedirectProfile />} />
-        <Route path="news" element={<Navigate to="/updates" replace />} />
+        <Route path="news" element={<Navigate to="/headlines" replace />} />
         <Route path="drafts" element={<Navigate to="/draft" replace />} />
         <Route path="rules" element={<Navigate to="/constitution" replace />} />
         <Route path="legacy" element={<Navigate to="/records" replace />} />
-        <Route path="franchises" element={<Navigate to="/profiles" replace />} />
+        <Route path="franchises" element={<Navigate to="/managers" replace />} />
         <Route path="*" element={<NotFound />} />
       </Route>
 

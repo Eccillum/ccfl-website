@@ -21,11 +21,11 @@ function Story({ item, open, onToggle, lead, poll }: { item: NewsItem & { id: st
         <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{formatDate(item.date)}</Box>
       </Box>
       <Box component="h2" sx={{ m: 0, fontFamily: font.display, fontWeight: 400, fontSize: lead ? { xs: 28, md: 40 } : 22, lineHeight: 1.1 }}>
-        <Box component={Link} to={`/updates/${item.id}`} sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{item.title}</Box>
+        <Box component={Link} to={`/headlines/${item.id}`} sx={{ color: 'inherit', textDecoration: 'none', '&:hover': { textDecoration: 'underline' } }}>{item.title}</Box>
       </Box>
       <Box sx={{ color: color.muted, lineHeight: 1.5 }}>{item.summary}</Box>
       {open && item.body && <Box sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>{item.body}</Box>}
-      {item.blocksJson ? <Box><Pill size="sm" to={`/updates/${item.id}`}>{item.pollId ? (poll && isPollClosed(poll) ? 'See results' : 'Vote') : item.questionnaireId ? 'Fill it out' : 'Read article'}</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
+      {item.blocksJson ? <Box><Pill size="sm" to={`/headlines/${item.id}`}>{item.pollId ? (poll && isPollClosed(poll) ? 'See results' : 'Vote') : item.questionnaireId ? 'Fill it out' : 'Read article'}</Pill></Box> : item.body && <Box><Pill size="sm" onClick={onToggle} aria-expanded={open}>{open ? 'Close story' : 'Read story'}</Pill></Box>}
     </Card>
   );
 }

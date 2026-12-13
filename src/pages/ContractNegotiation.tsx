@@ -37,7 +37,7 @@ const RESULT_LABEL = { accept: 'Accepted', 'accepted-counter': 'Counter accepted
 export default function ContractNegotiation() {
   const { playerId = '' } = useParams();
   const { team: link } = useAuth();
-  if (!link) return <EmptyState>Your account isn&apos;t linked to a Sleeper team yet. <Pill size="sm" to="/contracts">Back to contracts</Pill></EmptyState>;
+  if (!link) return <EmptyState>Your account isn&apos;t linked to a Sleeper team yet. <Pill size="sm" to="/my-team">Back to contracts</Pill></EmptyState>;
   return <Room playerId={playerId} rosterId={link.rosterId} />;
 }
 
@@ -64,7 +64,7 @@ function Room({ playerId, rosterId }: { playerId: string; rosterId: number }) {
   if (isLoading || market.isLoading || negQ.isLoading || offersQ.isLoading) return <Loading label="Loading the negotiation" />;
   if (market.missing) return <EmptyState>Player pricing hasn&apos;t been generated yet.{isCommissioner ? <Box sx={{ mt: 1.5 }}><RefreshMarket /></Box> : ' Ask the commissioner.'}</EmptyState>;
   if (error) return <ErrorState error={error} />;
-  if (!t || !p || !p.contract) return <EmptyState>That player isn&apos;t on your roster with a contract. <Pill size="sm" to="/contracts">Back to contracts</Pill></EmptyState>;
+  if (!t || !p || !p.contract) return <EmptyState>That player isn&apos;t on your roster with a contract. <Pill size="sm" to="/my-team">Back to contracts</Pill></EmptyState>;
 
   const c = p.contract;
   const canNegotiate = config.negotiation.window === 'all' || (config.negotiation.window === 'commissioner' && isCommissioner);
@@ -119,7 +119,7 @@ function Room({ playerId, rosterId }: { playerId: string; rosterId: number }) {
 
   return (
     <>
-      <Box sx={{ mb: 2 }}><Pill size="sm" to="/contracts">&larr; Contracts</Pill></Box>
+      <Box sx={{ mb: 2 }}><Pill size="sm" to="/my-team">&larr; Contracts</Pill></Box>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3, flexWrap: 'wrap', mb: 2.5 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
           <TeamAvatar team={{ name: p.name, avatarUrl: p.avatarUrl }} size={84} radius="50%" />

@@ -3,10 +3,10 @@ import { Link, useLocation } from 'react-router';
 import { color, font } from '../../theme/tokens';
 
 const ITEMS = [
-  { to: '/contracts', title: 'My team', note: 'Your contracts' },
-  { to: '/contracts/league', title: 'League cap', note: 'Every team’s room' },
-  { to: '/contracts/trades', title: 'Trade builder', note: 'Can you afford it?' },
-  { to: '/contracts/restructure', title: 'Restructure', note: 'Free up cap now' },
+  { to: '/my-team', title: 'My team', note: 'Your contracts' },
+  { to: '/my-team/league', title: 'League cap', note: 'Every team’s room' },
+  { to: '/my-team/trades', title: 'Trade builder', note: 'Can you afford it?' },
+  { to: '/my-team/restructure', title: 'Restructure', note: 'Free up cap now' },
 ];
 
 /** The cap tools as raised, pressable buttons, with the current page filled in. */

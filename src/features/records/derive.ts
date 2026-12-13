@@ -16,7 +16,7 @@ const order = (a: Game, b: Game) => Number(a.season) - Number(b.season) || a.wee
 type Entry = { id: string; g: Game };
 
 /** Real record books, derived from every played Sleeper matchup. Franchise teams only. */
-export function buildRecords(source: LeagueGames, teams: Map<string, Team>, labels: Map<string, string> = new Map(), current?: { season: string; week: number }): { standings: StandingRow[]; lists: RecordList[] } {
+export function buildRecords(source: LeagueGames, teams: Map<string, Team>, labels: Map<string, string> = new Map(), official: Map<string, { w: number; l: number }> = new Map(), current?: { season: string; week: number }): { standings: StandingRow[]; lists: RecordList[] } {
   // Only completed weeks count: drop the active week and anything after it.
   const byTeam = new Map([...source.byTeam].map(([id, games]) => [id, current ? games.filter(g => !(g.season === current.season && g.week >= current.week)) : games]));
   const data: LeagueGames = { ...source, byTeam };
@@ -106,8 +106,10 @@ export function buildRecords(source: LeagueGames, teams: Map<string, Team>, labe
     const reg = games.filter(g => !g.playoff);
     const pg = games.filter(g => g.playoff);
     const place = (n: number) => [...data.finishes.values()].filter(m => m.get(team.id) === n).length;
-    const w = reg.filter(g => g.pts > g.oppPts).length;
-    const l = reg.filter(g => g.pts < g.oppPts).length;
+    // Sleeper's official regular-season record when we have it; the weekly scores are the fallback.
+    const off = official.get(team.id);
+    const w = off ? off.w : reg.filter(g => g.pts > g.oppPts).length;
+    const l = off ? off.l : reg.filter(g => g.pts < g.oppPts).length;
     return {
       team, w, l, pct: w + l ? w / (w + l) : 0,
       playoffs: new Set(pg.map(g => g.season)).size,

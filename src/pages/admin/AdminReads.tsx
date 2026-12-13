@@ -77,7 +77,7 @@ export default function AdminReads() {
   const sinceNudge = nudgeDoc?.lastNudgedAt ? Date.now() - nudgeDoc.lastNudgedAt.toMillis() : Infinity;
   const coolingDown = sinceNudge < NUDGE_COOLDOWN_MS;
 
-  const link = current ? `${window.location.origin}/updates/${current.id}` : '';
+  const link = current ? `${window.location.origin}/headlines/${current.id}` : '';
   const message = current ? `Reminder: please read "${current.title}" on the CCFL site: ${link}` : '';
   const finishNudge = () => { if (current) nudge.mutate({ id: current.id, count: nudgeDoc?.count ?? 0 }); };
   const sendEmail = () => {

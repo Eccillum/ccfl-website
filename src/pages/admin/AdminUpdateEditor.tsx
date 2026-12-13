@@ -89,7 +89,7 @@ export default function AdminUpdateEditor() {
             {isDraft ? 'Currently a draft: only commissioners can see it.' : isNew ? 'Not saved yet.' : 'Currently published.'} Use the Publish button in the editor to make it public.
           </Box>
           {saved === 'draft' && <Box sx={{ fontWeight: 800 }}>Draft saved.</Box>}
-          {saved === 'published' && <Box sx={{ fontWeight: 800 }}>Published. <Pill size="sm" to="/updates">View updates</Pill></Box>}
+          {saved === 'published' && <Box sx={{ fontWeight: 800 }}>Published. <Pill size="sm" to="/headlines">View updates</Pill></Box>}
         </Box>
         {failure && <ErrorState error={failure} title="Could not save" />}
       </Card>

@@ -45,7 +45,7 @@ export function TeamName({ team, size = 30, short, link }: TeamNameProps) {
   );
   if (link && team.id) {
     return (
-      <Box component={RouterLink} to={`/profiles/${team.id}`} sx={{ minWidth: 0, '&:hover': { color: color.gold } }}>
+      <Box component={RouterLink} to={`/managers/${team.id}`} sx={{ minWidth: 0, '&:hover': { color: color.gold } }}>
         {content}
       </Box>
     );

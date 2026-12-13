@@ -163,7 +163,7 @@ export default function TradeBuilder() {
                 <Box sx={{ mb: 1.25 }}>
                   <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted, mb: 0.5 }}>RESTRUCTURE (FREES ROOM NOW, COSTS LATER)</Box>
                   {calc.restructures.slice(0, 4).map(x => <Box key={x.p.id} sx={{ display: 'flex', justifyContent: 'space-between', py: '2px' }}><span>{x.p.name}</span><b style={{ color: color.green }}>up to {formatMoney(x.save)}</b></Box>)}
-                  <Box sx={{ mt: 0.75 }}><Pill size="sm" to="/contracts/restructure">Open restructure</Pill></Box>
+                  <Box sx={{ mt: 0.75 }}><Pill size="sm" to="/my-team/restructure">Open restructure</Pill></Box>
                 </Box>
               )}
               <Box>

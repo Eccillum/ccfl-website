@@ -13,11 +13,11 @@ import { Dash, Loading, LogoLockup, NavPill, Pill, Shell } from '../ui';
 const FOOTER_LINKS = [
   { label: 'Standings', to: '/standings' },
   { label: 'Champions', to: '/champions' },
-  { label: 'Headlines', to: '/updates' },
+  { label: 'Headlines', to: '/headlines' },
   { label: 'Records', to: '/records' },
   { label: 'The Draft', to: '/draft' },
   { label: 'Questionnaires', to: '/questionnaires' },
-  { label: 'Rivalry Week', to: '/rivalry' },
+  { label: 'Rivalry Week', to: '/rivalries' },
   { label: 'Medals', to: '/medals' },
   { label: 'Constitution', to: '/constitution' },
   { label: 'Trophy Room', to: '/trophy-room' },
@@ -56,7 +56,7 @@ function Header() {
         </Box>
       </Box>
       <Box component="nav" aria-label="Main" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, justifyContent: 'center', mt: 0.75 }}>
-        {showMyTeam && <NavPill to="/contracts">My Team</NavPill>}
+        {showMyTeam && <NavPill to="/my-team">My Team</NavPill>}
         {MAIN_NAV.map(item => (
           <NavPill key={item.to} to={item.to}>{item.label}</NavPill>
         ))}
@@ -68,7 +68,7 @@ function Header() {
 function Footer() {
   const { user, hasFlag } = useAuth();
   // The cap audit stays behind the Cap flag, like the rest of the contract tools.
-  const links = hasFlag('cap') && user ? [...FOOTER_LINKS, { label: 'Cap Audit', to: '/contracts/audit' }] : FOOTER_LINKS;
+  const links = hasFlag('cap') && user ? [...FOOTER_LINKS, { label: 'Cap Audit', to: '/my-team/audit' }] : FOOTER_LINKS;
   return (
     <Box component="footer" sx={{ mt: 4.25, background: color.footer, borderRadius: '26px', px: { xs: 2.5, md: 3.75 }, py: 3.25 }}>
       <Box sx={{ borderTop: `3px dashed ${color.line}`, mb: 2.5 }} />

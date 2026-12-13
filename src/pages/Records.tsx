@@ -41,7 +41,10 @@ export default function Records() {
     if (!league.data || stateLoading) return undefined;
     const labels = new Map<string, string>();
     for (const s of all.seasons) for (const t of s.teams) labels.set(t.id, t.short);
-    return buildRecords(league.data, teams, labels, seasonType === 'regular' || seasonType === 'post' ? { season: curSeason, week: curWeek } : undefined);
+    // Win-loss in the all-time table is Sleeper's official season record (what the standings and Profile career stats use).
+    const official = new Map<string, { w: number; l: number }>();
+    for (const s of all.seasons) for (const t of s.teams) { const o = official.get(t.id) ?? { w: 0, l: 0 }; official.set(t.id, { w: o.w + t.wins, l: o.l + t.losses }); }
+    return buildRecords(league.data, teams, labels, official, seasonType === 'regular' || seasonType === 'post' ? { season: curSeason, week: curWeek } : undefined);
   }, [league.data, teams, all.seasons, curSeason, curWeek, seasonType, stateLoading]);
 
   const lists = book?.lists.filter(l => l.group === group) ?? [];
@@ -64,7 +67,7 @@ export default function Records() {
             {/* Eleven columns need about 660px, so wider screens scroll if they must; phones get the short version. */}
             <Box sx={{ overflowX: 'auto', pb: 0.5 }}>
               <Box sx={{ minWidth: narrow ? 0 : 660 }}>
-            <DataHead cols={narrow ? COLS_NARROW : COLS} labels={narrow ? ['#', 'Team', 'Win %', 'W', 'L', '1st'] : ['#', 'Team', 'Win %', 'W', 'L', 'Playoffs', 'PW', 'PL', '1st', '2nd', '3rd']} />
+            <DataHead cols={narrow ? COLS_NARROW : COLS} labels={narrow ? ['#', 'Team', 'Win %', 'W', 'L', '1st'] : ['#', 'Team', 'Win %', 'W', 'L', 'Playoffs', 'PW', 'PL',  '1st', '2nd', '3rd']} />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {book.standings.map((r, i) => (
                 <DataRow

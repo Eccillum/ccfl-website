@@ -1,8 +1,8 @@
 // Most-visited first. Everything else lives in the Home menu.
 export const MAIN_NAV = [
   { label: 'Standings', to: '/standings' },
-  { label: 'Headlines', to: '/updates' },
-  { label: 'Managers', to: '/profiles' },
+  { label: 'Headlines', to: '/headlines' },
+  { label: 'Managers', to: '/managers' },
   { label: 'Draft', to: '/draft' },
   { label: 'Records', to: '/records' },
   { label: 'Champs', to: '/champions' },

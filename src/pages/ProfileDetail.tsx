@@ -19,7 +19,7 @@ import NotFound from './NotFound';
 
 const inner = { display: 'flex', flexDirection: 'column', gap: 1.5 } as const;
 
-/** One franchise's profile. `/profiles` shows the top team; `/profiles/:teamId` a specific one. */
+/** One franchise's profile. `/managers` shows the top team; `/managers/:teamId` a specific one. */
 export default function ProfileDetail() {
   const { teamId } = useParams();
   const { leagueId, season, week } = useCurrentLeague();
@@ -88,7 +88,7 @@ export default function ProfileDetail() {
       const at = rest.findIndex(t => t.id === team.id);
       if (at >= 0) p = Math.max(...placed.values()) + at + 1;
     }
-    return { season: x.season, team: x.team, playoffs: made, finish: p ? ordinal(p) : x.season === season ? 'TBD' : made ? 'Playoffs' : null };
+    return { season: x.season, team: x.team, playoffs: made, undecided: !made && x.season === season && week < 14, finish: p ? ordinal(p) : x.season === season ? 'TBD' : made ? 'Playoffs' : null };
   });
   // Bank: placement prizes + weekly high-score money - entry fees, per season.
   const bankOf = (id: string, seasonsIn: string[]) =>
@@ -191,7 +191,7 @@ export default function ProfileDetail() {
 
       <SectionTitle>Jump to profile</SectionTitle>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, justifyContent: 'center' }}>
-        {ranked.map(t => <Pill key={t.id} size="sm" to={`/profiles/${t.id}`} active={t.id === team.id}>{t.short}</Pill>)}
+        {ranked.map(t => <Pill key={t.id} size="sm" to={`/managers/${t.id}`} active={t.id === team.id}>{t.short}</Pill>)}
       </Box>
     </>
   );

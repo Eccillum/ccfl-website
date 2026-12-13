@@ -49,6 +49,7 @@ export default function AdminUpdates() {
                   </Box>
                 </Box>
                 <Box sx={{ display: 'flex', gap: 0.75 }}>
+                  <Pill size="sm" to={`/headlines/${item.id}`}>View</Pill>
                   <Pill size="sm" to={`/admin/updates/${item.id}`}>Edit</Pill>
                   <Pill
                     size="sm"

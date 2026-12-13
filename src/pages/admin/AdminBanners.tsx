@@ -96,7 +96,7 @@ export default function AdminBanners() {
               {Array.from({ length: 24 }, (_, h) => <MenuItem key={h} value={pad(h)}>{`${h % 12 || 12}:00 ${h < 12 ? 'AM' : 'PM'}`}</MenuItem>)}
             </TextField>
           </Box>
-          <TextField size="small" label="Link (optional)" placeholder="/updates" value={link} onChange={e => setLink(e.target.value)} helperText="A page on this site, starting with /. Makes the whole banner clickable." error={!!link.trim() && !link.trim().startsWith('/')} />
+          <TextField size="small" label="Link (optional)" placeholder="/headlines" value={link} onChange={e => setLink(e.target.value)} helperText="A page on this site, starting with /. Makes the whole banner clickable." error={!!link.trim() && !link.trim().startsWith('/')} />
           {create.error != null && <ErrorState error={create.error} title="Could not add the banner" />}
           <Box><Pill size="sm" variant="primary" disabled={!valid || create.isPending} onClick={add}>{create.isPending ? 'Adding…' : 'Add banner'}</Pill></Box>
         </Box>

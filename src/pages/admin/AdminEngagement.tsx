@@ -24,7 +24,22 @@ const ago = (d?: Date) => {
   const m = Math.max(1, Math.round((Date.now() - d.getTime()) / 60000));
   return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : `${Math.round(m / 1440)}d ago`;
 };
-const pageLabel = (k: string) => (k === 'home' ? 'Home' : `/${k.split('-').map(s => (s === 'id' ? ':id' : s)).join('/')}`);
+// Page keys are the first two parts of the address (see pathKey). Names match the menu and button labels on the site.
+const PAGE_NAMES: Record<string, string> = {
+  home: 'Home', standings: 'Standings', updates: 'Headlines', headlines: 'Headlines', profiles: 'Managers', managers: 'Managers', rivalries: 'Rivalries', draft: 'Draft', records: 'Records', champions: 'Champions',
+  'trophy-room': 'Trophy Room', rivalry: 'Rivalries', medals: 'Medals', polls: 'Polls', questionnaires: 'Questionnaires', petitions: 'Petitions',
+  constitution: 'Constitution', history: 'History', legal: 'Legal', terms: 'Terms of Service', privacy: 'Privacy Policy', login: 'Log in', signup: 'Sign up',
+  contracts: 'My Team', 'my-team': 'My Team', 'contracts-league': 'League Cap', 'my-team-league': 'League Cap', 'contracts-restructure': 'Restructure', 'my-team-restructure': 'Restructure', 'contracts-trades': 'Trade Builder', 'my-team-trades': 'Trade Builder', 'contracts-audit': 'Cap Audit', 'my-team-audit': 'Cap Audit',
+};
+const pageName = (k: string, teamNames: Map<string, string>) => {
+  if (PAGE_NAMES[k]) return PAGE_NAMES[k];
+  const mgr = k.startsWith('managers-') ? k.slice(9) : k.startsWith('profiles-') ? k.slice(9) : null;
+  if (mgr) return `Manager: ${teamNames.get(mgr) ?? mgr}`;
+  if (k.startsWith('updates-') || k.startsWith('headlines-')) return 'Headline article';
+  if (k.startsWith('contracts-') || k.startsWith('my-team-')) return 'Player contract';
+  if (k.startsWith('cap-')) return 'Cap tools';
+  return `/${k.split('-').map(x => (x === 'id' ? ':id' : x)).join('/')}`;
+};
 const COLS = 'minmax(150px,1.4fr) 0.9fr 0.7fr 0.9fr 0.8fr 1.3fr 0.8fr';
 
 function Cell({ done, total, text }: { done?: boolean; total?: boolean; text: string }) {
@@ -143,7 +158,7 @@ export default function AdminEngagement() {
                 <Box sx={{ display: 'grid', gap: '4px', mt: 1 }}>
                   {topPages.map(([k, n]) => (
                     <Box key={k} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, fontSize: 13, fontWeight: 700 }}>
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pageLabel(k)}</span><span>{n}</span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{pageName(k, new Map((teams.data?.teams ?? []).map(t => [t.id, t.short])))}</span><span>{n}</span>
                     </Box>
                   ))}
                 </Box>

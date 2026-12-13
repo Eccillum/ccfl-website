@@ -167,7 +167,7 @@ export default function AdminPolls() {
             <Box key={p.id}>
               <PollCard poll={p} showVoters onClose={() => { void confirm({ message: 'Close this poll now? Owners will no longer be able to vote.', confirmLabel: 'Close poll' }).then(ok => { if (ok) close.mutate(p.id); }); }} onDelete={() => { void confirm({ message: 'Delete this poll and the headline that carries it? This cannot be undone.', confirmLabel: 'Delete', danger: true }).then(ok => { if (ok) remove.mutate(p.id); }); }} />
               <Box sx={{ fontSize: 11, color: color.muted, mt: 0.5, px: 1, display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
-                {news.items.find(n => n.pollId === p.id) ? <Pill size="sm" to={`/updates/${news.items.find(n => n.pollId === p.id)?.id}`}>Open its headline</Pill> : <span>No headline yet.</span>}
+                {news.items.find(n => n.pollId === p.id) ? <Pill size="sm" to={`/headlines/${news.items.find(n => n.pollId === p.id)?.id}`}>Open its headline</Pill> : <span>No headline yet.</span>}
                 <span>Poll ID <code>{p.id}</code> (to embed it in another headline)</span>
               </Box>
             </Box>

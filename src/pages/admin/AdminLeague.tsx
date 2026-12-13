@@ -72,7 +72,7 @@ export default function AdminLeague() {
                       <Box sx={{ color: t.user ? color.cream : color.muted }}>{t.user?.display_name ?? 'Unassigned'}</Box>
                       <b>{record(t)}</b>
                       <span>{t.conference === 'Other' ? '—' : t.conference}</span>
-                      <Box component={RouterLink} to={`/profiles/${t.id}`} sx={{ color: color.gold, fontWeight: 800, fontSize: 12 }}>Open</Box>
+                      <Box component={RouterLink} to={`/managers/${t.id}`} sx={{ color: color.gold, fontWeight: 800, fontSize: 12 }}>Open</Box>
                     </DataRow>
                   ))}
                 </Box>

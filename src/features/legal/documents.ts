@@ -105,6 +105,7 @@ export const PRIVACY: LegalDocument = {
       { n: '5.2', title: 'Discord', body: 'The Server and the Bot run on Discord, which handles your Discord account and messages under its own Privacy Policy.' },
       { n: '5.3', title: 'Bot hosting', body: 'The Bot runs on a cloud host (Fly.io) that processes its traffic, and reads league data from Firebase.' },
       { n: '5.4', title: 'Sleeper', body: 'League scores and rosters are fetched from Sleeper’s public data. We send Sleeper no personal data.' },
+      { n: '5.5', title: 'Google Analytics', body: 'The public pages of the Website use Google Analytics to count visits and see which pages are used. It sets cookies and receives your page views, browser and approximate location, but not your name or email. The commissioner pages are not tracked. You can block it with a browser extension or by turning off cookies.' },
     ] },
     { numeral: 'VI', title: 'Retention and Security', clauses: [
       { n: '6.1', title: 'Retention', body: 'We keep account and league data while you are a member and as long as the league needs its history. Link codes expire after 10 minutes. Past results, drafts and records stay in the league archive.' },

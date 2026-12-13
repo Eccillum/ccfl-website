@@ -89,6 +89,10 @@ export default function AdminEngagement() {
   const maxViews = Math.max(1, ...last14.map(d => d.views));
   const weekDays = trafficDays.slice(0, 7);
   const week = { views: weekDays.reduce((a, d) => a + d.views, 0), visitors: weekDays.reduce((a, d) => a + d.visitors, 0), members: weekDays.reduce((a, d) => a + d.members, 0) };
+  // Unique visitors across the week: distinct browser ids. Days from before ids were kept fall back to their daily count.
+  const uniqueIds = new Set(weekDays.flatMap(d => d.ids));
+  const idless = weekDays.filter(d => d.ids.length === 0).reduce((a, d) => a + d.visitors, 0);
+  const uniqueWeek = uniqueIds.size + idless;
   const best = [...trafficDays].sort((a, b) => b.views - a.views)[0];
   const pageTotals = new Map<string, number>();
   for (const d of weekDays) for (const [k, n] of Object.entries(d.paths)) pageTotals.set(k, (pageTotals.get(k) ?? 0) + n);
@@ -117,7 +121,7 @@ export default function AdminEngagement() {
           <>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2, mb: 2.5 }}>
               {tile('Page views', String(week.views), 'last 7 days')}
-              {tile('Visitors', String(week.visitors), 'a browser counts once per day')}
+              {tile('Unique visitors', String(uniqueWeek), idless ? 'last 7 days (older days counted daily)' : 'different browsers, last 7 days')}
               {tile('Not signed in', `${week.visitors ? Math.round(((week.visitors - week.members) / week.visitors) * 100) : 0}%`, 'of visitors, last 7 days')}
               {tile('Best day', String(best?.views ?? 0), best ? `views on ${best.day}` : 'no data')}
             </Box>

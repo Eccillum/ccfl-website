@@ -22,6 +22,8 @@ export const ADMIN_MORE = [
   { label: 'Engagement', to: '/admin/engagement' },
   { label: 'Calendar', to: '/admin/calendar' },
   { label: 'Banners', to: '/admin/banners' },
+  { label: 'Rollover', to: '/admin/rollover' },
+  { label: 'Roadmap', to: '/admin/roadmap' },
   { label: 'Charter', to: '/admin/charter' },
   { label: 'League', to: '/admin/league' },
   { label: 'Cap', to: '/admin/cap', flag: 'cap' },

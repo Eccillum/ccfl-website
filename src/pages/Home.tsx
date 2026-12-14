@@ -6,6 +6,7 @@ import { formatDate, type NewsItem } from '../features/content';
 import { pct } from '../features/format';
 import { SeedTag } from '../features/TeamRows';
 import PlayoffBracket from '../features/bracket/PlayoffBracket';
+import ChampionPodium from '../features/home/ChampionPodium';
 import MatchupGrid from '../features/home/MatchupGrid';
 import PowerLinesChart from '../features/home/PowerLinesChart';
 import { useContent } from '../hooks/useContent';
@@ -127,12 +128,15 @@ export default function Home() {
   const week = Math.min(picked ?? Math.max(nflWeek, 1), start);
   const isCurrent = week === Math.max(nflWeek, 1) && nflWeek <= start;
   const matchups = useMatchups(leagueId, week, isCurrent);
+  // Once the title is decided the weekly view gives way to the champion podium, until the next season's matchups are set.
+  const champs = useChampions();
+  const final = teamsQuery.data?.league.status === 'complete' && champs.latest?.year === season && champs.latest.championTeam ? champs.latest : undefined;
   const ago = useMinutesAgo(matchups.dataUpdatedAt);
 
   return (
     <>
-      <DisplayTitle>{season} FANTASY SEASON</DisplayTitle>
-      <WeekPicker week={week} max={start} onChange={setPicked} />
+      {!final && <DisplayTitle>{season} FANTASY SEASON</DisplayTitle>}
+      {!final && <WeekPicker week={week} max={start} onChange={setPicked} />}
 
       <QueryBoundary query={teamsQuery}>
         {({ teams }) => {
@@ -143,7 +147,9 @@ export default function Home() {
           const showBracket = week >= start && pic.conferences.length === 2 && playoffGroups.every(g => g.seeds.length === 3);
           return (
           <>
-            {showBracket ? (
+            {final ? (
+              <ChampionPodium entry={final} />
+            ) : showBracket ? (
               <>
                 <Box sx={{ textAlign: 'center', mb: 3, mt: -1 }}>
                   <Box component="span" sx={{ display: 'inline-block', background: color.green, color: color.ground, borderRadius: 999, px: 1.25, py: '3px', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Playoffs begin</Box>
@@ -159,7 +165,7 @@ export default function Home() {
                 <MatchupGrid teams={teams} matchups={matchups.data} loading={matchups.isLoading} error={matchups.error} />
               </>
             )}
-            <Box sx={{ mt: 2.5 }}><ChampionCard /></Box>
+            {!final && <Box sx={{ mt: 2.5 }}><ChampionCard /></Box>}
 
             <Box sx={{ mt: 2.75 }}><PillBar title="MENU" variant="marquee" /></Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(6, 1fr)' }, gridAutoRows: '1fr', gap: '14px', '& > a': { minWidth: 0, minHeight: 124 } }}>

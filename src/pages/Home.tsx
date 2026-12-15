@@ -120,7 +120,7 @@ function useMinutesAgo(at: number) {
 }
 
 export default function Home() {
-  const { leagueId, season, week: nflWeek } = useCurrentLeague();
+  const { leagueId, season, week: nflWeek, doneThrough } = useCurrentLeague();
   const [picked, setPicked] = useState<number>();
   const teamsQuery = useLeagueTeams(leagueId);
   // The playoffs are one stop on the week picker: weeks 14-17 live inside the bracket.
@@ -155,9 +155,9 @@ export default function Home() {
                   <Box component="span" sx={{ display: 'inline-block', background: color.green, color: color.ground, borderRadius: 999, px: 1.25, py: '3px', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Playoffs begin</Box>
                 </Box>
                 <PillBar title="PLAYOFF BRACKET" variant="stamp" accent="gold" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEKS ${start} – ${start + 3}`} />
-                <PlayoffBracket groups={playoffGroups} leagueId={leagueId} playoffStart={start} nflWeek={nflWeek} kind="playoff" />
+                <PlayoffBracket groups={playoffGroups} leagueId={leagueId} playoffStart={start} nflWeek={doneThrough} kind="playoff" />
                 <PillBar title="TOILET BOWL" variant="sticker" accent="gold" right="LOWEST SIX TEAMS" />
-                <PlayoffBracket groups={toiletGroups} leagueId={leagueId} playoffStart={start} nflWeek={nflWeek} kind="toilet" />
+                <PlayoffBracket groups={toiletGroups} leagueId={leagueId} playoffStart={start} nflWeek={doneThrough} kind="toilet" />
               </>
             ) : (
               <>

@@ -12,6 +12,7 @@ import { useAuth } from '../../auth/AuthContext';
 import { Pill, Tag, TeamAvatar } from '../../ui';
 import { getMyResponse, isQuestionnaireClosed } from '../questionnaires/store';
 import { useQuestionnaires } from '../questionnaires/useQuestionnaires';
+import BracketBlock from '../bracket/BracketBlock';
 import { colorField, imageField } from './fields';
 import PollCard from '../polls/PollCard';
 import { formatRemaining } from '../polls/time';
@@ -62,6 +63,7 @@ export type BlockProps = {
   ClosingCard: { text: string; sub: string; bgColor: string; textColor: string; countdownPollId: string };
   Poll: { pollId: string; mode: string; compact?: string };
   Questionnaire: { questionnaireId: string };
+  Bracket: { kind: string; asOfWeek: string };
 };
 
 export type ArticleData = Data;
@@ -691,6 +693,16 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
         defaultProps: { questionnaireId: '' },
         fields: { questionnaireId: { type: 'text', label: 'Questionnaire ID (from Admin > Questionnaires)' } },
         render: ({ questionnaireId }) => <EmbeddedQuestionnaire questionnaireId={questionnaireId} />,
+      },
+
+      Bracket: {
+        label: 'Playoff bracket',
+        defaultProps: { kind: 'playoff', asOfWeek: '14' },
+        fields: {
+          kind: { type: 'radio', label: 'Bracket', options: [{ label: 'Playoffs', value: 'playoff' }, { label: 'Toilet Bowl', value: 'toilet' }] },
+          asOfWeek: { type: 'text', label: 'Show results through week (frozen, so later weeks do not change it)' },
+        },
+        render: ({ kind, asOfWeek }) => <BracketBlock kind={kind === 'toilet' ? 'toilet' : 'playoff'} asOfWeek={Number(asOfWeek) || undefined} />,
       },
 
       ClosingCard: {

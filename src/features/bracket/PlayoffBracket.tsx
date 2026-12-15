@@ -15,6 +15,10 @@ type Props = {
   /** Current NFL week: decides what is live, what is final, and which weeks keep refreshing. */
   nflWeek: number;
   kind: 'playoff' | 'toilet';
+  /** Freezes the bracket as of this week: later weeks read as not yet played and never refresh. Used by articles. */
+  asOfWeek?: number;
+  /** Shrink the whole bracket to fit instead of switching to round tabs on narrow screens. */
+  fit?: boolean;
 };
 
 type Side = { team?: Team; seed?: number; label?: string; pts: number };
@@ -24,7 +28,7 @@ const CONF_COLOR: Record<string, string> = { NFC: color.blue, AFC: color.red };
 /** Below this width the bracket would shrink past readability, so it becomes round tabs instead. */
 const MIN_DESKTOP = 720;
 
-export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek, kind }: Props) {
+export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek, kind, asOfWeek, fit }: Props) {
   const accent = kind === 'toilet' ? color.toilet : color.green;
   const layout = layoutConferenceBracket(groups, playoffStart, kind);
   const weeks = layout ? [...new Set(layout.nodes.flatMap(n => n.weeks))].sort((a, b) => a - b) : [];
@@ -33,11 +37,11 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
       queryKey: ['sleeper', 'matchups', leagueId, w],
       queryFn: ({ signal }: { signal: AbortSignal }) => sleeperApi.matchups(leagueId!, w, signal),
       enabled: !!leagueId,
-      refetchInterval: w <= nflWeek ? 60_000 : (false as const),
+      refetchInterval: asOfWeek === undefined && w <= nflWeek ? 60_000 : (false as const),
     })),
   });
   const byWeek = new Map<number, SleeperMatchup[] | undefined>(weeks.map((w, i) => [w, scoreQs[i].data]));
-  const ptsOf = (t: Team, wks: number[]) => wks.reduce((sum, w) => sum + (byWeek.get(w)?.find(x => x.roster_id === t.rosterId)?.points ?? 0), 0);
+  const ptsOf = (t: Team, wks: number[]) => wks.reduce((sum, w) => sum + (asOfWeek !== undefined && w > asOfWeek ? 0 : byWeek.get(w)?.find(x => x.roster_id === t.rosterId)?.points ?? 0), 0);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -58,7 +62,9 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
   const sideOf = (s: Slot, wks: number[]): Side => {
     if (s.kind === 'team') return { team: s.team, seed: s.seed, pts: ptsOf(s.team, wks) };
     const src = results.get(s.id);
-    const who = s.take === 'w' ? 'Winner' : 'Loser';
+    // In the Toilet Bowl the loser advances (to avoid last place you want to win), so the slot that moves on reads "Loser".
+    const toilet = kind === 'toilet';
+    const who = (s.take === 'w') !== toilet ? 'Winner' : 'Loser';
     const got = s.take === 'w' ? src?.winner : src?.loser;
     if (src?.final && got) {
       const seed = src.sides.find(x => x.team === got)?.seed;
@@ -68,7 +74,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
     const conf = from?.conference;
     let label = `${who} of earlier game`;
     if (conf && s.id.endsWith('-r1')) label = `${who} of ${conf} wild card`;
-    else if (conf && s.id.endsWith('-cf')) label = s.take === 'w' ? `${conf} ${kind === 'playoff' ? 'Champion' : 'Toilet Champion'}` : `Loser of ${conf} conference final`;
+    else if (conf && s.id.endsWith('-cf')) label = !toilet && s.take === 'w' ? `${conf} Champion` : `${who} of ${conf} conference final`;
     return { label, pts: 0 };
   };
   for (const n of [...layout.nodes].filter(n => n.type === 'match').sort((a, b) => a.col - b.col)) {
@@ -78,7 +84,10 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
     const last = n.weeks[n.weeks.length - 1];
     const final = !!sides[0].team && !!sides[1].team && played && nflWeek > last;
     const live = !final && !!sides[0].team && !!sides[1].team && played && nflWeek >= n.weeks[0];
-    const winner = final ? (sides[1].pts > sides[0].pts ? sides[1].team : sides[0].team) : undefined;
+    // The team that moves on: the higher score in the playoffs, the lower score in the Toilet Bowl.
+    const higher = sides[1].pts > sides[0].pts ? sides[1].team : sides[0].team;
+    const lower = sides[1].pts > sides[0].pts ? sides[0].team : sides[1].team;
+    const winner = final ? (kind === 'toilet' ? lower : higher) : undefined;
     const loser = final ? (winner === sides[0].team ? sides[1].team : sides[0].team) : undefined;
     results.set(n.id, { sides, final, live, winner, loser });
   }
@@ -105,7 +114,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
         {r.sides.map((s, i) => (
           <Box key={i}>
             {i === 1 && <Box sx={{ borderTop: `1.5px solid ${color.line}` }} />}
-            <Row side={s} showScore={r.final || r.live} isWinner={!!r.winner && s.team === r.winner} dim={r.final && !!r.winner && s.team !== r.winner} accent={accent} />
+            <Row side={s} showScore={r.final || r.live} isWinner={!!r.winner && s.team === r.winner} dim={kind === 'playoff' && r.final && !!r.winner && s.team !== r.winner} accent={accent} />
           </Box>
         ))}
       </Box>
@@ -136,7 +145,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
 
   const shell = { background: color.card, border: `2.5px solid ${color.cream}`, borderRadius: '24px', p: { xs: 2, md: 3.25 }, boxShadow: '5px 5px 0 #000', boxSizing: 'border-box' as const, minWidth: 0, mb: 4.25 };
 
-  const mobile = width > 0 && width < MIN_DESKTOP;
+  const mobile = !fit && width > 0 && width < MIN_DESKTOP;
   let body;
   if (mobile) {
     const here = layout.nodes.filter(n => n.col === activeCol);
@@ -172,7 +181,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
       });
     }
     body = (
-      <Box sx={{ height: (layout.height + 44) * scale, overflow: 'hidden' }}>
+      <Box sx={{ height: 44 + layout.height * scale, overflow: 'hidden' }}>
         <Box sx={{ position: 'relative', width: layout.width, height: layout.height, mt: '44px', transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           {layout.columns.map((c, i) => (
             <Box key={c.label} sx={{ position: 'absolute', left: i * (CARD_W + COL_GAP), top: -34, width: CARD_W, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '0.16em', color: i === activeCol ? accent : color.muted }}>

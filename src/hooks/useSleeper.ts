@@ -19,7 +19,7 @@ export function useCurrentLeague() {
   const { data: state, isLoading } = useNflState();
   const season = state?.season && leagueIdForSeason(state.season) ? state.season : LATEST_SEASON;
   const leagueId = import.meta.env.VITE_SLEEPER_LEAGUE_ID || leagueIdForSeason(season)!;
-  return { season, leagueId, week: state?.display_week ?? 1, seasonType: state?.season_type, isLoading };
+  return { season, leagueId, week: state?.display_week ?? 1, /** Sleeper's `week`: moves on to the next week as soon as the last games finish, while `display_week` waits a few days. */ doneThrough: state?.week ?? state?.display_week ?? 1, seasonType: state?.season_type, isLoading };
 }
 
 export function useLeague(leagueId?: string) {

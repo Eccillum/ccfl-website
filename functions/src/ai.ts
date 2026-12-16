@@ -1,4 +1,5 @@
-// The player's voice. The engine has already decided; this only words the reply. If the model is off, over its daily
+// The player's voice, worded by Claude through the Anthropic API (key: the ANTHROPIC_API_KEY server secret; this
+// file runs only on the server). The engine has already decided; this only words the reply. If the model is off, over its daily
 // limit, slow, or says anything the engine did not produce, the built-in template is used instead, so a reply always exists.
 import { getFirestore } from 'firebase-admin/firestore';
 import { type CapConfig, type Decision, type NegotiationPrefs, type Offer } from '../../src/lib/cap/engine';

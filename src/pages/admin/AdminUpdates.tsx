@@ -16,7 +16,7 @@ export default function AdminUpdates() {
 
   return (
     <>
-      <AdminPageHeader title="HEADLINES" sub="Write and publish league headlines. They show on Home and the Headlines page as soon as they are saved." />
+      <AdminPageHeader title="HEADLINES" sub="Saved headlines appear on the site right away." />
       <Box sx={{ mb: 2.5, display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
         <Pill variant="primary" to="/admin/updates/new">Write a new headline</Pill>
         {!isSample && !items.some(i => i.title === CAP_FEATURE_META.title) && (

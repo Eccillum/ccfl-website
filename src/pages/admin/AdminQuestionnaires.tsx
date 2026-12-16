@@ -44,7 +44,7 @@ export default function AdminQuestionnaires() {
 
   return (
     <>
-      <AdminPageHeader title="QUESTIONNAIRES" sub="Ask every manager the same questions. Each manager can submit once, and you see who answered what." actions={!editing ? <Pill size="sm" variant="primary" onClick={() => setEditing({ draft: blank(), locked: false })}>New questionnaire</Pill> : undefined} />
+      <AdminPageHeader title="QUESTIONNAIRES" sub="One submission per manager." actions={!editing ? <Pill size="sm" variant="primary" onClick={() => setEditing({ draft: blank(), locked: false })}>New questionnaire</Pill> : undefined} />
       {editing && (
         <Box sx={{ mb: 3 }}>
           <QuestionnaireBuilder initial={editing.draft} locked={editing.locked} saving={save.isPending} error={save.error != null ? <ErrorState error={save.error} title="Could not save" /> : undefined} onSave={d => save.mutate(d)} onCancel={() => setEditing(null)} />

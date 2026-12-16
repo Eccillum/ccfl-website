@@ -129,12 +129,12 @@ export default function ProfileDetail() {
           </Box>
         </Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5, mt: 1.5 }}>
-          <Box sx={{ background: color.card, borderRadius: '20px', p: 2.25 }}>
-            <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', color: color.muted }}>POINTS FOR</Box>
+          <Box sx={{ background: color.card, borderRadius: '24px', p: 2.25 }}>
+            <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted }}>POINTS FOR</Box>
             <Box sx={{ fontFamily: font.display, fontSize: 36, color: color.green }}>{fmt(team.pointsFor)}</Box>
           </Box>
-          <Box sx={{ background: color.card, borderRadius: '20px', p: 2.25 }}>
-            <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', color: color.muted }}>POINTS AGAINST</Box>
+          <Box sx={{ background: color.card, borderRadius: '24px', p: 2.25 }}>
+            <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted }}>POINTS AGAINST</Box>
             <Box sx={{ fontFamily: font.display, fontSize: 36, color: color.red }}>{fmt(team.pointsAgainst)}</Box>
           </Box>
         </Box>

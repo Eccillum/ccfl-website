@@ -126,7 +126,7 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
               <Metric label="Total" width={70}>{p.contract ? formatMoney(p.contract.total) : '—'}</Metric>
               <Metric label="Guaranteed" width={80}>{p.contract ? formatMoney(p.contract.guaranteed) : '—'}</Metric>
               <Metric label="Cap hit" width={76}>
-                <Box>{p.contract ? formatMoney(p.hit) : '—'}{p.contract && notStarted(p.contract, season) && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.gold, lineHeight: 1 }}>starts {p.contract.startSeason}</Box>}{p.contract && !notStarted(p.contract, season) && p.status !== 'active' && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.muted, lineHeight: 1 }}>{p.slot === 'ir' ? '75% IR' : 'taxi flat'}</Box>}</Box>
+                <Box>{p.contract ? formatMoney(p.hit) : '—'}{p.contract && notStarted(p.contract, season) && <Box component="span" sx={{ display: 'block', fontSize: 11, color: color.gold, lineHeight: 1 }}>starts {p.contract.startSeason}</Box>}{p.contract && !notStarted(p.contract, season) && p.status !== 'active' && <Box component="span" sx={{ display: 'block', fontSize: 11, color: color.muted, lineHeight: 1 }}>{p.slot === 'ir' ? '75% IR' : 'taxi flat'}</Box>}</Box>
               </Metric>
             </PlayerRowCard>
           ))}

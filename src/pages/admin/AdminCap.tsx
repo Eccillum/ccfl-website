@@ -37,7 +37,7 @@ export default function AdminCap() {
 
   return (
     <>
-      <AdminPageHeader title="CAP" sub="Rosters, injury designations and avatars load live from Sleeper. Contracts are the numbers you enter here." />
+      <AdminPageHeader title="CAP" sub="Rosters come from Sleeper. Contracts are entered here." />
       <CapTabs />
       <Card sx={{ mb: 2.5, display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
         <Box sx={{ fontFamily: font.display, fontSize: 20 }}>NEGOTIATION WINDOW</Box>

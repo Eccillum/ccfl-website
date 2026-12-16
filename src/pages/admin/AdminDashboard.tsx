@@ -140,7 +140,7 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <AdminPageHeader title="COMMISSIONER" sub="Everything you run in one place." />
+      <AdminPageHeader title="COMMISSIONER" />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.75 }}>
         <Stat label="Teams" value={teams.data?.teams.length ?? '—'} sub={`${season} season`} />
         <Stat label={live ? 'Week' : 'Season'} value={live ? week : season} sub={SEASON_LABEL[seasonType ?? ''] ?? seasonType} />

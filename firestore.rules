@@ -58,7 +58,9 @@ service cloud.firestore {
     }
 
     match /{collection}/{docId} {
-      allow read: if collection in ['news', 'champions', 'rivalries', 'charter', 'banners'];
+      // Headlines: a saved draft is for commissioners only. The site asks for published ones by filtering on draft == false.
+      allow read: if collection in ['champions', 'rivalries', 'charter', 'banners']
+        || (collection == 'news' && (resource.data.draft == false || isCommissioner()));
       allow write: if isCommissioner() && collection in ['news', 'champions', 'rivalries', 'charter', 'banners'];
     }
 
@@ -190,9 +192,9 @@ service cloud.firestore {
     match /petitions/{petitionId} {
       allow read: if true;
       allow create: if isManager()
-        && request.resource.data.keys().hasOnly(['title', 'body', 'createdBy', 'createdByName', 'signers', 'status', 'createdAt'])
-        && request.resource.data.createdBy == email()
-        && request.resource.data.signers == [email()]
+        && request.resource.data.keys().hasOnly(['title', 'body', 'createdBy', 'signers', 'status', 'createdAt'])
+        && request.resource.data.createdBy == myRosterId()
+        && request.resource.data.signers == [myRosterId()]
         && request.resource.data.status == 'open'
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150
         && request.resource.data.body is string && request.resource.data.body.size() <= 1500;
@@ -200,10 +202,10 @@ service cloud.firestore {
         || (isManager()
           && resource.data.status == 'open'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['signers'])
-          && !(email() in resource.data.signers)
+          && !(myRosterId() in resource.data.signers)
           && request.resource.data.signers.size() == resource.data.signers.size() + 1
           && request.resource.data.signers.hasAll(resource.data.signers)
-          && email() in request.resource.data.signers);
+          && myRosterId() in request.resource.data.signers);
       allow delete: if isCommissioner();
     }
 

@@ -19,7 +19,7 @@ function MoreMenu() {
   return (
     <>
       <Pill size="sm" active={!!current} onClick={(e: React.MouseEvent<HTMLElement>) => setAnchor(e.currentTarget)} aria-haspopup="menu" aria-expanded={!!anchor}>{current ? current.label : 'More'} ▾</Pill>
-      <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)} slotProps={{ paper: { sx: { background: color.card2, color: color.cream, borderRadius: '14px', mt: 0.5, minWidth: 160 } } }}>
+      <Menu anchorEl={anchor} open={!!anchor} onClose={() => setAnchor(null)} slotProps={{ paper: { sx: { background: color.card2, color: color.cream, borderRadius: '12px', mt: 0.5, minWidth: 160 } } }}>
         {items.map(i => (
           <MenuItem key={i.to} selected={pathname.startsWith(i.to)} onClick={() => { setAnchor(null); go(i.to); }} sx={{ fontWeight: 800, fontSize: 13, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{i.label}</MenuItem>
         ))}

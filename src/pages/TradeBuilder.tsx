@@ -17,7 +17,7 @@ const incomingHit = (p: RosterPlayer, season: number) =>
 function PlayerPick({ p, on, toggle, season }: { p: RosterPlayer; on: boolean; toggle: () => void; season: number }) {
   return (
     <Box component="button" type="button" onClick={toggle} aria-pressed={on} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', display: 'grid', gridTemplateColumns: '22px minmax(0,1fr) auto', gap: 1, alignItems: 'center', px: 1.25, py: 0.9, borderRadius: '12px', background: on ? color.card : color.row, border: `2px solid ${on ? color.green : 'transparent'}`, '&:hover': { background: color.card } }}>
-      <Box sx={{ width: 18, height: 18, borderRadius: '5px', border: `2px solid ${on ? color.green : color.muted}`, background: on ? color.green : 'transparent', color: color.ground, fontSize: 12, lineHeight: '14px', textAlign: 'center', fontWeight: 900 }}>{on ? '✓' : ''}</Box>
+      <Box sx={{ width: 18, height: 18, borderRadius: '4px', border: `2px solid ${on ? color.green : color.muted}`, background: on ? color.green : 'transparent', color: color.ground, fontSize: 12, lineHeight: '14px', textAlign: 'center', fontWeight: 900 }}>{on ? '✓' : ''}</Box>
       <Box sx={{ minWidth: 0 }}>
         <Box sx={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</Box>
         <Box sx={{ color: color.muted, fontSize: 11, fontWeight: 700 }}>{p.position} · {p.contract ? `${yearsLeft(p.contract, season)} yr left` : ''}</Box>
@@ -45,7 +45,7 @@ function Side({ title, team, players, picked, setPicked, season, picks, pickedPi
         {picks.map(k => {
           const on = pickedPicks.has(k.id);
           return (
-            <Box key={k.id} component="button" type="button" aria-pressed={on} onClick={() => { const n = new Set(pickedPicks); if (n.has(k.id)) n.delete(k.id); else n.add(k.id); setPickedPicks(n); }} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', px: 1.1, py: 0.5, borderRadius: '10px', fontSize: 13, fontWeight: 800, background: on ? color.card : color.row, border: `2px solid ${on ? color.green : 'transparent'}`, '&:hover': { background: color.card } }}>
+            <Box key={k.id} component="button" type="button" aria-pressed={on} onClick={() => { const n = new Set(pickedPicks); if (n.has(k.id)) n.delete(k.id); else n.add(k.id); setPickedPicks(n); }} sx={{ all: 'unset', cursor: 'pointer', boxSizing: 'border-box', px: 1.1, py: 0.5, borderRadius: '12px', fontSize: 13, fontWeight: 800, background: on ? color.card : color.row, border: `2px solid ${on ? color.green : 'transparent'}`, '&:hover': { background: color.card } }}>
               {pickLabel(k, k.from === team.team.rosterId ? undefined : nameOf(k.from))}
             </Box>
           );
@@ -65,8 +65,8 @@ function Outcome({ name, before, after, cap }: { name: string; before: number; a
         <Tag tone={over ? 'red' : 'green'}>{over ? `Over by ${formatMoney(after - cap)}` : 'Fits under the cap'}</Tag>
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mt: 1.25 }}>
-        <Box><Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>CAP USED</Box><Box sx={{ fontSize: 15 }}><span style={{ color: color.muted }}>{formatMoney(before)} → </span><b>{formatMoney(after)}</b></Box></Box>
-        <Box><Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>CAP ROOM</Box><Box sx={{ fontSize: 15 }}><span style={{ color: color.muted }}>{formatMoney(cap - before)} → </span><b style={{ color: over ? color.red : color.green }}>{formatMoney(cap - after)}</b></Box></Box>
+        <Box><Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>CAP USED</Box><Box sx={{ fontSize: 15 }}><span style={{ color: color.muted }}>{formatMoney(before)} → </span><b>{formatMoney(after)}</b></Box></Box>
+        <Box><Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>CAP ROOM</Box><Box sx={{ fontSize: 15 }}><span style={{ color: color.muted }}>{formatMoney(cap - before)} → </span><b style={{ color: over ? color.red : color.green }}>{formatMoney(cap - after)}</b></Box></Box>
       </Box>
     </Card>
   );

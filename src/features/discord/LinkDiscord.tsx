@@ -50,7 +50,7 @@ export default function LinkDiscord() {
           </Box>
           {showCode && (
             <Box sx={{ mt: 1.5, textAlign: 'center' }}>
-              <Box sx={{ display: 'inline-block', fontFamily: font.mono, fontWeight: 800, fontSize: 34, letterSpacing: '0.25em', pl: '0.25em', px: 2.5, py: 1, border: `3px dashed ${color.gold}`, borderRadius: '14px', color: color.gold }}>{fresh.code}</Box>
+              <Box sx={{ display: 'inline-block', fontFamily: font.mono, fontWeight: 800, fontSize: 34, letterSpacing: '0.25em', pl: '0.25em', px: 2.5, py: 1, border: `3px dashed ${color.gold}`, borderRadius: '12px', color: color.gold }}>{fresh.code}</Box>
               <Box sx={{ mt: 1, fontSize: 13, color: color.muted }}>In Discord, type <Box component="span" sx={{ fontFamily: font.mono, color: color.cream }}>/link {fresh.code}</Box> · expires in {mmss(left)}</Box>
             </Box>
           )}

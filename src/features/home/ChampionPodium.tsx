@@ -45,7 +45,7 @@ function Step({ team, place, tint, height, avatar }: { team?: Team; place: numbe
           <Box sx={{ color: color.muted, fontWeight: 800, fontSize: { xs: 12, md: 14 }, mt: 0.25 }}>{record(team)}</Box>
         </Box>
       )}
-      <Box sx={{ width: '100%', height, background: tint, color: color.ground, border: `2.5px solid ${color.black}`, borderBottom: 0, borderRadius: '16px 16px 0 0', boxShadow: hardShadow, backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,.35) 0, rgba(255,255,255,0) 40%, rgba(0,0,0,.12) 100%)', position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', pt: 1, fontFamily: font.display, fontSize: first ? { xs: 44, md: 64 } : { xs: 32, md: 44 }, lineHeight: 1 }}>{place}</Box>
+      <Box sx={{ width: '100%', height, background: tint, color: color.ground, border: `2.5px solid ${color.black}`, borderBottom: 0, borderRadius: '12px 12px 0 0', boxShadow: hardShadow, backgroundImage: 'linear-gradient(180deg, rgba(255,255,255,.35) 0, rgba(255,255,255,0) 40%, rgba(0,0,0,.12) 100%)', position: 'relative', zIndex: 1, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', pt: 1, fontFamily: font.display, fontSize: first ? { xs: 44, md: 64 } : { xs: 32, md: 44 }, lineHeight: 1 }}>{place}</Box>
     </Box>
   );
 }
@@ -54,7 +54,7 @@ function Step({ team, place, tint, height, avatar }: { team?: Team; place: numbe
 export default function ChampionPodium({ entry }: { entry: ChampionEntry }) {
   const teams = { 1: entry.championTeam, 2: entry.secondTeam, 3: entry.thirdTeam } as const;
   return (
-    <Box sx={{ ...MOTION, position: 'relative', overflow: 'hidden', background: `radial-gradient(ellipse at 50% 38%, rgba(255,200,60,.22) 0%, rgba(255,200,60,0) 62%), ${color.card}`, border: outline, borderRadius: '28px', boxShadow: hardShadow, px: { xs: 2, md: 4 }, pt: { xs: 3, md: 4 }, pb: { xs: 2.5, md: 3 }, mt: 1 }}>
+    <Box sx={{ ...MOTION, position: 'relative', overflow: 'hidden', background: `radial-gradient(ellipse at 50% 38%, rgba(255,200,60,.22) 0%, rgba(255,200,60,0) 62%), ${color.card}`, border: outline, borderRadius: '24px', boxShadow: hardShadow, px: { xs: 2, md: 4 }, pt: { xs: 3, md: 4 }, pb: { xs: 2.5, md: 3 }, mt: 1 }}>
       <Box aria-hidden sx={{ position: 'absolute', left: '50%', top: '58%', width: 900, height: 900, opacity: 0.16, pointerEvents: 'none', background: `repeating-conic-gradient(${color.gold} 0deg 9deg, transparent 9deg 24deg)`, WebkitMaskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', maskImage: 'radial-gradient(circle, #000 0%, transparent 62%)', animation: 'spin 60s linear infinite', transform: 'translate(-50%, -50%)' }} />
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
         {CONFETTI.map((c, i) => <Box key={i} sx={{ position: 'absolute', top: 0, left: c.left, width: c.size, height: c.round ? c.size : c.size * 1.6, borderRadius: c.round ? '50%' : '2px', background: c.tint, opacity: 0, animation: `fall ${c.dur} linear ${c.delay} infinite` }} />)}

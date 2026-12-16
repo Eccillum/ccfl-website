@@ -28,7 +28,7 @@ export function ConferenceTable({ teams, playoffCount, marks }: { teams: Team[];
         {teams.map((t, i) => (
           <Box key={t.id}>
             {i === playoffCount && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: color.green, fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', mb: '6px' }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: color.green, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', mb: '6px' }}>
                 <Box sx={{ flex: 1, borderTop: `2px dashed ${color.green}` }} />
                 PLAYOFF LINE
                 <Box sx={{ flex: 1, borderTop: `2px dashed ${color.green}` }} />

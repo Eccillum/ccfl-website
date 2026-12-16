@@ -190,14 +190,14 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
         <Field label="Guarantee value: highest (%)" value={f.gMax} onChange={gMax => set({ gMax })} hint="Older or injured players" />
         <Field label="Cost per year off his length (%)" value={f.lengthPenalty} onChange={lengthPenalty => set({ lengthPenalty })} />
       </Card>
-      <Box sx={{ fontFamily: font.display, fontSize: 22, mt: 2.5, mb: 0.5 }}>PLAYER VOICE (CLAUDE)</Box>
-      <Box sx={{ color: color.muted, fontSize: 13, mb: 1 }}>The engine always decides. Claude only words the reply in the player's voice. When it is off, over the daily limit, or fails, the built-in wording is used.</Box>
+      <Box sx={{ fontFamily: font.display, fontSize: 22, mt: 2.5, mb: 0.5 }}>PLAYER VOICE (AI)</Box>
+      <Box sx={{ color: color.muted, fontSize: 13, mb: 1 }}>The engine always decides. AI only words the reply in the player's voice. When it is off, over the daily limit, or fails, the built-in wording is used.</Box>
       <Card sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr auto' }, gap: 1.75, alignItems: 'start' }}>
-        <TextField size="small" label="Model" value={f.aiModel} onChange={e => set({ aiModel: e.target.value })} helperText="claude-haiku-5-5 is the cheapest" />
+        <TextField size="small" label="Model" value={f.aiModel} onChange={e => set({ aiModel: e.target.value })} helperText="Model id. The smallest model costs least." />
         <Field label="Max replies per day" value={f.aiMax} onChange={aiMax => set({ aiMax })} />
         <Box component="label" sx={{ display: 'flex', gap: 1, alignItems: 'center', fontWeight: 700, pt: 0.75 }}>
           <input type="checkbox" checked={f.aiEnabled} onChange={e => set({ aiEnabled: e.target.checked })} />
-          Use Claude
+          Use AI wording
         </Box>
       </Card>
 
@@ -232,7 +232,7 @@ export default function AdminCapSettings() {
   if (error) return <ErrorState error={error} />;
   return (
     <>
-      <AdminPageHeader title="CAP SETTINGS" sub="Every number the rules engine uses lives here, so the league can tune them without code changes." />
+      <AdminPageHeader title="CAP SETTINGS" />
       <CapTabs />
       <SettingsForm initial={config} />
     </>

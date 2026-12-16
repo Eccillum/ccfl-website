@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthContext';
+import { useRosterNames } from '../features/petitions/useRosterNames';
 import { PETITION_SIGNATURES, signPetition, startPetition, usePetitions } from '../features/petitions/store';
 import { color, font } from '../theme/tokens';
 import { Card, DisplayTitle, EmptyState, ErrorState, Loading, Pill, Tag } from '../ui';
@@ -13,11 +14,12 @@ export default function Petitions() {
   const qc = useQueryClient();
   const list = usePetitions();
   const manager = !!user && !!team; // only managers start or sign
-  const me = user?.email?.toLowerCase() ?? '';
+  const me = team?.rosterId ?? -1;
+  const nameOf = useRosterNames();
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const refresh = () => qc.invalidateQueries({ queryKey: ['petitions'] });
-  const start = useMutation({ mutationFn: () => startPetition({ title, body, email: me, name: user?.displayName ?? me.split('@')[0] }), onSuccess: () => { setTitle(''); setBody(''); void refresh(); } });
+  const start = useMutation({ mutationFn: () => startPetition({ title, body, rosterId: me }), onSuccess: () => { setTitle(''); setBody(''); void refresh(); } });
   const sign = useMutation({ mutationFn: (id: string) => signPetition(id, me), onSuccess: refresh });
   if (!ready) return <Loading />;
   const petitions = (list.data ?? []).filter(p => p.status !== 'dismissed');
@@ -47,7 +49,7 @@ export default function Petitions() {
                   <Card key={p.id}>
                     <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
                       <Tag tone={p.status === 'voted' ? 'blue' : ready3 ? 'gold' : 'cream'}>{p.status === 'voted' ? 'Put to a vote' : ready3 ? 'Enough signatures' : 'Collecting signatures'}</Tag>
-                      <Box sx={{ ml: 'auto', fontSize: 11, color: color.muted, fontWeight: 700 }}>Started by {p.createdByName}</Box>
+                      <Box sx={{ ml: 'auto', fontSize: 11, color: color.muted, fontWeight: 700 }}>Started by {nameOf(p.createdBy)}</Box>
                     </Box>
                     <Box sx={{ fontFamily: font.display, fontSize: 24, lineHeight: 1.15 }}>{p.title}</Box>
                     {p.body && <Box sx={{ mt: 1, fontSize: 14, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>{p.body}</Box>}
@@ -56,7 +58,7 @@ export default function Petitions() {
                       {p.status === 'open' && manager && !signed && <Pill size="sm" variant="primary" disabled={sign.isPending} onClick={() => sign.mutate(p.id)}>Sign</Pill>}
                       {signed && <Box sx={{ fontSize: 12, color: color.muted }}>You signed this.</Box>}
                     </Box>
-                    <Box sx={{ mt: 1, fontSize: 12, color: color.muted }}>Signed by {p.signers.map(e => e.split('@')[0]).join(', ')}</Box>
+                    <Box sx={{ mt: 1, fontSize: 12, color: color.muted }}>Signed by {p.signers.map(nameOf).join(', ')}</Box>
                   </Card>
                 );
               })}

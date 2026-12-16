@@ -103,7 +103,7 @@ function EmbeddedQuestionnaire({ questionnaireId }: { questionnaireId: string })
   const closed = isQuestionnaireClosed(q);
   const done = !!mine.data;
   return (
-    <Box sx={{ my: 2, background: color.card2, borderRadius: '16px', p: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+    <Box sx={{ my: 2, background: color.card2, borderRadius: '12px', p: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
       {done ? <Tag tone="green">Submitted</Tag> : closed ? <Tag tone="cream">Closed</Tag> : <Tag tone="gold">To do</Tag>}
       <Box sx={{ flex: 1, minWidth: 180 }}>
         <Box sx={{ fontWeight: 800 }}>{q.title}</Box>
@@ -221,7 +221,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
           link: { type: 'text', label: 'Link when clicked (optional)' },
         },
         render: ({ src, caption, width, align, rounded, link }) => {
-          if (!src) return <Box sx={{ my: 2, p: 3, border: `2px dashed ${color.line}`, borderRadius: '16px', color: color.muted, textAlign: 'center', fontSize: 13 }}>Upload an image or paste a link in the panel.</Box>;
+          if (!src) return <Box sx={{ my: 2, p: 3, border: `2px dashed ${color.line}`, borderRadius: '12px', color: color.muted, textAlign: 'center', fontSize: 13 }}>Upload an image or paste a link in the panel.</Box>;
           const img = <Box component="img" src={src} alt={caption} sx={{ display: 'block', maxWidth: '100%', width: width === 'small' ? '35%' : width === 'medium' ? '65%' : '100%', height: 'auto', borderRadius: rounded ? '18px' : 0, mx: align === 'center' ? 'auto' : 0, ml: align === 'right' ? 'auto' : undefined }} />;
           return (
             <Box component="figure" sx={{ m: '16px 0' }}>
@@ -273,7 +273,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
                     alignItems: 'center',
                     gap: 2,
                     p: item.winner ? 2 : 1.5,
-                    borderRadius: '20px',
+                    borderRadius: '24px',
                     background: item.winner ? color.green : color.card2,
                     color: item.winner ? color.ground : color.cream,
                   }}
@@ -365,7 +365,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
               const w = byId.get(m.winner);
               const l = byId.get(m.loser);
               return (
-                <Box key={i} sx={{ border: `2.5px solid ${color.line}`, borderRadius: '20px', p: 2 }}>
+                <Box key={i} sx={{ border: `2.5px solid ${color.line}`, borderRadius: '24px', p: 2 }}>
                   {([[w, m.winner, m.winnerScore, true], [l, m.loser, m.loserScore, false]] as const).map(([team, id, score, win], j) => (
                     <Box key={j} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, opacity: win ? 1 : 0.6 }}>
                       <ManagerChip team={team} fallback={id} size={32} />
@@ -418,7 +418,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
               const arrow = item.move === 'up' ? '▲' : item.move === 'down' ? '▼' : '–';
               const arrowColor = item.move === 'up' ? color.green : item.move === 'down' ? color.red : color.muted;
               return (
-                <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, borderRadius: '20px', background: i === 0 ? color.green : color.card2, color: i === 0 ? color.ground : color.cream }}>
+                <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, borderRadius: '24px', background: i === 0 ? color.green : color.card2, color: i === 0 ? color.ground : color.cream }}>
                   <Box sx={{ ...displayText, fontSize: 30, width: 44, textAlign: 'center' }}>{i + 1}</Box>
                   <ManagerChip team={team} fallback={item.manager} size={48} />
                   <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -519,11 +519,11 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
           <Box sx={{ background: color.card, border: `2.5px solid ${color.line}`, borderRadius: '24px', p: 2.5, my: 2 }}>
             <Box sx={{ ...displayText, fontSize: 26, mb: 1.5 }}>{title}</Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 1.5 }}>
-              <Box sx={{ background: color.card2, borderRadius: '16px', p: 1.5 }}>
+              <Box sx={{ background: color.card2, borderRadius: '12px', p: 1.5 }}>
                 <Tag tone="cream">Was</Tag>
                 <Box sx={{ mt: 0.75, lineHeight: 1.6, color: color.muted }}>{was}</Box>
               </Box>
-              <Box sx={{ background: color.card2, borderRadius: '16px', p: 1.5 }}>
+              <Box sx={{ background: color.card2, borderRadius: '12px', p: 1.5 }}>
                 <Tag tone="green">Now</Tag>
                 <Box sx={{ mt: 0.75, lineHeight: 1.6 }}>{now}</Box>
               </Box>
@@ -545,7 +545,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
         render: ({ manager, year, line, body }) => {
           const team = byId.get(manager);
           return (
-            <Box sx={{ background: color.gold, color: color.ground, borderRadius: '28px', p: 3, my: 3, textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.75 }}>
+            <Box sx={{ background: color.gold, color: color.ground, borderRadius: '24px', p: 3, my: 3, textAlign: 'center', display: 'grid', justifyItems: 'center', gap: 0.75 }}>
               <Box sx={{ ...displayText, fontSize: 14, letterSpacing: '0.2em' }}>★ {year} CCFL Champion ★</Box>
               <ManagerChip team={team} fallback={manager} size={96} />
               <Box sx={{ ...displayText, fontSize: { xs: 34, md: 52 } }}>{team?.name ?? 'Manager'}</Box>
@@ -589,7 +589,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
             <Box sx={{ background: bg, color: fg, border: tone === 'outline' ? `2.5px solid ${color.line}` : 'none', borderRadius: '24px', p: 3, my: 2, textAlign: left ? 'left' : 'center', display: 'grid', justifyItems: left ? 'start' : 'center', gap: 1 }}>
               {eyebrow && <Tag tone={solid ? 'cream' : 'green'}>{eyebrow}</Tag>}
               {manager && <ManagerChip team={team} fallback={manager} size={72} />}
-              {imageUrl && <Box component="img" src={imageUrl} alt="" sx={{ maxWidth: '100%', maxHeight: 320, borderRadius: '14px' }} />}
+              {imageUrl && <Box component="img" src={imageUrl} alt="" sx={{ maxWidth: '100%', maxHeight: 320, borderRadius: '12px' }} />}
               {headline && <Box sx={{ ...displayText, fontSize: { xs: 28, md: 40 } }}>{headline}</Box>}
               {bigNumber && <Box sx={{ ...displayText, fontSize: { xs: 56, md: 88 } }}>{bigNumber}</Box>}
               {body && <Box sx={{ lineHeight: 1.6, color: sub, whiteSpace: 'pre-wrap' }}>{body}</Box>}
@@ -651,7 +651,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
             </Box>
           );
           return (
-            <Box sx={{ border: `2.5px solid ${color.line}`, borderRadius: '28px', p: { xs: 2, md: 3 }, my: 2.5 }}>
+            <Box sx={{ border: `2.5px solid ${color.line}`, borderRadius: '24px', p: { xs: 2, md: 3 }, my: 2.5 }}>
               <Box sx={{ ...displayText, textAlign: 'center', fontSize: { xs: 26, md: 36 }, mb: 2 }}>★ {name} ★</Box>
               <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: 1.5 }}>
                 {side(a, managerA, recordA)}

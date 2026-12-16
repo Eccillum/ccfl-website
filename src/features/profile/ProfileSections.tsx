@@ -19,7 +19,7 @@ import type { Game } from './teamGames';
 const money = (n: number) => `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export function Panel({ children, sx }: { children: ReactNode; sx?: object }) {
-  return <Box sx={{ background: color.card2, borderRadius: '32px', p: { xs: 2, md: 3.25 }, ...sx }}>{children}</Box>;
+  return <Box sx={{ background: color.card2, borderRadius: '24px', p: { xs: 2, md: 3.25 }, ...sx }}>{children}</Box>;
 }
 
 function Dash() {
@@ -29,10 +29,10 @@ function Dash() {
 /** Tile with a titled header rule, big value and optional rank. */
 export function StatTile({ label, value, rank, dim }: { label: string; value: ReactNode; rank?: number; dim?: boolean }) {
   return (
-    <Box sx={{ background: color.card, borderRadius: '20px', p: 2, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+    <Box sx={{ background: color.card, borderRadius: '24px', p: 2, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
       <Box sx={{ textAlign: 'center', fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase', pb: 1, borderBottom: `2px solid ${color.line}` }}>{label}</Box>
       <Box sx={{ fontFamily: font.display, fontSize: { xs: 28, md: 38 }, textAlign: 'center', py: 1.25, color: dim ? color.muted : color.cream, lineHeight: 1.1 }}>{value ?? <Dash />}</Box>
-      <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textAlign: 'right', textTransform: 'uppercase', minHeight: 12 }}>
+      <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textAlign: 'right', textTransform: 'uppercase', minHeight: 12 }}>
         {rank !== undefined && `RANK: #${rank}`}
       </Box>
     </Box>
@@ -42,11 +42,11 @@ export function StatTile({ label, value, rank, dim }: { label: string; value: Re
 /** Card with a title, subtitle, centred value and rank. */
 export function FeatureCard({ title, sub, value, rank, sx }: { title: string; sub?: string; value: ReactNode; rank?: number; sx?: object }) {
   return (
-    <Box sx={{ background: color.card, borderRadius: '20px', p: 2.25, display: 'flex', flexDirection: 'column', minHeight: 150, ...sx }}>
+    <Box sx={{ background: color.card, borderRadius: '24px', p: 2.25, display: 'flex', flexDirection: 'column', minHeight: 150, ...sx }}>
       <Box sx={{ fontFamily: font.display, fontSize: 18, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{title}</Box>
-      {sub && <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{sub}</Box>}
+      {sub && <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{sub}</Box>}
       <Box sx={{ flex: 1, display: 'grid', placeItems: 'center', fontFamily: font.display, fontSize: { xs: 28, md: 36 }, textAlign: 'center', py: 1 }}>{value ?? <Dash />}</Box>
-      <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textAlign: 'right', textTransform: 'uppercase' }}>{rank !== undefined ? `RANK: #${rank}` : 'RANK: #—'}</Box>
+      <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textAlign: 'right', textTransform: 'uppercase' }}>{rank !== undefined ? `RANK: #${rank}` : 'RANK: #—'}</Box>
     </Box>
   );
 }
@@ -85,7 +85,7 @@ function FirstName({ rosterId }: { rosterId: number }) {
   if (editing) {
     return (
       <Box component="form" onSubmit={e => { e.preventDefault(); if (draft.trim()) save.mutate(draft, { onSuccess: () => setEditing(false) }); }} sx={{ mt: 1.5, display: 'flex', gap: 0.75, justifyContent: 'center' }}>
-        <Box component="input" autoFocus value={draft} maxLength={30} onChange={e => setDraft(e.target.value)} placeholder="First name" aria-label="Your first name" sx={{ minWidth: 0, width: '100%', font: 'inherit', fontWeight: 800, textAlign: 'center', background: color.card2, color: color.cream, border: `2px solid ${color.line}`, borderRadius: '10px', px: 1, py: 0.5 }} />
+        <Box component="input" autoFocus value={draft} maxLength={30} onChange={e => setDraft(e.target.value)} placeholder="First name" aria-label="Your first name" sx={{ minWidth: 0, width: '100%', font: 'inherit', fontWeight: 800, textAlign: 'center', background: color.card2, color: color.cream, border: `2px solid ${color.line}`, borderRadius: '12px', px: 1, py: 0.5 }} />
         <Pill size="sm" variant="primary" type="submit" disabled={save.isPending || !draft.trim()}>Save</Pill>
       </Box>
     );
@@ -114,10 +114,10 @@ export function ProfileHeader({ team }: { team: Team }) {
   ];
   const tile = (a: Action) => (
     <>
-      <Box className="tile" sx={{ width: { xs: 56, md: 72 }, height: { xs: 56, md: 72 }, border: `2px solid ${color.line}`, borderRadius: '16px', display: 'grid', placeItems: 'center', background: color.card, mx: 'auto' }}>
+      <Box className="tile" sx={{ width: { xs: 56, md: 72 }, height: { xs: 56, md: 72 }, border: `2px solid ${color.line}`, borderRadius: '12px', display: 'grid', placeItems: 'center', background: color.card, mx: 'auto' }}>
         <Icon name={a.icon} size={30} stroke={color.muted} />
       </Box>
-      <Box sx={{ mt: 0.75, fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{a.label}</Box>
+      <Box sx={{ mt: 0.75, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{a.label}</Box>
     </>
   );
   return (
@@ -125,7 +125,7 @@ export function ProfileHeader({ team }: { team: Team }) {
       {/* Full portrait where we have one; a silhouette otherwise. */}
       <Box sx={{ flex: 'none', width: { xs: 104, sm: 150, md: 190 } }}>
         <Box sx={{ position: 'relative' }}>
-        <Box aria-hidden sx={{ width: '100%', aspectRatio: '1', borderRadius: { xs: '22px', md: '34px' }, background: color.card2, border: `4px solid ${color.cream}`, boxShadow: `5px 5px 0 ${color.black}`, overflow: 'hidden', position: 'relative' }}>
+        <Box aria-hidden sx={{ width: '100%', aspectRatio: '1', borderRadius: { xs: '24px', md: '34px' }, background: color.card2, border: `4px solid ${color.cream}`, boxShadow: `5px 5px 0 ${color.black}`, overflow: 'hidden', position: 'relative' }}>
           {portrait && portrait !== team.avatarUrl ? <Box component="img" src={portrait} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : team.avatarUrl ? (
             <Box component="img" src={team.avatarUrl} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transform: 'scale(1.3)' }} />
           ) : (
@@ -191,7 +191,7 @@ export function Schedule({ team, teamsById, games, leagueId, week, season }: { t
   // The streak counts finished games only; this week's game is still being played.
   const s = streak(mine.filter(g => g.week !== week));
   return (
-    <Box sx={{ background: color.card, borderRadius: '20px', p: 2.25 }}>
+    <Box sx={{ background: color.card, borderRadius: '24px', p: 2.25 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5 }}>
         <Box sx={{ fontFamily: font.display, fontSize: 18, letterSpacing: '0.04em' }}>{season} SCHEDULE</Box>
         {s && <Tag tone={s.won ? 'green' : 'red'}>{s.won ? 'W' : 'L'}{s.n}</Tag>}
@@ -202,13 +202,13 @@ export function Schedule({ team, teamsById, games, leagueId, week, season }: { t
           const done = !r.live && r.pts !== undefined && r.oppPts !== undefined;
           const won = done && r.pts! > r.oppPts!;
           return (
-            <Box key={r.week} sx={{ display: 'grid', gridTemplateColumns: '38px minmax(0,1fr) auto', alignItems: 'center', gap: 1.25, background: color.row, borderRadius: '14px', px: 1.25, py: 1, border: r.live ? outline : '2.5px solid transparent' }}>
-              <Box sx={{ width: 36, height: 30, borderRadius: 1.5, background: color.card, display: 'grid', placeItems: 'center', fontSize: 9, fontWeight: 800, color: done ? (won ? color.green : color.red) : color.cream, fontFamily: done ? font.display : undefined }}>
+            <Box key={r.week} sx={{ display: 'grid', gridTemplateColumns: '38px minmax(0,1fr) auto', alignItems: 'center', gap: 1.25, background: color.row, borderRadius: '12px', px: 1.25, py: 1, border: r.live ? outline : '2.5px solid transparent' }}>
+              <Box sx={{ width: 36, height: 30, borderRadius: 1.5, background: color.card, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, color: done ? (won ? color.green : color.red) : color.cream, fontFamily: done ? font.display : undefined }}>
                 {r.live ? 'LIVE' : done ? (won ? 'W' : r.pts === r.oppPts ? 'T' : 'L') : '–'}
               </Box>
               <Box sx={{ minWidth: 0 }}>
                 <Box sx={{ fontFamily: font.display, fontSize: 15, color: r.live ? color.green : color.cream, textTransform: 'uppercase' }}>Week {r.week}{r.live ? ' · LIVE' : ''}</Box>
-                <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', color: color.muted, textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>vs {r.opp?.short ?? 'TBD'}</Box>
+                <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted, textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>vs {r.opp?.short ?? 'TBD'}</Box>
               </Box>
               <Box sx={{ fontWeight: 700, fontSize: 14 }}>{r.pts !== undefined ? fmt(r.pts) : '—'}</Box>
             </Box>
@@ -232,34 +232,34 @@ export function BankCard({ title, sub, bank, rank, bars, rows }: { title: string
   const total = b.playoffs + b.high + b.dues;
   const share = (n: number) => (total > 0 ? Math.abs(n) / total : 1 / 3);
   return (
-    <Box sx={{ background: color.card, borderRadius: '20px', p: 2.25 }}>
+    <Box sx={{ background: color.card, borderRadius: '24px', p: 2.25 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <Box>
           <Box sx={{ fontFamily: font.display, fontSize: 18, textTransform: 'uppercase' }}>{title}</Box>
-          <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{sub}</Box>
+          <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{sub}</Box>
         </Box>
-        <Box sx={{ background: color.card2, borderRadius: 99, px: 1.25, py: 0.4, fontSize: 9, fontWeight: 800, letterSpacing: '0.1em', color: color.muted }}>{rank !== undefined ? `RANK: #${rank}` : 'RANK: #—'}</Box>
+        <Box sx={{ background: color.card2, borderRadius: 99, px: 1.25, py: 0.4, fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted }}>{rank !== undefined ? `RANK: #${rank}` : 'RANK: #—'}</Box>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 1, flexWrap: 'wrap', my: 1.5 }}>
         <Box sx={{ fontFamily: font.display, fontSize: { xs: 40, md: 52 }, color: b.net < 0 ? color.red : color.green, lineHeight: 1.1 }}>{money(b.net)}</Box>
         <Box sx={{ textAlign: 'right', ml: 'auto' }}>
-          <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>{rows ? 'ALL SEASONS' : 'NET THIS SEASON'}</Box>
+          <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>{rows ? 'ALL SEASONS' : 'NET THIS SEASON'}</Box>
           <Box sx={{ fontFamily: font.display, fontSize: 20 }}>{whole(b.in)} IN · {whole(b.out)} OUT</Box>
         </Box>
       </Box>
       <Box sx={{ borderTop: `2px dashed ${color.line}`, pt: 1.5, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 1 }}>
         {parts.map(p => (
           <Box key={p.label} sx={{ background: color.card2, borderRadius: '12px', borderLeft: `4px solid ${p.tone}`, p: 1.25 }}>
-            <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.1em', color: color.muted, textTransform: 'uppercase' }}>{p.label}</Box>
+            <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted, textTransform: 'uppercase' }}>{p.label}</Box>
             <Box sx={{ fontFamily: font.display, fontSize: 20 }}>{whole(p.amount)}</Box>
-            <Box sx={{ fontSize: 9, color: color.muted, fontWeight: 600 }}>{p.note}</Box>
+            <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 600 }}>{p.note}</Box>
           </Box>
         ))}
       </Box>
       {rows && (
         <Box sx={{ mt: 1.5 }}>
           {parts.map(p => (
-            <Box key={p.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 0.6, borderBottom: `1px solid ${color.line}`, fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+            <Box key={p.label} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', py: 0.6, borderBottom: `1px solid ${color.line}`, fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <Box sx={{ width: 8, height: 8, borderRadius: '50%', background: p.tone }} />
                 {p.label === 'Dues paid' ? 'Dues/tax paid' : p.label}
@@ -276,7 +276,7 @@ export function BankCard({ title, sub, bank, rank, bars, rows }: { title: string
             <Box sx={{ flex: share(b.high), background: color.blue }} />
             <Box sx={{ flex: share(b.dues), background: color.line }} />
           </Box>
-          <Box sx={{ display: 'flex', gap: 2, mt: 1, fontSize: 9, fontWeight: 800, letterSpacing: '0.1em', color: color.muted }}>
+          <Box sx={{ display: 'flex', gap: 2, mt: 1, fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted }}>
             <span>• PLAYOFFS</span><span>• HIGH SCORE</span><span>• DUES</span>
           </Box>
         </>
@@ -292,7 +292,7 @@ export function Trophies({ counts }: { counts: [number, number, number] }) {
     { label: '3rd', bg: '#C8814A' },
   ];
   return (
-    <Box sx={{ background: color.card, borderRadius: '20px', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, height: '100%' }}>
+    <Box sx={{ background: color.card, borderRadius: '24px', p: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5, height: '100%' }}>
       <Box sx={{ width: '100%', textAlign: 'center', fontFamily: font.display, fontSize: 14, textTransform: 'uppercase', pb: 1, borderBottom: `2px solid ${color.line}` }}>Trophies</Box>
       {medals.map((m, i) => (
         <Box key={m.label} sx={{ textAlign: 'center' }}>
@@ -317,7 +317,7 @@ export function SeasonHistory({ rows }: { rows: HistoryRow[] }) {
           <Pill key={f} size="sm" active={filter === f} onClick={() => setFilter(f)}>{f}</Pill>
         ))}
       </Box>
-      <Box sx={{ background: color.card, borderRadius: '20px', p: 1.5, overflowX: 'auto' }}>
+      <Box sx={{ background: color.card, borderRadius: '24px', p: 1.5, overflowX: 'auto' }}>
         <Box sx={{ minWidth: 520 }}>
           <Box sx={{ display: 'grid', gridTemplateColumns: cols, gap: 1, px: 1.5, py: 1 }}>
             {['Year', 'W – L', 'PA', 'Avg pts', 'Pts ag', 'Finish'].map(h => <Label key={h}>{h}</Label>)}
@@ -326,7 +326,7 @@ export function SeasonHistory({ rows }: { rows: HistoryRow[] }) {
             {shown.map(({ season, team, playoffs, finish, undecided }) => {
               const g = team.wins + team.losses + team.ties;
               return (
-                <Box key={season} sx={{ display: 'grid', gridTemplateColumns: cols, gap: 1, alignItems: 'center', background: color.row, borderRadius: '14px', p: 1.25, fontWeight: 700, fontSize: 14 }}>
+                <Box key={season} sx={{ display: 'grid', gridTemplateColumns: cols, gap: 1, alignItems: 'center', background: color.row, borderRadius: '12px', p: 1.25, fontWeight: 700, fontSize: 14 }}>
                   <Box sx={{ background: color.card, borderRadius: 99, px: 1.5, py: 0.5, textAlign: 'center', width: 'fit-content' }}>{season}</Box>
                   <Box sx={{ fontFamily: font.display, fontSize: 22 }}>{record(team).replace('-', ' – ')}</Box>
                   <Box
@@ -357,12 +357,12 @@ export function Versus({ team, others, games }: { team: Team; others: Team[]; ga
   const total = s.w + s.l + s.t;
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '270px minmax(0,1fr)' }, gap: 1.5 }}>
-      <Box sx={{ background: color.card, borderRadius: '20px', p: 1.25, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+      <Box sx={{ background: color.card, borderRadius: '24px', p: 1.25, display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {others.map(o => {
           const r = wl(vs(o.id));
           const active = o.id === oppId;
           return (
-            <Box key={o.id} component="button" type="button" onClick={() => setOppId(o.id)} aria-pressed={active} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, background: color.row, border: active ? outline : '2.5px solid transparent', borderRadius: '14px', p: 1, color: color.cream, cursor: 'pointer', textAlign: 'left', font: 'inherit' }}>
+            <Box key={o.id} component="button" type="button" onClick={() => setOppId(o.id)} aria-pressed={active} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, background: color.row, border: active ? outline : '2.5px solid transparent', borderRadius: '12px', p: 1, color: color.cream, cursor: 'pointer', textAlign: 'left', font: 'inherit' }}>
               <TeamAvatar team={o} size={30} />
               <Box sx={{ flex: 1, fontFamily: font.display, fontSize: 14, textTransform: 'uppercase', lineHeight: 1.1 }}>{o.short}</Box>
               <Box sx={{ fontSize: 12, fontWeight: 800, color: color.muted, whiteSpace: 'nowrap' }}>{r.w + r.l + r.t ? `${r.w}-${r.l}${r.t ? `-${r.t}` : ''}` : '—'}</Box>
@@ -370,7 +370,7 @@ export function Versus({ team, others, games }: { team: Team; others: Team[]; ga
           );
         })}
       </Box>
-      <Box sx={{ background: color.card, borderRadius: '20px', p: 2.5, minHeight: 300 }}>
+      <Box sx={{ background: color.card, borderRadius: '24px', p: 2.5, minHeight: 300 }}>
         <Box sx={{ fontFamily: font.display, fontSize: 22, textTransform: 'uppercase' }}>{team.short} vs {opp ? opp.short : '...'}</Box>
         <Box sx={{ display: 'flex', height: 14, borderRadius: 99, overflow: 'hidden', background: color.line, my: 2 }} role="presentation">
           {total > 0 && <Box sx={{ width: `${(s.w / total) * 100}%`, background: color.green }} />}

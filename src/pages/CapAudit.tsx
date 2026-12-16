@@ -16,7 +16,7 @@ function Entry({ d, teamName }: { d: AuditDoc; teamName: (r: number) => string }
   const p = parsePayload(d);
   const diff = p.kind === 'contract-changed' || p.kind === 'config-changed' ? changes(p.before, p.after) : [];
   return (
-    <Box sx={{ background: color.card2, borderRadius: '14px', px: 1.5, py: 1.1 }}>
+    <Box sx={{ background: color.card2, borderRadius: '12px', px: 1.5, py: 1.1 }}>
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
         <Box sx={{ fontFamily: font.display, fontSize: 13, color: color.muted }}>#{d.seq}</Box>
         <Tag tone={TONE[p.kind] ?? 'cream'}>{KIND_LABEL[p.kind] ?? p.kind}</Tag>
@@ -34,7 +34,7 @@ function Entry({ d, teamName }: { d: AuditDoc; teamName: (r: number) => string }
           {diff.length > 4 && <Box component="button" type="button" onClick={() => setOpen(o => !o)} sx={{ all: 'unset', cursor: 'pointer', fontSize: 11, fontWeight: 800, color: color.green, justifySelf: 'start' }}>{open ? 'Show less' : `Show all ${diff.length} changes`}</Box>}
         </Box>
       )}
-      <Box sx={{ mt: 0.75, fontSize: 10, color: color.muted, fontFamily: 'monospace', overflowWrap: 'anywhere' }}>hash {d.hash.slice(0, 16)}… ← {d.prevHash.slice(0, 16)}…</Box>
+      <Box sx={{ mt: 0.75, fontSize: 11, color: color.muted, fontFamily: 'monospace', overflowWrap: 'anywhere' }}>hash {d.hash.slice(0, 16)}… ← {d.prevHash.slice(0, 16)}…</Box>
     </Box>
   );
 }

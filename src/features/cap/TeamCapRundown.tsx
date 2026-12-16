@@ -8,7 +8,7 @@ import type { CapTeam } from './useCapLeague';
 import type { Pick } from './useTeamPicks';
 
 const Label = ({ children }: { children: ReactNode }) => (
-  <Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', textTransform: 'uppercase' }}>{children}</Box>
+  <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', textTransform: 'uppercase' }}>{children}</Box>
 );
 
 function Line({ label, value, note, tone, bold }: { label: string; value: ReactNode; note?: string; tone?: 'red' | 'green'; bold?: boolean }) {

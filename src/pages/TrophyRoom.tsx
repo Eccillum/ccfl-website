@@ -64,7 +64,7 @@ export default function TrophyRoom() {
             const mine = (medals ?? []).filter(m => !m.provisional && m.team?.id === t.id);
             return (
               <Box key={t.id}>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#2A2B30', borderRadius: '14px', border: `3px solid ${color.gold}`, px: 2, py: 1.25, mb: 1.5 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#2A2B30', borderRadius: '12px', border: `3px solid ${color.gold}`, px: 2, py: 1.25, mb: 1.5 }}>
                   <Box component="span" sx={{ fontFamily: font.display, fontSize: { xs: 28, md: 32 }, lineHeight: 1.05, letterSpacing: '0.04em', textTransform: 'uppercase', color: color.cream, minWidth: 0, overflowWrap: 'anywhere' }}>{who(t)}</Box>
                   <Box sx={{ display: 'flex', gap: 1, flex: 'none', pl: 1 }}>
                     <IconLink to="/champions" label="Champions"><rect x="22" y="28" width="56" height="50" rx="6" /><path d="M22 44h56M36 20v14M64 20v14" /></IconLink>

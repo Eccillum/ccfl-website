@@ -8,7 +8,7 @@ const LABEL: Record<SortKey, string> = { perYear: 'Per year', yearsLeft: 'Years 
 export function SortBar({ sort, toggle, keys = ['perYear', 'yearsLeft', 'total', 'guaranteed', 'hit'] }: { sort: { key: SortKey; dir: 'asc' | 'desc' } | null; toggle: (k: SortKey) => void; keys?: SortKey[] }) {
   return (
     <Box role="group" aria-label="Sort contracts" sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap', mb: 1.25 }}>
-      <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase', mr: 0.5 }}>Sort by</Box>
+      <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase', mr: 0.5 }}>Sort by</Box>
       {keys.map(k => {
         const on = sort?.key === k;
         return (

@@ -58,7 +58,7 @@ export default function QuestionnaireBuilder({ initial, locked, saving, error, o
               <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', color: q.required ? color.gold : color.muted }}>{q.required ? 'REQUIRED' : 'OPTIONAL'}</Box>
             </Box>
           ) : (
-          <Box sx={{ background: color.card2, borderRadius: '16px', p: 1.75, display: 'grid', gap: 1.25, border: `2px solid ${questions.length > 3 ? color.line : 'transparent'}` }}>
+          <Box sx={{ background: color.card2, borderRadius: '12px', p: 1.75, display: 'grid', gap: 1.25, border: `2px solid ${questions.length > 3 ? color.line : 'transparent'}` }}>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
               <Box sx={{ fontWeight: 800, color: color.muted, width: 22 }}>{i + 1}.</Box>
               <TextField select size="small" value={q.type} disabled={locked} onChange={e => { const t = e.target.value as QuestionType; set(i, { type: t, ...(t === 'choice' || t === 'multi' ? { options: q.options?.length ? q.options : ['', ''] } : {}), ...(t === 'rating' ? { scale: q.scale ?? 5 } : {}) }); }} sx={{ minWidth: 160 }}>

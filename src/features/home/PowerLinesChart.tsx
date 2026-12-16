@@ -96,7 +96,7 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
   return (
     <Card>
       <Box sx={{ color: color.muted, fontWeight: 600 }}>Where every team has ranked, week by week.</Box>
-      <Box sx={{ position: 'relative', background: color.card2, borderRadius: '18px', p: '6px', mt: 1.5 }}>
+      <Box sx={{ position: 'relative', background: color.card2, borderRadius: '24px', p: '6px', mt: 1.5 }}>
         <Box component="svg" viewBox={`0 0 ${W} 520`} role="img" aria-label="Power rankings by week" sx={{ width: '100%', display: 'block' }}>
           <defs>
             {ordered.map(t => <clipPath key={t.id} id={`face-${t.id}`}><circle cx={X1 + 25} cy={yAt(final.get(t.rosterId) ?? teams.length)} r={16} /></clipPath>)}
@@ -158,7 +158,7 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
             sx={{
               display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0, cursor: 'pointer', color: color.cream, font: 'inherit',
               background: color.card2, border: selected === t.id ? `2px solid ${colorOf.get(t.rosterId)}` : '2px solid transparent',
-              borderRadius: 99, pl: 0.5, pr: 1, py: 0.4, fontSize: 10, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase',
+              borderRadius: 99, pl: 0.5, pr: 1, py: 0.4, fontSize: 11, fontWeight: 800, letterSpacing: '0.04em', textTransform: 'uppercase',
               opacity: dim(t.id) ? 0.4 : 1, transition: 'opacity .2s', '&:hover': { opacity: 1 },
             }}
           >

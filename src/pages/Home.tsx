@@ -100,7 +100,7 @@ function LatestNews() {
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
           {latest.map(n => (
-            <Box key={n.id} sx={{ background: color.row, borderRadius: '14px', p: 1.5 }}>
+            <Box key={n.id} sx={{ background: color.row, borderRadius: '12px', p: 1.5 }}>
               <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 0.5 }}>
                 <Tag tone="blue">{n.category}</Tag>
                 <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{formatDate(n.date)}</Box>
@@ -156,7 +156,7 @@ export default function Home() {
             ) : showBracket ? (
               <>
                 <Box sx={{ textAlign: 'center', mb: 3, mt: -1 }}>
-                  <Box component="span" sx={{ display: 'inline-block', background: color.green, color: color.ground, borderRadius: 999, px: 1.25, py: '3px', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Playoffs begin</Box>
+                  <Box component="span" sx={{ display: 'inline-block', background: color.green, color: color.ground, borderRadius: 999, px: 1.25, py: '3px', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Playoffs begin</Box>
                 </Box>
                 <PillBar title="PLAYOFF BRACKET" variant="stamp" accent="gold" left={<Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, background: color.ground, borderRadius: 999, px: 1.75, py: 0.75 }}><Box sx={{ width: 8, height: 8, borderRadius: '50%', background: color.green }} />SLEEPER</Box>} right={`WEEKS ${start} – ${start + 3}`} />
                 <PlayoffBracket groups={playoffGroups} leagueId={leagueId} playoffStart={start} nflWeek={doneThrough} kind="playoff" />

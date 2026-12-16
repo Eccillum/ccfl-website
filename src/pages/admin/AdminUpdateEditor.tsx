@@ -65,7 +65,7 @@ export default function AdminUpdateEditor() {
 
   return (
     <>
-      <AdminPageHeader title={isNew ? 'NEW UPDATE' : 'EDIT UPDATE'} sub="Fill in the details, then build the article from blocks. Publish saves it to the site." />
+      <AdminPageHeader title={isNew ? 'NEW UPDATE' : 'EDIT UPDATE'} sub="Publish saves it to the site." />
       {!isFirebaseConfigured && <ErrorState title="Firebase is not configured" error="Add the VITE_FIREBASE_* values to .env.local to save." />}
       <Card sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '2fr 1fr 1fr' }, gap: 1.75, mb: 2.5 }}>
         <TextField label="Headline" size="small" required value={meta.title} onChange={e => set('title', e.target.value)} />
@@ -107,7 +107,7 @@ export default function AdminUpdateEditor() {
           boxSizing: 'border-box',
         }}
       >
-        <Box sx={{ borderRadius: { xs: 0, md: '16px' }, overflow: 'hidden', border: '2.5px solid', borderColor: 'divider', height: 'calc(100vh - 16px)', minHeight: 640, background: '#fff', color: '#000' }}>
+        <Box sx={{ borderRadius: { xs: 0, md: '12px' }, overflow: 'hidden', border: '2.5px solid', borderColor: 'divider', height: 'calc(100vh - 16px)', minHeight: 640, background: '#fff', color: '#000' }}>
         <Puck
           config={config}
           data={initialData}

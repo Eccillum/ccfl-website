@@ -18,7 +18,7 @@ function TeamRoster({ t, season, cfg }: { t: CapTeam; season: number; cfg: Retur
   const rows = sorter.apply(t.players.filter(p => p.contract));
   const dead = t.players.reduce((a, p) => a + (p.contract ? unamortizedBonus(p.contract, season) : 0), 0);
   return (
-    <Box sx={{ background: color.card2, borderRadius: '14px', p: 1.5, mt: 0.75 }}>
+    <Box sx={{ background: color.card2, borderRadius: '12px', p: 1.5, mt: 0.75 }}>
       {rows.length === 0 ? <Box sx={{ color: color.muted }}>No contracts entered for this team yet.</Box> : (
         <Box sx={{ display: 'grid', gap: '4px' }}>
           <SortBar sort={sorter.sort} toggle={sorter.toggle} keys={['perYear', 'yearsLeft', 'hit']} />

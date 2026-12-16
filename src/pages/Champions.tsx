@@ -9,7 +9,7 @@ const COLS = '44px 184px repeat(4, minmax(0,1fr))';
 
 function Hero({ c }: { c: ChampionEntry }) {
   return (
-    <Box sx={{ position: 'relative', background: color.card, border: outline, borderRadius: '28px', boxShadow: hardShadow, p: { xs: 2, md: 3 }, overflow: 'hidden' }}>
+    <Box sx={{ position: 'relative', background: color.card, border: outline, borderRadius: '24px', boxShadow: hardShadow, p: { xs: 2, md: 3 }, overflow: 'hidden' }}>
       <Box sx={{ position: 'relative', textAlign: 'center' }}>
         <Box sx={{ fontFamily: font.display, fontSize: { xs: 28, md: 38 } }}>{c.year}</Box>
         <Box
@@ -46,7 +46,7 @@ function Hero({ c }: { c: ChampionEntry }) {
 
 function Banner({ c }: { c: ChampionEntry }) {
   return (
-    <Box sx={{ position: 'relative', textAlign: 'center', background: color.ground, border: `3px solid ${color.green}`, borderBottom: 'none', borderRadius: '6px 6px 0 0', px: 2, pt: 2.5, pb: 6, clipPath: 'polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%)' }}>
+    <Box sx={{ position: 'relative', textAlign: 'center', background: color.ground, border: `3px solid ${color.green}`, borderBottom: 'none', borderRadius: '4px 4px 0 0', px: 2, pt: 2.5, pb: 6, clipPath: 'polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%)' }}>
       <Box sx={{ fontFamily: font.display, fontSize: 16, color: color.muted }}>{c.year}</Box>
       <Box sx={{ fontFamily: font.display, fontSize: 34, letterSpacing: '0.04em' }}>CHAMPION</Box>
       <Box sx={{ my: 1.25, display: 'flex', justifyContent: 'center' }}>{c.championTeam && <TeamAvatar team={c.championTeam} size={56} radius={14} />}</Box>

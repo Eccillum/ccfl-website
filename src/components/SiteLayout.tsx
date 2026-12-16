@@ -71,7 +71,7 @@ function Footer() {
   // The cap audit stays behind the Cap flag, like the rest of the contract tools.
   const links = hasFlag('cap') && user ? [...FOOTER_LINKS, { label: 'Cap Audit', to: '/my-team/audit' }] : FOOTER_LINKS;
   return (
-    <Box component="footer" sx={{ mt: 4.25, background: color.footer, borderRadius: '26px', px: { xs: 2.5, md: 3.75 }, py: 3.25 }}>
+    <Box component="footer" sx={{ mt: 4.25, background: color.footer, borderRadius: '24px', px: { xs: 2.5, md: 3.75 }, py: 3.25 }}>
       <Box sx={{ borderTop: `3px dashed ${color.line}`, mb: 2.5 }} />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, auto)', sm: 'repeat(3, auto)', md: 'repeat(5, auto)' }, gap: '16px 28px', justifyContent: 'space-between' }}>
         {links.map(l => (

@@ -64,7 +64,7 @@ export default function Medals() {
               const list = medals.filter(m => m.season === season);
               const live = list.some(m => m.provisional);
               return (
-                <Box key={season} sx={{ position: 'relative', background: color.ground, borderRadius: '26px', p: { xs: 2, md: 2.75 }, pt: 4 }}>
+                <Box key={season} sx={{ position: 'relative', background: color.ground, borderRadius: '24px', p: { xs: 2, md: 2.75 }, pt: 4 }}>
                   <Box sx={{ position: 'absolute', top: -16, left: '50%', transform: 'translateX(-50%)', background: color.card2, borderRadius: 99, px: 3, py: 0.5, fontFamily: font.display, fontSize: 22, whiteSpace: 'nowrap' }}>
                     {season}{live ? <Box component="span" sx={{ ml: 1, fontSize: 11, letterSpacing: '0.12em', color: color.gold }}>LEADING</Box> : null}
                   </Box>
@@ -74,7 +74,7 @@ export default function Medals() {
                       return (
                         <Box key={p} sx={{ textAlign: 'center' }}>
                           {m ? <MedalBadge position={p} player={m.player} year={season} provisional={m.provisional} /> : null}
-                          <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, mt: 0.5 }}>MANAGER</Box>
+                          <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, mt: 0.5 }}>MANAGER</Box>
                           <Box sx={{ fontFamily: font.display, fontSize: 15, textTransform: 'uppercase' }}>{m?.team?.short ?? '—'}</Box>
                           {m && <Box sx={{ fontSize: 11, fontWeight: 700, color: color.muted }}>{m.points.toFixed(1)} pts</Box>}
                         </Box>

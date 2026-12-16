@@ -14,3 +14,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
+
+/** SHA-256 of each bootstrap commissioner email, filled in by vite.config.ts. */
+declare const __COMMISSIONER_HASHES__: string[];

@@ -49,7 +49,7 @@ export default function AdminCommish() {
 
   return (
     <>
-      <AdminPageHeader title="LOADER" sub="Things I've built for you, sorted by what they are. Load one and it lands as a draft you can review before anything goes public." />
+      <AdminPageHeader title="LOADER" sub="Each one loads as a draft." />
       {error != null && <Box sx={{ mb: 2 }}><ErrorState error={error} title="Could not load it" /></Box>}
       {READY_GROUPS.map(g => {
         const items = READY_ITEMS.filter(it => it.kind === g.kind);

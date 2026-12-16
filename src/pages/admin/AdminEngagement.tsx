@@ -82,7 +82,7 @@ export default function AdminEngagement() {
         votedOf: pollList.length,
         answered: openSurveys.filter(s => has(e => (responses.data ?? []).some(r => r.questionnaireId === s.id && r.email.toLowerCase() === e))).length,
         answeredOf: openSurveys.length,
-        signed: (petitions.data ?? []).filter(p => has(e => p.signers.includes(e))).length,
+        signed: (petitions.data ?? []).filter(p => p.signers.includes(t.rosterId)).length,
       };
     });
   }, [owners.data, presence.data, discord.data, reads.data, ballots.data, responses.data, surveys.data, teams.data, polls.data, petitions.data, news.items]);
@@ -119,7 +119,7 @@ export default function AdminEngagement() {
 
   return (
     <>
-      <AdminPageHeader title="ENGAGEMENT" sub="Site traffic, and who is taking part, per team. Use it before a vote to see who is missing." />
+      <AdminPageHeader title="ENGAGEMENT" sub="Traffic, and participation by team." />
       {failed != null && <Box sx={{ mb: 2 }}><ErrorState error={failed} title="Some numbers could not load" /></Box>}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
         {tile('Accounts linked', `${linked.length}/${rows.length}`, 'teams with a manager account')}

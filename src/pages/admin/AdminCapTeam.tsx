@@ -43,7 +43,7 @@ function ContractEditor({ p, rosterId, season }: { p: RosterPlayer; rosterId: nu
         <TextField size="small" placeholder="$M" value={guar} onChange={e => setGuar(e.target.value)} sx={{ ...input, width: 84 }} slotProps={{ htmlInput: { inputMode: 'decimal', 'aria-label': `${p.name} guaranteed in millions` } }} />
       </Metric>
       <Metric label="Cap hit" width={70}>
-        <Box>{c ? formatMoney(p.hit) : '—'}{c && p.status !== 'active' && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.muted, lineHeight: 1 }}>{p.slot === 'ir' ? '75% IR' : 'taxi flat'}</Box>}</Box>
+        <Box>{c ? formatMoney(p.hit) : '—'}{c && p.status !== 'active' && <Box component="span" sx={{ display: 'block', fontSize: 11, color: color.muted, lineHeight: 1 }}>{p.slot === 'ir' ? '75% IR' : 'taxi flat'}</Box>}</Box>
       </Metric>
       <Box sx={{ display: 'flex', gap: 0.5, alignItems: 'center', minHeight: 28, alignSelf: 'flex-end' }}>
         <Pill size="sm" variant="primary" disabled={busy || invalid || !dirty} onClick={() => save.mutate(next)}>Save</Pill>
@@ -111,7 +111,7 @@ function PlayerRow({ p, rosterId, season, config, usage }: { p: RosterPlayer; ro
       <Metric label="Per year" width={76}>
         <Box>
           {p.contract ? formatMoney(annualSalary(p.contract)) : '—'}
-          {p.contract && <Box component="span" sx={{ display: 'block', fontSize: 10, color: color.muted, lineHeight: 1 }}>{yearsToGo(p.contract, season)} yr left</Box>}
+          {p.contract && <Box component="span" sx={{ display: 'block', fontSize: 11, color: color.muted, lineHeight: 1 }}>{yearsToGo(p.contract, season)} yr left</Box>}
         </Box>
       </Metric>
       <ContractEditor p={p} rosterId={rosterId} season={season} />

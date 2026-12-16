@@ -31,9 +31,9 @@ function PickList({ rows, tone, byKey }: { rows: RatedPick[]; tone: string; byKe
               <Box sx={{ fontWeight: 700, textTransform: 'uppercase', fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {`${first} ${last}`.trim() || 'Unknown'} <Box component="span" sx={{ color: color.muted, fontWeight: 600 }}>({r.pick.metadata.team ?? 'FA'})</Box>
               </Box>
-              <Box sx={{ fontSize: 10, color: color.muted, fontWeight: 700, textTransform: 'uppercase' }}>{team?.short ?? '—'} · {r.season} · Pick {label}</Box>
+              <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700, textTransform: 'uppercase' }}>{team?.short ?? '—'} · {r.season} · Pick {label}</Box>
             </Box>
-            <Box sx={{ fontFamily: font.display, fontSize: 20, color: tone }}>{r.rating.toFixed(1)}<Box component="span" sx={{ fontSize: 10, color: color.muted }}>/10</Box></Box>
+            <Box sx={{ fontFamily: font.display, fontSize: 20, color: tone }}>{r.rating.toFixed(1)}<Box component="span" sx={{ fontSize: 11, color: color.muted }}>/10</Box></Box>
           </Box>
         );
       })}
@@ -50,7 +50,7 @@ function DraftGradeList({ rows, tone }: { rows: Array<{ team: Team; season: stri
           <Box sx={{ color: color.muted, fontSize: 11, fontWeight: 800 }}>{i + 1}</Box>
           <Box sx={{ minWidth: 0 }}><TeamName team={r.team} size={26} short /></Box>
           <Box sx={{ color: color.muted, fontSize: 12, fontWeight: 700 }}>{r.season}</Box>
-          <Box sx={{ fontFamily: font.display, fontSize: 20, color: tone }}>{r.grade.toFixed(1)}<Box component="span" sx={{ fontSize: 10, color: color.muted }}>/10</Box></Box>
+          <Box sx={{ fontFamily: font.display, fontSize: 20, color: tone }}>{r.grade.toFixed(1)}<Box component="span" sx={{ fontSize: 11, color: color.muted }}>/10</Box></Box>
         </Box>
       ))}
     </Box>
@@ -157,9 +157,9 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
             {firsts.map(f => {
               const { first, last } = playerName(f.pick.metadata);
               return (
-                <Box key={f.season} sx={{ flex: 'none', width: 160, background: color.card, borderRadius: '16px', p: 1.5, textAlign: 'center' }}>
+                <Box key={f.season} sx={{ flex: 'none', width: 160, background: color.card, borderRadius: '12px', p: 1.5, textAlign: 'center' }}>
                   <Box sx={{ fontFamily: font.display, fontSize: 16 }}>{f.season}</Box>
-                  <Box sx={{ fontSize: 10, color: color.muted, fontWeight: 700, textTransform: 'uppercase', mt: 0.5 }}>{first}</Box>
+                  <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700, textTransform: 'uppercase', mt: 0.5 }}>{first}</Box>
                   <Box sx={{ fontFamily: font.display, fontSize: 17, textTransform: 'uppercase', lineHeight: 1.1, mb: 1 }}>{last || 'Unknown'}</Box>
                   <Headshot id={f.pick.player_id} size={110} />
                   <Box sx={{ mt: 1, pt: 1, borderTop: `2px solid ${color.line}` }}>
@@ -175,7 +175,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
 
       <Box>
         <Box component="h2" sx={H2}>HITS & WHIFFS</Box>
-        <Box sx={CAP}>A team's whole draft in one season, graded by the average of its picks.</Box>
+        <Box sx={CAP}>One season's draft, averaged across its picks.</Box>
         {isLoading ? <Loading label="Grading every draft" /> : (
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5 }}>
             <Card><Box sx={{ color: color.green, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Best overall draft</Box><DraftGradeList rows={bestDrafts} tone={color.green} /></Card>
@@ -186,7 +186,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
 
       <Box>
         <Box component="h2" sx={H2}>STEALS & BUSTS</Box>
-        <Box sx={CAP}>Each pick graded on how the player produced against where he was taken. The position buttons filter the best and worst picks only.</Box>
+        <Box sx={CAP}>Production against draft slot. Positions filter best and worst only.</Box>
         <Box role="group" aria-label="Position" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center', mb: 2 }}>
           {(['All', ...POSITIONS] as const).map(p => <Pill key={p} size="sm" active={position === p} aria-pressed={position === p} onClick={() => setPosition(p)}>{p}</Pill>)}
         </Box>

@@ -28,7 +28,7 @@ export function MeterStat({ label, value, tone, sub }: { label: string; value: n
       <Box sx={{ height: 8, borderRadius: 4, background: `${c}33`, mx: 'auto', maxWidth: 220, overflow: 'hidden', mb: 0.75 }}>
         <Box sx={{ width: `${pct}%`, height: '100%', borderRadius: 4, background: c, transition: 'width .4s' }} />
       </Box>
-      {sub && <Box sx={{ display: 'inline-block', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: tone === 'red' ? color.cream : color.ground, background: c, borderRadius: 999, px: '10px', py: '3px' }}>{sub}</Box>}
+      {sub && <Box sx={{ display: 'inline-block', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: tone === 'red' ? color.cream : color.ground, background: c, borderRadius: 999, px: '10px', py: '3px' }}>{sub}</Box>}
     </Card>
   );
 }
@@ -87,7 +87,7 @@ export function PlayerChips({ injury, rookie, usage, note }: {
 export function Metric({ label, children, width = 76, center }: { label: string; children: ReactNode; width?: number; center?: boolean }) {
   return (
     <Box sx={{ minWidth: width, ...(center ? { textAlign: 'center' } : {}) }}>
-      <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase', mb: '2px' }}>{label}</Box>
+      <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase', mb: '2px' }}>{label}</Box>
       <Box sx={{ fontWeight: 800, minHeight: 28, display: 'flex', alignItems: 'center', ...(center ? { justifyContent: 'center' } : {}) }}>{children}</Box>
     </Box>
   );
@@ -96,7 +96,7 @@ export function Metric({ label, children, width = 76, center }: { label: string;
 /** A wrapping row card: identity on the left, metrics on the right. Never needs a horizontal scrollbar. */
 export function PlayerRowCard({ identity, children }: { identity: ReactNode; children: ReactNode }) {
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 18px', background: color.row, borderRadius: '14px', px: 1.5, py: 1.25 }}>
+    <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 18px', background: color.row, borderRadius: '12px', px: 1.5, py: 1.25 }}>
       <Box sx={{ flex: '1 1 230px', minWidth: 0 }}>{identity}</Box>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: '8px 16px' }}>{children}</Box>
     </Box>

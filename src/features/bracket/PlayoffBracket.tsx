@@ -103,8 +103,8 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
     const wk = weekText(n.weeks).replace('WEEKS ', 'WK ').replace(' + ', '+').replace('WEEK ', 'WK ');
     const label = `${n.conference ?? n.label} · ${wk}`;
     return (
-      <Box sx={{ width: CARD_W, maxWidth: '100%', background: color.card, border: `2.5px solid ${edge}`, borderRadius: '16px', boxShadow: smallShadow, overflow: 'hidden', boxSizing: 'border-box' }}>
-        <Box sx={{ height: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 1.25, background: color.card2, fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', color: r.final || r.live ? accent : color.muted }}>
+      <Box sx={{ width: CARD_W, maxWidth: '100%', background: color.card, border: `2.5px solid ${edge}`, borderRadius: '12px', boxShadow: smallShadow, overflow: 'hidden', boxSizing: 'border-box' }}>
+        <Box sx={{ height: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', px: 1.25, background: color.card2, fontSize: 10, fontWeight: 800, letterSpacing: '0.08em', whiteSpace: 'nowrap', color: r.final || r.live ? accent : color.muted }}>
           <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center' }}>
             {r.live && <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', background: accent, mr: '5px', boxShadow: '0 0 0 3px rgba(61,220,151,.25)', animation: 'bracketPulse 1.4s ease-in-out infinite', '@keyframes bracketPulse': { '50%': { opacity: 0.35 } } }} />}
             {r.final ? 'FINAL' : r.live ? 'LIVE' : 'SCHEDULED'}
@@ -122,11 +122,11 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
   };
 
   const ByeCard = ({ n }: { n: Node }) => (
-    <Box sx={{ width: CARD_W, maxWidth: '100%', height: BYE_H, background: color.card, border: `2.5px solid ${color.line}`, borderRadius: '16px', boxShadow: smallShadow, display: 'flex', alignItems: 'center', gap: 1, px: 1.25, boxSizing: 'border-box' }}>
+    <Box sx={{ width: CARD_W, maxWidth: '100%', height: BYE_H, background: color.card, border: `2.5px solid ${color.line}`, borderRadius: '12px', boxShadow: smallShadow, display: 'flex', alignItems: 'center', gap: 1, px: 1.25, boxSizing: 'border-box' }}>
       <Box sx={{ fontFamily: font.display, fontSize: 13, color: color.gold, width: 14, textAlign: 'center' }}>{n.seed}</Box>
       <TeamAvatar team={n.team!} size={26} radius="50%" />
       <Box sx={{ flex: 1, minWidth: 0, fontWeight: 800, fontSize: 12, letterSpacing: '0.04em', textTransform: 'uppercase', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{n.team!.short}</Box>
-      <Box component="span" sx={{ background: accent, color: color.ground, borderRadius: 999, px: 1.1, py: '2px', fontSize: 9, fontWeight: 800, letterSpacing: '0.12em' }}>BYE</Box>
+      <Box component="span" sx={{ background: accent, color: color.ground, borderRadius: 999, px: 1.1, py: '2px', fontSize: 11, fontWeight: 800, letterSpacing: '0.12em' }}>BYE</Box>
     </Box>
   );
 
@@ -135,7 +135,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
   );
 
   const legend = (
-    <Box sx={{ display: 'flex', gap: 2.75, justifyContent: 'center', flexWrap: 'wrap', fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, mt: 2.5 }}>
+    <Box sx={{ display: 'flex', gap: 2.75, justifyContent: 'center', flexWrap: 'wrap', fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, mt: 2.5 }}>
       <Dot c={accent} t="LIVE / ADVANCED" />
       <Dot c={color.gold} t="SEED" />
       <Dot c={color.line} t="UPCOMING" />
@@ -156,7 +156,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
             <Box key={c.label} component="button" type="button" onClick={() => setPicked(i)} sx={{ border: `2.5px solid ${i === activeCol ? accent : color.line}`, background: i === activeCol ? accent : 'transparent', color: i === activeCol ? color.ground : color.cream, borderRadius: 999, px: 2, py: 0.75, fontWeight: 800, fontSize: 11, letterSpacing: '0.1em', cursor: 'pointer', fontFamily: font.body }}>{c.label}</Box>
           ))}
         </Box>
-        <Box sx={{ textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '0.16em', color: accent, mb: 2 }}>{weekText(layout.columns[activeCol].weeks)}</Box>
+        <Box sx={{ textAlign: 'center', fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', color: accent, mb: 2 }}>{weekText(layout.columns[activeCol].weeks)}</Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
           {[...here].sort((a, b) => a.y - b.y).map(n => (n.type === 'bye' ? <ByeCard key={n.id} n={n} /> : <Card key={n.id} n={n} />))}
           {activeCol === layout.columns.length - 1 && champ && <Box sx={{ fontFamily: font.display, fontSize: 22, color: color.gold, textAlign: 'center' }}>{kind === 'playoff' ? 'CCFL CHAMPION' : 'TOILET KING'}: {champ.short.toUpperCase()}</Box>}
@@ -184,7 +184,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
       <Box sx={{ height: 44 + layout.height * scale, overflow: 'hidden' }}>
         <Box sx={{ position: 'relative', width: layout.width, height: layout.height, mt: '44px', transform: `scale(${scale})`, transformOrigin: 'top left' }}>
           {layout.columns.map((c, i) => (
-            <Box key={c.label} sx={{ position: 'absolute', left: i * (CARD_W + COL_GAP), top: -34, width: CARD_W, textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '0.16em', color: i === activeCol ? accent : color.muted }}>
+            <Box key={c.label} sx={{ position: 'absolute', left: i * (CARD_W + COL_GAP), top: -34, width: CARD_W, textAlign: 'center', fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', color: i === activeCol ? accent : color.muted }}>
               {kind === 'toilet' && i === 2 ? 'TOILET BOWL FINAL' : c.label} · {weekText(c.weeks)}
             </Box>
           ))}
@@ -242,7 +242,7 @@ function Row({ side, showScore, isWinner, dim, accent }: { side: Side; showScore
       {showScore && t ? (
         <Box sx={{ fontFamily: font.display, fontSize: 20, minWidth: 52, textAlign: 'right', color: isWinner ? accent : color.cream }}>{side.pts.toFixed(1)}</Box>
       ) : t ? (
-        <Box sx={{ fontSize: 10, fontWeight: 700, color: color.muted }}>{record(t)}</Box>
+        <Box sx={{ fontSize: 11, fontWeight: 700, color: color.muted }}>{record(t)}</Box>
       ) : null}
     </Box>
   );

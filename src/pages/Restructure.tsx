@@ -15,7 +15,7 @@ const STEP = 100_000;
 function Stat({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <Box sx={{ textAlign: 'center' }}>
-      <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{label}</Box>
+      <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>{label}</Box>
       <Box sx={{ fontFamily: font.display, fontSize: 24, color: tone }}>{value}</Box>
     </Box>
   );
@@ -23,8 +23,8 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: str
 
 function Tile({ label, value, note, tone }: { label: string; value: string; note: string; tone?: string }) {
   return (
-    <Box sx={{ background: color.card2, border: `2px solid ${color.line}`, borderRadius: '16px', px: 1.5, py: 1.5, textAlign: 'center' }}>
-      <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase' }}>{label}</Box>
+    <Box sx={{ background: color.card2, border: `2px solid ${color.line}`, borderRadius: '12px', px: 1.5, py: 1.5, textAlign: 'center' }}>
+      <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase' }}>{label}</Box>
       <Box sx={{ fontFamily: font.display, fontSize: { xs: 30, sm: 40 }, lineHeight: 1.1, color: tone }}>{value}</Box>
       <Box sx={{ fontSize: 12, color: color.muted, fontWeight: 700, mt: 0.25 }}>{note}</Box>
     </Box>
@@ -69,9 +69,9 @@ function Editor({ p, season, room, onDone }: { p: RosterPlayer; season: number; 
           return (
             <Box key={y} sx={{ display: 'grid', gridTemplateColumns: '46px 1fr 74px', gap: 1.25, alignItems: 'center', fontSize: 13 }}>
               <Box sx={{ fontFamily: font.display, color: color.gold }}>{y}</Box>
-              <Box sx={{ position: 'relative', height: 16, borderRadius: '8px', background: color.row, overflow: 'hidden' }}>
+              <Box sx={{ position: 'relative', height: 16, borderRadius: '12px', background: color.row, overflow: 'hidden' }}>
                 <Box sx={{ position: 'absolute', inset: 0, width: `${(b / peak) * 100}%`, background: color.muted, opacity: 0.4 }} />
-                <Box sx={{ position: 'absolute', inset: 0, width: `${(a / peak) * 100}%`, background: a <= b ? color.green : color.red, opacity: 0.85, borderRadius: '8px' }} />
+                <Box sx={{ position: 'absolute', inset: 0, width: `${(a / peak) * 100}%`, background: a <= b ? color.green : color.red, opacity: 0.85, borderRadius: '12px' }} />
               </Box>
               <Box sx={{ fontWeight: 800, textAlign: 'right' }}>{formatMoney(a)}</Box>
             </Box>

@@ -15,7 +15,7 @@ export function Shell({ children, sx, ...rest }: BoxProps) {
   return (
     <Box
       sx={mergeSx(
-        { background: color.shell, borderRadius: { xs: '28px', md: '44px' }, p: { xs: 2, sm: 3, md: '30px' }, minWidth: 0 },
+        { background: color.shell, borderRadius: { xs: '24px', md: '44px' }, p: { xs: 2, sm: 3, md: '30px' }, minWidth: 0 },
         sx,
       )}
       {...rest}
@@ -175,8 +175,8 @@ function BannerTitle({ variant, accent, children }: { variant: BannerStyle; acce
     case 'stamp':
       // Rubber-stamp: outlined, no fill, double border, tilted.
       return (
-        <Box sx={{ border: `3px solid ${c}`, borderRadius: '10px', p: '3px', transform: 'rotate(-2deg)', opacity: 0.95 }}>
-          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2.5, md: 4 }, py: { xs: 0.5, md: 0.75 }, border: `2px solid ${c}`, borderRadius: '6px', color: c, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.14em' }}>{children}</Box>
+        <Box sx={{ border: `3px solid ${c}`, borderRadius: '12px', p: '3px', transform: 'rotate(-2deg)', opacity: 0.95 }}>
+          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2.5, md: 4 }, py: { xs: 0.5, md: 0.75 }, border: `2px solid ${c}`, borderRadius: '4px', color: c, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.14em' }}>{children}</Box>
         </Box>
       );
     case 'script':
@@ -190,7 +190,7 @@ function BannerTitle({ variant, accent, children }: { variant: BannerStyle; acce
     case 'marquee':
       // Theatre marquee: dark plate with a dotted bulb border.
       return (
-        <Box sx={{ p: '6px', borderRadius: '14px', background: color.card, border: `3px dotted ${color.gold}`, boxShadow: `0 0 0 3px ${color.card}, 4px 4px 0 3px ${color.black}` }}>
+        <Box sx={{ p: '6px', borderRadius: '12px', background: color.card, border: `3px dotted ${color.gold}`, boxShadow: `0 0 0 3px ${color.card}, 4px 4px 0 3px ${color.black}` }}>
           <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2.5, md: 5 }, py: { xs: 0.5, md: 0.75 }, color: color.gold, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.1em', textShadow: `0 0 10px ${color.gold}66` }}>{children}</Box>
         </Box>
       );
@@ -219,7 +219,7 @@ function BannerTitle({ variant, accent, children }: { variant: BannerStyle; acce
     case 'scoreboard':
       // Dark LED scoreboard plate.
       return (
-        <Box sx={{ background: '#08090B', border: `4px solid ${c}`, borderRadius: '8px', boxShadow: `inset 0 0 0 2px ${color.line}, 4px 4px 0 ${color.black}`, px: { xs: 2.5, md: 4.5 }, py: { xs: 0.75, md: 1 } }}>
+        <Box sx={{ background: '#08090B', border: `4px solid ${c}`, borderRadius: '12px', boxShadow: `inset 0 0 0 2px ${color.line}, 4px 4px 0 ${color.black}`, px: { xs: 2.5, md: 4.5 }, py: { xs: 0.75, md: 1 } }}>
           <Box component="h2" sx={{ ...TITLE_FONT, fontFamily: font.mono, fontWeight: 500, color: '#FFB020', fontSize: { xs: 18, md: 26 }, letterSpacing: '0.24em', textShadow: '0 0 8px #FFB02099' }}>{children}</Box>
         </Box>
       );
@@ -243,14 +243,14 @@ function BannerTitle({ variant, accent, children }: { variant: BannerStyle; acce
     case 'neon':
       // Glowing sign.
       return (
-        <Box sx={{ border: `3px solid ${c}`, borderRadius: '14px', px: { xs: 2.5, md: 4.5 }, py: { xs: 0.5, md: 0.75 }, boxShadow: `0 0 14px ${c}99, inset 0 0 14px ${c}55` }}>
+        <Box sx={{ border: `3px solid ${c}`, borderRadius: '12px', px: { xs: 2.5, md: 4.5 }, py: { xs: 0.5, md: 0.75 }, boxShadow: `0 0 14px ${c}99, inset 0 0 14px ${c}55` }}>
           <Box component="h2" sx={{ ...TITLE_FONT, color: color.cream, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.12em', textShadow: `0 0 6px ${c}, 0 0 18px ${c}, 0 0 34px ${c}88` }}>{children}</Box>
         </Box>
       );
     case 'label':
       // Embossed label strip with an accent block on the left.
       return (
-        <Box component="h2" sx={{ ...TITLE_FONT, background: '#111214', color: color.cream, borderLeft: `16px solid ${c}`, borderRadius: '6px', boxShadow: `3px 3px 0 ${color.black}, inset 0 0 0 2px ${color.line}`, px: { xs: 2.5, md: 4 }, py: { xs: 0.75, md: 1 }, fontSize: { xs: 20, md: 28 }, letterSpacing: '0.28em' }}>{children}</Box>
+        <Box component="h2" sx={{ ...TITLE_FONT, background: '#111214', color: color.cream, borderLeft: `16px solid ${c}`, borderRadius: '4px', boxShadow: `3px 3px 0 ${color.black}, inset 0 0 0 2px ${color.line}`, px: { xs: 2.5, md: 4 }, py: { xs: 0.75, md: 1 }, fontSize: { xs: 20, md: 28 }, letterSpacing: '0.28em' }}>{children}</Box>
       );
     default:
       return <Box component="h2" sx={{ ...TITLE_FONT, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.06em' }}>{children}</Box>;
@@ -287,7 +287,7 @@ export function PillBar({ title, left, right, variant = 'plain', accent = 'red' 
 /** Small uppercase muted caption. */
 export function Label({ children, sx }: { children: ReactNode; sx?: Sx }) {
   return (
-    <Box sx={mergeSx({ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase' }, sx)}>
+    <Box sx={mergeSx({ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase' }, sx)}>
       {children}
     </Box>
   );
@@ -308,7 +308,7 @@ export function Tag({ children, tone = 'gold', sx }: { children: ReactNode; tone
     <Box
       component="span"
       sx={mergeSx(
-        { display: 'inline-block', background: bg, color: tone === 'blue' || tone === 'red' ? color.cream : color.ground, borderRadius: 999, px: '10px', py: '3px', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' },
+        { display: 'inline-block', background: bg, color: tone === 'blue' || tone === 'red' ? color.cream : color.ground, borderRadius: 999, px: '10px', py: '3px', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' },
         sx,
       )}
     >
@@ -411,7 +411,7 @@ export function DataRow({ cols, children, sx, tone = 'row', ...rest }: BoxProps 
   return (
     <Box
       sx={mergeSx(
-        { display: 'grid', gridTemplateColumns: cols, gap: '10px', alignItems: 'center', background: color[tone], borderRadius: '14px', px: 1.5, py: 1 },
+        { display: 'grid', gridTemplateColumns: cols, gap: '10px', alignItems: 'center', background: color[tone], borderRadius: '12px', px: 1.5, py: 1 },
         sx,
       )}
       {...rest}
@@ -423,7 +423,7 @@ export function DataRow({ cols, children, sx, tone = 'row', ...rest }: BoxProps 
 
 export function DataHead({ cols, labels }: { cols: string; labels: ReactNode[] }) {
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: cols, gap: '10px', px: 1.5, mb: 0.75, fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: cols, gap: '10px', px: 1.5, mb: 0.75, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>
       {labels.map((l, i) => (
         <Box key={i}>{l}</Box>
       ))}

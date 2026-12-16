@@ -20,14 +20,14 @@ export function Tile({ label, icon, to, isNew, sub }: TileProps) {
         gap: 1.25,
         background: color.card,
         border: outline,
-        borderRadius: '22px',
+        borderRadius: '24px',
         px: 1.25,
         pt: 2.75,
         pb: 2,
         minHeight: 112,
         boxShadow: smallShadow,
         transition: 'transform .15s, border-color .15s',
-        '&:hover': { transform: 'translateY(-3px)', borderColor: color.gold },
+        '&:hover': { borderColor: color.gold },
       }}
     >
       {isNew && (
@@ -39,7 +39,7 @@ export function Tile({ label, icon, to, isNew, sub }: TileProps) {
             right: '-6px',
             background: color.gold,
             color: color.ground,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 800,
             letterSpacing: '0.12em',
             py: '3px',

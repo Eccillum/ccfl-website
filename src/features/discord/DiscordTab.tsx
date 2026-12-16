@@ -27,7 +27,7 @@ export default function DiscordTab() {
         width: { xs: 34, sm: 42 },
         background: BLURPLE,
         color: '#fff',
-        borderRadius: '0 14px 14px 0',
+        borderRadius: '0 12px 12px 0',
         boxShadow: '0 6px 18px rgba(0,0,0,0.35)',
         fontFamily: '"gg sans", "Segoe UI", system-ui, sans-serif',
         fontWeight: 800,

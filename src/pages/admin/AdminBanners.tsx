@@ -83,7 +83,7 @@ export default function AdminBanners() {
 
   return (
     <>
-      <AdminPageHeader title="BANNERS" sub="A strip at the top of the site counting down to the next big date. The soonest active banner shows, and it disappears when the time passes." />
+      <AdminPageHeader title="BANNERS" sub="The soonest active banner shows until its time passes." />
       <Box component="h2" sx={{ m: '0 0 10px', fontFamily: font.display, fontWeight: 400, fontSize: 28 }}>PRESETS</Box>
       <Box sx={{ display: 'grid', gap: 1.5, mb: 3 }}>{presets.map(p => <PresetCard key={`${p.id}-${p.at ?? ''}-${p.active}`} p={p} now={Date.now()} />)}</Box>
       <Card sx={{ mb: 3 }}>

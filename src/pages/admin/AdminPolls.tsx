@@ -10,6 +10,7 @@ import { pollUpdate } from '../../features/polls/pollUpdate';
 import { useContent, useContentMutations } from '../../hooks/useContent';
 import type { NewsItem } from '../../features/content';
 import { closePoll, createPoll, deletePoll, LEAGUE_QUORUM, MIN_VOTE_HOURS, POLL_TEMPLATES, VOTE_LEVELS, type Poll } from '../../features/polls/store';
+import { useRosterNames } from '../../features/petitions/useRosterNames';
 import { deletePetition, PETITION_SIGNATURES, setPetitionStatus, usePetitions } from '../../features/petitions/store';
 import { topOfHourAhead } from '../../features/polls/time';
 import { usePolls } from '../../features/polls/usePolls';
@@ -105,6 +106,7 @@ function PetitionsPanel({ onVote }: { onVote: (p: { id: string; question: string
   const qc = useQueryClient();
   const confirm = useConfirm();
   const list = usePetitions();
+  const nameOf = useRosterNames();
   const refresh = () => qc.invalidateQueries({ queryKey: ['petitions'] });
   const status = useMutation({ mutationFn: ({ id, s }: { id: string; s: 'voted' | 'dismissed' }) => setPetitionStatus(id, s), onSuccess: refresh });
   const del = useMutation({ mutationFn: deletePetition, onSuccess: refresh });
@@ -121,7 +123,7 @@ function PetitionsPanel({ onVote }: { onVote: (p: { id: string; question: string
               <Box sx={{ fontWeight: 800 }}>{p.title}</Box>
               {p.body && <Box sx={{ fontSize: 13, color: color.muted, whiteSpace: 'pre-wrap', mt: 0.5 }}>{p.body}</Box>}
               <Box sx={{ fontSize: 12, color: enough ? color.gold : color.muted, mt: 0.5, fontWeight: 700 }}>
-                {p.signers.length} of {PETITION_SIGNATURES} signatures{enough ? ': you have to put this to a vote' : ''} · {p.signers.map(e => e.split('@')[0]).join(', ')}
+                {p.signers.length} of {PETITION_SIGNATURES} signatures{enough ? ': you have to put this to a vote' : ''} · {p.signers.map(nameOf).join(', ')}
               </Box>
               <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
                 <Pill size="sm" variant={enough ? 'primary' : undefined} onClick={() => { onVote({ id: p.id, question: p.title, intro: p.body }); }}>Open a vote</Pill>
@@ -158,7 +160,7 @@ export default function AdminPolls() {
 
   return (
     <>
-      <AdminPageHeader title="POLLS" sub="Ask the league a question. Only team managers vote, once each, and votes are final. Everyone can watch." actions={!creating ? <Pill size="sm" variant="primary" onClick={() => setCreating(true)}>New poll</Pill> : undefined} />
+      <AdminPageHeader title="POLLS" sub="Managers vote once. Votes are final." actions={!creating ? <Pill size="sm" variant="primary" onClick={() => setCreating(true)}>New poll</Pill> : undefined} />
       <PetitionsPanel onVote={p => { setPreset(p); setCreating(true); }} />
       {creating && <Box sx={{ mb: 3 }}><CreateForm key={preset?.id ?? 'new'} preset={preset} onDone={() => { if (preset) void setPetitionStatus(preset.id, 'voted').then(() => qc.invalidateQueries({ queryKey: ['petitions'] })); setPreset(undefined); setCreating(false); void refresh(); }} /></Box>}
       {polls.isLoading ? <Loading /> : polls.error ? <ErrorState error={polls.error} title="Could not load polls" /> : (polls.data ?? []).length === 0 ? <EmptyState>No polls yet.</EmptyState> : (

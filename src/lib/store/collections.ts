@@ -60,12 +60,19 @@ export const listNewestFirst = <T extends DocumentData>(name: ContentCollection)
   listDocs<T>(name, orderBy('createdAt', 'desc'));
 
 export async function createContent<T extends DocumentData>(name: ContentCollection, data: T): Promise<string> {
-  const ref = await addDoc(collection(requireDb(), name), { ...data, createdAt: serverTimestamp() });
+  // Visitors only receive headlines that say draft: false, so every headline has to say one or the other.
+  const full = name === 'news' ? { ...data, draft: data.draft === true } : data;
+  const ref = await addDoc(collection(requireDb(), name), { ...full, createdAt: serverTimestamp() });
   return ref.id;
 }
 
 export async function saveContent<T extends DocumentData>(name: ContentCollection, id: string, data: T) {
   await setDoc(doc(requireDb(), name, id), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+}
+
+/** Headlines saved before drafts were private have no draft field; visitors cannot see them until it is set. */
+export async function markPublished(id: string) {
+  await updateDoc(doc(requireDb(), 'news', id), { draft: false });
 }
 
 export async function deleteContent(name: ContentCollection, id: string) {

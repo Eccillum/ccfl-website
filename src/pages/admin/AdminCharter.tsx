@@ -22,7 +22,7 @@ const textToRows = (t: string): Array<[string, string]> =>
 
 function ClauseEditor({ c, onChange, onRemove, onMove }: { c: Clause; onChange: (c: Clause) => void; onRemove: () => void; onMove: (d: number) => void }) {
   return (
-    <Box sx={{ background: color.card2, borderRadius: '14px', p: 1.5, display: 'grid', gap: 1.25 }}>
+    <Box sx={{ background: color.card2, borderRadius: '12px', p: 1.5, display: 'grid', gap: 1.25 }}>
       <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
         <TextField size="small" label="Number" value={c.n} onChange={e => onChange({ ...c, n: e.target.value })} sx={{ width: 100 }} />
         <TextField size="small" label="Title" value={c.title} onChange={e => onChange({ ...c, title: e.target.value })} sx={{ flex: 1, minWidth: 180 }} />

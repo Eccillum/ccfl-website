@@ -100,7 +100,7 @@ export default function Records() {
               {book.standings.map(r => (
                 <Box key={r.team.id} component="button" type="button" onClick={() => toggle(r.team.id)} aria-pressed={focus === r.team.id} sx={{ background: 'none', border: 0, p: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, opacity: focus && focus !== r.team.id ? 0.4 : 1 }}>
                   <Box sx={{ p: '3px', borderRadius: '50%', outline: focus === r.team.id ? `3px solid ${color.gold}` : 'none' }}><TeamAvatar team={r.team} size={64} radius={16} /></Box>
-                  <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.team.short}</Box>
+                  <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.team.short}</Box>
                 </Box>
               ))}
             </Box>
@@ -109,16 +109,16 @@ export default function Records() {
           <SectionTitle>Records</SectionTitle>
           {lists.length === 0 && !active && book.lists.length === 0 ? <EmptyState>No games have been played yet.</EmptyState> : (
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '210px minmax(0, 1fr)' }, gap: 2.5, alignItems: 'start' }}>
-              <Box component="nav" aria-label="Record categories" sx={{ background: color.card2, borderRadius: '20px', p: 1.25, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+              <Box component="nav" aria-label="Record categories" sx={{ background: color.card2, borderRadius: '24px', p: 1.25, display: 'flex', flexDirection: 'column', gap: 0.75 }}>
                 {GROUPS.filter(g => book.lists.some(l => l.group === g)).map(g => (
                   <Box key={g}>
-                    <Box component="button" type="button" onClick={() => openGroup(g)} aria-expanded={g === group} sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: color.ground, border: 0, borderRadius: '14px', px: 1.75, py: 1.25, color: color.cream, cursor: 'pointer', fontFamily: font.display, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: 'left' }}>
+                    <Box component="button" type="button" onClick={() => openGroup(g)} aria-expanded={g === group} sx={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: color.ground, border: 0, borderRadius: '12px', px: 1.75, py: 1.25, color: color.cream, cursor: 'pointer', fontFamily: font.display, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', textAlign: 'left' }}>
                       {g}<span aria-hidden>{g === group ? '⌄' : '›'}</span>
                     </Box>
                     {g === group && (
                       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '3px', mt: 0.75 }}>
                         {lists.map(l => (
-                          <Box key={l.title} component="button" type="button" onClick={() => setTitle(l.title)} aria-current={l === active ? 'true' : undefined} sx={{ textAlign: 'left', background: l === active ? color.green : 'none', border: 0, color: l === active ? color.ground : color.muted, fontWeight: 800, fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', px: 1.5, py: 1, borderRadius: '10px', cursor: 'pointer' }}>
+                          <Box key={l.title} component="button" type="button" onClick={() => setTitle(l.title)} aria-current={l === active ? 'true' : undefined} sx={{ textAlign: 'left', background: l === active ? color.green : 'none', border: 0, color: l === active ? color.ground : color.muted, fontWeight: 800, fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', px: 1.5, py: 1, borderRadius: '12px', cursor: 'pointer' }}>
                             {l.title}
                           </Box>
                         ))}
@@ -130,7 +130,7 @@ export default function Records() {
               {active && (
                 <Card>
                   <Box sx={{ fontFamily: font.display, fontSize: 24, textTransform: 'uppercase' }}>{active.title}</Box>
-                  <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase', mb: 1.75 }}>{active.group}</Box>
+                  <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase', mb: 1.75 }}>{active.group}</Box>
                   <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {active.rows.map((r, i) => {
                       const t = teams.get(r.teamId);
@@ -138,16 +138,16 @@ export default function Records() {
                       const hot = focus ? mine : i === 0;
                       return (
                         <Box component="li" key={`${r.teamId}-${i}`} sx={{ opacity: focus && !mine ? 0.45 : 1 }}>
-                          <DataRow cols="26px 40px minmax(0,1fr) auto" sx={{ border: hot ? outline : '3px solid transparent', borderRadius: '14px', py: 1.25 }}>
+                          <DataRow cols="26px 40px minmax(0,1fr) auto" sx={{ border: hot ? outline : '3px solid transparent', borderRadius: '12px', py: 1.25 }}>
                             <Box sx={{ fontFamily: font.display, color: color.muted, fontSize: 16 }}>{i + 1}</Box>
                             {t ? <TeamAvatar team={t} size={36} /> : <span />}
                             <Box sx={{ minWidth: 0 }}>
                               <Box sx={{ fontFamily: font.display, textTransform: 'uppercase', fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t?.short ?? r.teamId}</Box>
-                              <Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.detail}</Box>
+                              <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.detail}</Box>
                             </Box>
                             <Box sx={{ textAlign: 'right' }}>
                               <Box sx={{ fontFamily: font.display, fontSize: 22, lineHeight: 1.1 }}>{r.value}</Box>
-                              <Box sx={{ fontSize: 9, fontWeight: 800, color: color.muted, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{r.when}</Box>
+                              <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{r.when}</Box>
                             </Box>
                           </DataRow>
                         </Box>

@@ -103,7 +103,7 @@ export default function CapFaq() {
       <Box sx={{ color: color.muted, fontSize: 13, mb: 1.5 }}>Tap a question.</Box>
       <Box sx={{ display: 'grid', gap: '6px' }}>
         {FAQ.map(item => (
-          <Box key={item.q} component="details" sx={{ background: color.row, borderRadius: '14px', px: 1.75, py: 1.25, '&[open] summary': { mb: 1 }, '& summary': { cursor: 'pointer', fontWeight: 800, listStyle: 'none', display: 'flex', justifyContent: 'space-between', gap: 1.5 }, '& summary::-webkit-details-marker': { display: 'none' }, '& summary::after': { content: '"+"', color: color.muted, fontWeight: 900 }, '&[open] summary::after': { content: '"−"' } }}>
+          <Box key={item.q} component="details" sx={{ background: color.row, borderRadius: '12px', px: 1.75, py: 1.25, '&[open] summary': { mb: 1 }, '& summary': { cursor: 'pointer', fontWeight: 800, listStyle: 'none', display: 'flex', justifyContent: 'space-between', gap: 1.5 }, '& summary::-webkit-details-marker': { display: 'none' }, '& summary::after': { content: '"+"', color: color.muted, fontWeight: 900 }, '&[open] summary::after': { content: '"−"' } }}>
             <summary>{item.q}</summary>
             {item.a.map((para, i) => <Box key={i} sx={{ color: color.cream, fontSize: 14, lineHeight: 1.6, mt: i ? 0.75 : 0 }}>{para}</Box>)}
           </Box>

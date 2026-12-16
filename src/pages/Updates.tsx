@@ -14,7 +14,7 @@ type Filter = 'All' | (typeof NEWS_CATEGORIES)[number];
 function Story({ item, open, onToggle, lead, poll }: { item: NewsItem & { id: string }; open: boolean; onToggle: () => void; lead?: boolean; poll?: Poll }) {
   return (
     <Card component="article" sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-      {item.imageUrl && <Box component="img" src={item.imageUrl} alt="" loading="lazy" sx={{ width: '100%', maxHeight: lead ? 320 : 180, objectFit: 'cover', borderRadius: '14px' }} />}
+      {item.imageUrl && <Box component="img" src={item.imageUrl} alt="" loading="lazy" sx={{ width: '100%', maxHeight: lead ? 320 : 180, objectFit: 'cover', borderRadius: '12px' }} />}
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
         <Tag tone={lead ? 'gold' : 'blue'}>{lead ? 'Featured' : item.category}</Tag>
         {item.pollId && poll && <Tag tone={isPollClosed(poll) ? 'cream' : 'green'}>{isPollClosed(poll) ? 'Closed' : 'Open'}</Tag>}

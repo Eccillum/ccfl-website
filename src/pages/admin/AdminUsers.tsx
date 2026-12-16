@@ -106,7 +106,7 @@ export default function AdminUsers() {
 
   return (
     <>
-      <AdminPageHeader title="USERS" sub="Who can sign in, which team each person manages, and what they can do." />
+      <AdminPageHeader title="USERS" />
       {failure && <Box sx={{ mb: 2 }}><ErrorState error={failure} title="That change failed" /></Box>}
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.75, mb: 2.5 }}>

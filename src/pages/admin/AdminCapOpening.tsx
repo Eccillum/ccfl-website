@@ -102,7 +102,7 @@ export default function AdminCapOpening() {
                 <Metric label="Pts/game" width={48}>{r?.score != null ? r.score.toFixed(1) : '—'}</Metric>
                 <Metric label="Pos rank" width={56}>{r?.rank ?? '—'}</Metric>
                 <Metric label="Opening / yr" width={92}>
-                  <Box>{formatMoney(salaryOf(p))}{p.rookie ? <Box component="span" sx={{ display: 'block', fontSize: 9, color: color.blue, lineHeight: 1 }}>rookie slot</Box> : r?.shortHistory && <Box component="span" sx={{ display: 'block', fontSize: 9, color: color.muted, lineHeight: 1 }}>short history</Box>}</Box>
+                  <Box>{formatMoney(salaryOf(p))}{p.rookie ? <Box component="span" sx={{ display: 'block', fontSize: 11, color: color.blue, lineHeight: 1 }}>rookie slot</Box> : r?.shortHistory && <Box component="span" sx={{ display: 'block', fontSize: 11, color: color.muted, lineHeight: 1 }}>short history</Box>}</Box>
                 </Metric>
                 <Metric label="Contract" width={92}>
                   {p.contract ? <Tag tone={p.contract.source === 'manual' ? 'green' : 'blue'}>{formatMoney(p.contract.total / p.contract.years)}/yr{p.contract.source === 'manual' ? ' ✎' : ''}</Tag> : <Tag tone="cream">None</Tag>}

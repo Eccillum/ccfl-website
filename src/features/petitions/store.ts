@@ -9,10 +9,10 @@ export type Petition = {
   id: string;
   title: string;
   body: string;
-  createdBy: string;
-  createdByName: string;
-  /** Emails of everyone who has signed, including the owner who started it. */
-  signers: string[];
+  /** Sleeper roster number of the team that started it. Petitions are public, so no names or emails are stored. */
+  createdBy: number;
+  /** Roster numbers of every team that has signed, including the one that started it. */
+  signers: number[];
   status: 'open' | 'voted' | 'dismissed';
   createdAt?: Timestamp;
 };
@@ -25,8 +25,8 @@ export async function listPetitions(): Promise<Petition[]> {
 }
 export const usePetitions = (enabled = true) => useQuery({ queryKey: ['petitions'], queryFn: listPetitions, enabled: enabled && isFirebaseConfigured, retry: false });
 
-export const startPetition = (p: { title: string; body: string; email: string; name: string }) =>
-  addDoc(collection(requireDb(), 'petitions'), { title: p.title.trim(), body: p.body.trim(), createdBy: p.email, createdByName: p.name, signers: [p.email], status: 'open', createdAt: serverTimestamp() });
-export const signPetition = (id: string, email: string) => updateDoc(doc(requireDb(), 'petitions', id), { signers: arrayUnion(email) });
+export const startPetition = (p: { title: string; body: string; rosterId: number }) =>
+  addDoc(collection(requireDb(), 'petitions'), { title: p.title.trim(), body: p.body.trim(), createdBy: p.rosterId, signers: [p.rosterId], status: 'open', createdAt: serverTimestamp() });
+export const signPetition = (id: string, rosterId: number) => updateDoc(doc(requireDb(), 'petitions', id), { signers: arrayUnion(rosterId) });
 export const setPetitionStatus = (id: string, status: Petition['status']) => updateDoc(doc(requireDb(), 'petitions', id), { status });
 export const deletePetition = (id: string) => deleteDoc(doc(requireDb(), 'petitions', id));

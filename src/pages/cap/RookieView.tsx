@@ -13,7 +13,7 @@ export default function RookieView() {
   const [choice, setChoice] = useState<'taxi' | 'active'>('taxi');
   const used = CAP_USED + (choice === 'taxi' ? TAXI : SLOT);
   const option = (key: 'taxi' | 'active', title: string, price: number, text: string) => (
-    <Box component="button" type="button" aria-pressed={choice === key} onClick={() => setChoice(key)} sx={{ textAlign: 'left', cursor: 'pointer', color: color.cream, font: 'inherit', background: choice === key ? color.row : color.card2, border: `2.5px solid ${choice === key ? color.green : color.line}`, borderRadius: '18px', p: 2 }}>
+    <Box component="button" type="button" aria-pressed={choice === key} onClick={() => setChoice(key)} sx={{ textAlign: 'left', cursor: 'pointer', color: color.cream, font: 'inherit', background: choice === key ? color.row : color.card2, border: `2.5px solid ${choice === key ? color.green : color.line}`, borderRadius: '24px', p: 2 }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', fontFamily: font.display, fontSize: 20 }}><span>{title}</span><span>{money(price)}</span></Box>
       <Box sx={{ color: color.muted, mt: 0.5, fontSize: 13, lineHeight: 1.45 }}>{text}</Box>
     </Box>

@@ -13,7 +13,7 @@ function ClauseView({ c }: { c: Clause }) {
           <Box component="span" sx={{ fontWeight: 800 }}>{c.title}.</Box> {c.body}
         </Box>
         {c.table && (
-          <Box sx={{ mt: 1.25, background: color.card2, borderRadius: '14px', p: 1.5 }}>
+          <Box sx={{ mt: 1.25, background: color.card2, borderRadius: '12px', p: 1.5 }}>
             <Label>{c.table.caption}</Label>
             <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(120px, auto) minmax(0, 1fr)', columnGap: 2, rowGap: 0.5, mt: 0.75, fontSize: 14 }}>
               {c.table.rows.map(([k, v]) => (
@@ -45,7 +45,7 @@ export default function Constitution() {
           <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
             {CHARTER.map(a => (
               <Box component="li" key={a.numeral}>
-                <Box component="a" href={`#art-${a.numeral}`} sx={{ display: 'block', py: 0.75, px: 1.25, borderRadius: '10px', fontWeight: 800, fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', '&:hover': { background: color.row, color: color.gold } }}>
+                <Box component="a" href={`#art-${a.numeral}`} sx={{ display: 'block', py: 0.75, px: 1.25, borderRadius: '12px', fontWeight: 800, fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', '&:hover': { background: color.row, color: color.gold } }}>
                   {a.archived ? `Archived · ${a.title}` : `${a.numeral}. ${a.title}`}
                 </Box>
               </Box>

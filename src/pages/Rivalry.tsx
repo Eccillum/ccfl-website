@@ -34,12 +34,12 @@ function Fighter({ s, leader, tied }: { s: Side; leader: boolean; tied: boolean 
         <Box sx={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#2C2F38' }}>
           {ICONS.has(key) && <Box component="img" src={`/rivalry/${key.toLowerCase()}.svg`} alt="" sx={{ width: '85%', height: '85%', display: 'block', borderRadius: '50%' }} />}
         </Box>
-        {s.champ && <Box sx={{ position: 'absolute', left: '50%', top: '-14px', transform: 'translateX(-50%)', background: GOLD, color: '#000', fontSize: 9, fontWeight: 800, letterSpacing: '0.14em', px: '10px', py: '3px', borderRadius: '999px', border: '2px solid #000', whiteSpace: 'nowrap', zIndex: 3, textTransform: 'uppercase' }}>★ {s.champ}</Box>}
+        {s.champ && <Box sx={{ position: 'absolute', left: '50%', top: '-14px', transform: 'translateX(-50%)', background: GOLD, color: '#000', fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', px: '10px', py: '3px', borderRadius: '999px', border: '2px solid #000', whiteSpace: 'nowrap', zIndex: 3, textTransform: 'uppercase' }}>★ {s.champ}</Box>}
       </Box>
       <Box sx={{ fontFamily: font.display, fontSize: { xs: 16, sm: 24 }, lineHeight: 1, letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'center', textShadow: '2px 2px 0 #000', maxWidth: '100%', overflowWrap: 'anywhere' }}>{s.team}</Box>
       <Box sx={{ color: color.cream, opacity: 0.85, fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', textAlign: 'center', overflowWrap: 'anywhere' }}>{s.handle}</Box>
       <Box sx={{ minHeight: 26, mt: '-4px' }}>
-        {leader && !tied && <Box component="span" sx={{ display: 'inline-block', background: GOLD, color: '#000', borderRadius: '999px', px: '10px', py: '3px', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Series leader</Box>}
+        {leader && !tied && <Box component="span" sx={{ display: 'inline-block', background: GOLD, color: '#000', borderRadius: '999px', px: '10px', py: '3px', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Series leader</Box>}
       </Box>
     </Box>
   );
@@ -54,7 +54,7 @@ function StatRow({ label, a, b }: { label: string; a?: number; b?: number }) {
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 90px 1fr', sm: '1fr 150px 1fr' }, alignItems: 'center', py: '7px', borderTop: '2px solid #3A3D46' }}>
       {cell(a, aWins)}
-      <Box sx={{ textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '0.16em', color: MUTED, textTransform: 'uppercase' }}>{label}</Box>
+      <Box sx={{ textAlign: 'center', fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', color: MUTED, textTransform: 'uppercase' }}>{label}</Box>
       {cell(b, bWins)}
     </Box>
   );
@@ -62,7 +62,7 @@ function StatRow({ label, a, b }: { label: string; a?: number; b?: number }) {
 
 function Note({ title, accent, children }: { title: string; accent: string; children: string }) {
   return (
-    <Box sx={{ background: '#22252D', borderRadius: '20px', px: 2.5, py: 2.25, borderTop: `5px solid ${accent}` }}>
+    <Box sx={{ background: '#22252D', borderRadius: '24px', px: 2.5, py: 2.25, borderTop: `5px solid ${accent}` }}>
       <Box sx={{ fontFamily: font.display, fontSize: 20, letterSpacing: '0.06em', textTransform: 'uppercase', color: accent, mb: 1 }}>{title}</Box>
       <Box sx={{ color: color.cream, fontWeight: 500, fontSize: { xs: 13, sm: 14 }, lineHeight: 1.65 }}>{children}</Box>
     </Box>
@@ -101,10 +101,10 @@ function Card({ r, a, b, meta }: { r: RivalryItem & { id: string }; a: Side; b: 
       <Box sx={{ mt: 2.5, display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.75 } }}>
         <Box sx={{ fontFamily: font.display, fontSize: { xs: 40, sm: 54 }, lineHeight: 1, color: RED }}>{a.wins}</Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Box sx={{ textAlign: 'center', fontSize: 10, fontWeight: 800, letterSpacing: '0.18em', color: MUTED, mb: '6px' }}>
+          <Box sx={{ textAlign: 'center', fontSize: 11, fontWeight: 800, letterSpacing: '0.18em', color: MUTED, mb: '6px' }}>
             SERIES · {meta.meetings} {meta.meetings === 1 ? 'MEETING' : 'MEETINGS'} · {meta.playoff} IN THE PLAYOFFS
           </Box>
-          <Box sx={{ display: 'flex', height: 18, borderRadius: '9px', overflow: 'hidden', border: '3px solid #000' }}>
+          <Box sx={{ display: 'flex', height: 18, borderRadius: '12px', overflow: 'hidden', border: '3px solid #000' }}>
             <Box sx={{ width: `${aShare}%`, background: RED }} />
             <Box sx={{ flex: 1, background: BLUE }} />
           </Box>
@@ -119,8 +119,8 @@ function Card({ r, a, b, meta }: { r: RivalryItem & { id: string }; a: Side; b: 
 
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mt: 1.75 }}>
         {[{ label: 'BIGGEST MARGIN', v: meta.biggest, c: RED }, { label: 'CLOSEST GAME', v: meta.closest, c: BLUE }].map(x => (
-          <Box key={x.label} sx={{ background: '#262932', borderRadius: '16px', p: 1.5, textAlign: 'center', borderBottom: `4px solid ${x.c}` }}>
-            <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.16em', color: MUTED }}>{x.label}</Box>
+          <Box key={x.label} sx={{ background: '#262932', borderRadius: '12px', p: 1.5, textAlign: 'center', borderBottom: `4px solid ${x.c}` }}>
+            <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', color: MUTED }}>{x.label}</Box>
             <Box sx={{ fontFamily: font.display, fontSize: 30, mt: '2px' }}>{x.v === undefined ? '–' : fmt(x.v)}</Box>
           </Box>
         ))}

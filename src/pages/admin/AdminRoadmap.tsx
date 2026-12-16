@@ -106,7 +106,7 @@ function RoadmapCard() {
       {error && <Box sx={{ color: color.red, fontSize: 12, fontWeight: 700, mb: 1.5 }}>Could not save: {error.message}</Box>}
       <Box sx={{ display: 'flex', gap: '4px' }}>
         {ordered.map(i => (
-          <Box key={i.id} sx={{ flex: 1, height: 14, borderRadius: '5px', boxSizing: 'border-box', background: segColor(i.stage), border: i.stage === 'done' || i.stage === 'now' ? `2px solid ${color.ground}` : i.stage === 'next' ? `2px solid ${color.cream}` : '2px dashed #6A6F7C' }} />
+          <Box key={i.id} sx={{ flex: 1, height: 14, borderRadius: '4px', boxSizing: 'border-box', background: segColor(i.stage), border: i.stage === 'done' || i.stage === 'now' ? `2px solid ${color.ground}` : i.stage === 'next' ? `2px solid ${color.cream}` : '2px dashed #6A6F7C' }} />
         ))}
       </Box>
       <Box sx={{ display: 'flex', gap: 1.75, flexWrap: 'wrap', mt: 1.25, mb: 3, fontSize: 11, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase' }}>
@@ -139,7 +139,7 @@ function RoadmapCard() {
                   <Box sx={{ position: 'relative', ...rail(g.kind) }}>
                     <Node kind={g.kind} n={step} />
                   </Box>
-                  <Box sx={{ background: g.kind === 'later' ? 'transparent' : color.card, border: `2.5px ${g.kind === 'later' ? 'dashed #4A4E5A' : 'solid ' + (g.kind === 'now' ? color.gold : color.cream)}`, borderRadius: '20px', mb: 1.75, p: g.kind === 'now' ? '18px 20px' : '14px 18px', boxShadow: g.kind === 'later' ? 'none' : g.kind === 'now' ? '6px 6px 0 #000' : '4px 4px 0 #000', minWidth: 0 }}>
+                  <Box sx={{ background: g.kind === 'later' ? 'transparent' : color.card, border: `2.5px ${g.kind === 'later' ? 'dashed #4A4E5A' : 'solid ' + (g.kind === 'now' ? color.gold : color.cream)}`, borderRadius: '24px', mb: 1.75, p: g.kind === 'now' ? '18px 20px' : '14px 18px', boxShadow: g.kind === 'later' ? 'none' : g.kind === 'now' ? '6px 6px 0 #000' : '4px 4px 0 #000', minWidth: 0 }}>
                     {editId === i.id ? (
                       <ItemEditor item={i} onSave={n => { patch(i.id, n); setEditId(null); }} onCancel={() => setEditId(null)} />
                     ) : (
@@ -179,7 +179,7 @@ function RoadmapCard() {
 export default function AdminRoadmap() {
   return (
     <>
-      <AdminPageHeader title="ROADMAP" sub="What is shipped, being built, planned and still just an idea for the CCFL site." />
+      <AdminPageHeader title="ROADMAP" />
       <RoadmapCard />
     </>
   );

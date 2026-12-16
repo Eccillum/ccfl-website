@@ -1,175 +1,195 @@
 (() => {
-'use strict';
-const D = window.WRAPPED_DATA;
-const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const stage = document.getElementById('stage');
-const host = document.getElementById('host');
-
-/* ================= helpers ================= */
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
-const ini = s => String(s).replace(/[^A-Za-z0-9 ]/g, '').trim().split(/\s+/).filter(w => !/^(II|III|IV|Jr)$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?';
-/* team names and logos stand in for Sleeper usernames everywhere */
-const TI = D.teamInfo || {};
-const tkey = h => (D.franchise && D.franchise[h]) || h;
-const tname = h => (TI[tkey(h)] || {}).n || h;
-const HANDLES = Object.keys(TI).concat(Object.keys(D.franchise || {})).sort((a, b) => b.length - a.length);
-const HRE = HANDLES.length ? new RegExp('(?<![A-Za-z0-9])(' + HANDLES.map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![A-Za-z0-9])', 'g') : null;
-const nm = t => HRE ? t.replace(HRE, m => { const n = tname(m); return n === m ? m : esc(n); }).replace(/Colts's/g, "Colts'").replace(/Arkansaw's's/g, "Arkansaw's") : t;
-const av = (n, s) => TI[tkey(n)] ? `<span class="av pimg logo" style="--s:calc(${s || 9}*var(--u))"><img src="logos/${TI[tkey(n)].l}" alt="" onerror="this.remove()"></span>` : `<span class="av" style="--h:${hue(n)};${s ? `--s:calc(${s}*var(--u))` : ''}">${esc(String(n).replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase())}</span>`;
-const d = ms => `style="--d:${ms}ms"`;
-const fmt = n => Number(n).toLocaleString('en-US');
-const cnt = (v, delay = 400, extra = '') => `<span data-count="${v}" data-delay="${delay}" ${extra}>${extra.includes('data-dec') ? Number(v).toFixed(+(/data-dec="(\d)"/.exec(extra) || [0, 0])[1]) : fmt(v)}</span>`;
-
-/* rolling scoreboard digits: final value is the resting state */
-function roll(val, delay = 600) {
-  let i = 0;
-  return String(val).split('').map(ch => {
-    if (/\d/.test(ch)) {
-      const dl = delay + (i++) * 220;
-      return `<span class="rd"><span class="rs" style="--to:-${ch}em;--d:${dl}ms">${[0,1,2,3,4,5,6,7,8,9].map(n => `<b>${n}</b>`).join('')}</span></span>`;
-    }
-    return `<span class="rp">${ch === '-' ? '–' : ch}</span>`;
-  }).join('');
-}
-
-/* ================= palette ================= */
-const CH = [
-  { id: 'draft', n: '01', t: 'The Draft' },
-  { id: 'moves', n: '02', t: 'The Moves' },
-  { id: 'season', n: '03', t: 'The Season' },
-  { id: 'you', n: '04', t: 'Your Year' },
-  { id: 'legacy', n: '05', t: 'Legacy' },
-  { id: 'teams', n: '06', t: 'Every Team' }
-];
-const PAL = {
-  cover:  { bg: '#0a0e13', soft: '#16202b', pop: '#f5b83d', onpop: '#0a0e13', fg: '#f1ece0' },
-  draft:  { bg: '#0c4630', soft: '#15613f', pop: '#f5b83d', onpop: '#0a0e13', fg: '#f1ece0' },
-  moves:  { bg: '#a8381a', soft: '#c9512a', pop: '#ffe3a1', onpop: '#0a0e13', fg: '#fff6e6' },
-  season: { bg: '#10296a', soft: '#1b3f93', pop: '#f5b83d', onpop: '#0a0e13', fg: '#f1ece0' },
-  you:    { bg: '#f5b83d', soft: '#ffd06a', pop: '#0a0e13', onpop: '#f5b83d', fg: '#0a0e13' },
-  legacy: { bg: '#3f0f22', soft: '#5d1a33', pop: '#f5b83d', onpop: '#0a0e13', fg: '#f1ece0' },
-  teams:  { bg: '#131a22', soft: '#1d2833', pop: '#5cc8ff', onpop: '#0a0e13', fg: '#f1ece0' }
-};
-function pal(s) {
-  const c = PAL[s.ch];
-  if (s.tone === 'ink') return { ...c, bg: '#0a0e13', soft: '#16202b', fg: '#f1ece0', pop: s.ch === 'you' ? '#f5b83d' : c.pop, onpop: '#0a0e13' };
-  if (s.tone === 'bone') return { ...c, bg: '#f1ece0', soft: '#e0d9c6', fg: '#0a0e13', pop: s.ch === 'you' ? '#a8381a' : c.bg, onpop: '#f1ece0' };
-  return c;
-}
-
-/* ================= decor ================= */
-const orbs = '<i class="orb" style="--x:-18%;--y:58%;--s:calc(70*var(--u))"></i><i class="orb" style="--x:62%;--y:-10%;--s:calc(48*var(--u));animation-delay:-3s"></i>';
-const BG = {
-  lines: () => '<div class="lines"></div>' + orbs,
-  field: () => '<div class="bg-field"></div><div class="bg-yard">50</div>',
-  stripes: () => '<div class="bg-stripes"></div>' + orbs,
-  dots: () => '<div class="bg-dots"></div><i class="orb" style="--x:55%;--y:62%;--s:calc(60*var(--u))"></i>',
-  rays: () => '<div class="bg-rays"></div>',
-  rings: () => '<div class="bg-rings"></div>',
-  glyph: n => `<div class="bg-glyph">${n}</div><div class="lines"></div>`,
-  chevrons: () => '<div class="bg-chev"></div>',
-  grid: () => '<div class="bg-grid"></div><i class="orb" style="--x:-20%;--y:-6%;--s:calc(60*var(--u))"></i>',
-  lights: () => '<div class="bg-lights"><i></i><i></i><i></i></div>'
-};
-const BACK = {
-  draft: ['field', 'rays', 'glyph', 'dots', 'chevrons', 'rings'],
-  moves: ['stripes', 'chevrons', 'dots', 'glyph', 'rays', 'grid'],
-  season: ['lights', 'grid', 'rings', 'stripes', 'glyph', 'dots', 'rays'],
-  you: ['dots', 'rays', 'rings', 'glyph', 'stripes', 'chevrons'],
-  legacy: ['rays', 'glyph', 'lights', 'rings', 'dots', 'chevrons', 'stripes'],
-  teams: ['grid', 'dots', 'rings', 'rays']
-};
-function decor(s) {
-  let h = '<div class="decor">';
-  if (s.deco === 'ticker' || s.deco === 'cover') {
-    const t = (s.ticker || 'CCFL') + ' · ';
-    for (let i = 0; i < 4; i++) h += `<div class="tick" style="--y:${4 + i * 26}%;--dur:${46 + i * 9}s;--ad:${i % 2 ? 'reverse' : 'normal'}">${t.repeat(10)}</div>`;
-  } else {
-    /* every slide gets its own backdrop, rotating through a set of patterns so neighbours never match */
-    const k = S.indexOf(s), n = String(k + 1).padStart(2, '0');
-    const set = BACK[s.ch] || BACK.teams;
-    const v = set[k % set.length];
-    h += BG[v](n);
+  "use strict";
+  const D = window.WRAPPED_DATA;
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const stage = document.getElementById("stage");
+  const host = document.getElementById("host");
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const hue = (s) => {
+    let h = 0;
+    for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360;
+    return h;
+  };
+  const ini = (s) => String(s).replace(/[^A-Za-z0-9 ]/g, "").trim().split(/\s+/).filter((w) => !/^(II|III|IV|Jr)$/i.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+  const TI = D.teamInfo || {};
+  const tkey = (h) => D.franchise && D.franchise[h] || h;
+  const tname = (h) => (TI[tkey(h)] || {}).n || h;
+  const HANDLES = Object.keys(TI).concat(Object.keys(D.franchise || {})).sort((a, b) => b.length - a.length);
+  const HRE = HANDLES.length ? new RegExp("(?<![A-Za-z0-9])(" + HANDLES.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![A-Za-z0-9])", "g") : null;
+  const nm = (t) => HRE ? t.replace(HRE, (m) => {
+    const n = tname(m);
+    return n === m ? m : esc(n);
+  }).replace(/Colts's/g, "Colts'").replace(/Arkansaw's's/g, "Arkansaw's") : t;
+  const av = (n, s) => TI[tkey(n)] ? `<span class="av pimg logo" style="--s:calc(${s || 9}*var(--u))"><img src="logos/${TI[tkey(n)].l}" alt="" onerror="this.remove()"></span>` : `<span class="av" style="--h:${hue(n)};${s ? `--s:calc(${s}*var(--u))` : ""}">${esc(String(n).replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase())}</span>`;
+  const d = (ms) => `style="--d:${ms}ms"`;
+  const fmt = (n) => Number(n).toLocaleString("en-US");
+  const cnt = (v, delay = 400, extra = "") => `<span data-count="${v}" data-delay="${delay}" ${extra}>${extra.includes("data-dec") ? Number(v).toFixed(+(/data-dec="(\d)"/.exec(extra) || [0, 0])[1]) : fmt(v)}</span>`;
+  function roll(val, delay = 600) {
+    let i = 0;
+    return String(val).split("").map((ch) => {
+      if (/\d/.test(ch)) {
+        const dl = delay + i++ * 220;
+        return `<span class="rd"><span class="rs" style="--to:-${ch}em;--d:${dl}ms">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<b>${n}</b>`).join("")}</span></span>`;
+      }
+      return `<span class="rp">${ch === "-" ? "–" : ch}</span>`;
+    }).join("");
   }
-  if (s.deco === 'ticker') h += '<svg class="post-deco" viewBox="0 0 120 150" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M20 10v50c0 14 10 24 40 24s40-10 40-24V10M60 84v62M30 146h60"/></svg>';
-  return h + '</div>';
-}
-
-/* ================= slide factories ================= */
-const chapter = (id, line) => {
-  const c = CH.find(x => x.id === id);
-  return { ch: id, tone: 'chap', deco: 'ticker', ticker: c.t, chapter: true, real: true, html: () => `
+  const CH = [
+    { id: "draft", n: "01", t: "The Draft" },
+    { id: "moves", n: "02", t: "The Moves" },
+    { id: "season", n: "03", t: "The Season" },
+    { id: "you", n: "04", t: "Your Year" },
+    { id: "legacy", n: "05", t: "Legacy" },
+    { id: "teams", n: "06", t: "Every Team" }
+  ];
+  const PAL = {
+    cover: { bg: "#0a0e13", soft: "#16202b", pop: "#f5b83d", onpop: "#0a0e13", fg: "#f1ece0" },
+    draft: { bg: "#0c4630", soft: "#15613f", pop: "#f5b83d", onpop: "#0a0e13", fg: "#f1ece0" },
+    moves: { bg: "#a8381a", soft: "#c9512a", pop: "#ffe3a1", onpop: "#0a0e13", fg: "#fff6e6" },
+    season: { bg: "#10296a", soft: "#1b3f93", pop: "#f5b83d", onpop: "#0a0e13", fg: "#f1ece0" },
+    you: { bg: "#f5b83d", soft: "#ffd06a", pop: "#0a0e13", onpop: "#f5b83d", fg: "#0a0e13" },
+    legacy: { bg: "#3f0f22", soft: "#5d1a33", pop: "#f5b83d", onpop: "#0a0e13", fg: "#f1ece0" },
+    teams: { bg: "#131a22", soft: "#1d2833", pop: "#5cc8ff", onpop: "#0a0e13", fg: "#f1ece0" }
+  };
+  function pal(s) {
+    const c = PAL[s.ch];
+    if (s.tone === "ink") return { ...c, bg: "#0a0e13", soft: "#16202b", fg: "#f1ece0", pop: s.ch === "you" ? "#f5b83d" : c.pop, onpop: "#0a0e13" };
+    if (s.tone === "bone") return { ...c, bg: "#f1ece0", soft: "#e0d9c6", fg: "#0a0e13", pop: s.ch === "you" ? "#a8381a" : c.bg, onpop: "#f1ece0" };
+    return c;
+  }
+  const orbs = '<i class="orb" style="--x:-18%;--y:58%;--s:calc(70*var(--u))"></i><i class="orb" style="--x:62%;--y:-10%;--s:calc(48*var(--u));animation-delay:-3s"></i>';
+  const BG = {
+    lines: () => '<div class="lines"></div>' + orbs,
+    field: () => '<div class="bg-field"></div><div class="bg-yard">50</div>',
+    stripes: () => '<div class="bg-stripes"></div>' + orbs,
+    rays: () => '<div class="bg-rays"></div>',
+    rings: () => '<div class="bg-rings"></div>',
+    glyph: (n) => `<div class="bg-glyph">${n}</div><div class="lines"></div>`,
+    chevrons: () => '<div class="bg-chev"></div>',
+    grid: () => '<div class="bg-grid"></div><i class="orb" style="--x:-20%;--y:-6%;--s:calc(60*var(--u))"></i>',
+    lights: () => '<div class="bg-lights"><i></i><i></i><i></i></div>'
+  };
+  const BACK = {
+    draft: ["field", "rays", "glyph", "chevrons", "rings"],
+    moves: ["stripes", "chevrons", "glyph", "rays", "grid"],
+    season: ["lights", "grid", "rings", "stripes", "glyph", "rays"],
+    you: ["rays", "rings", "glyph", "stripes", "chevrons"],
+    legacy: ["rays", "glyph", "lights", "rings", "chevrons", "stripes"],
+    teams: ["grid", "rings", "rays"]
+  };
+  function decor(s) {
+    let h = '<div class="decor">';
+    if (s.deco === "ticker" || s.deco === "cover") {
+      const t = (s.ticker || "CCFL") + " · ";
+      for (let i = 0; i < 4; i++) h += `<div class="tick" style="--y:${4 + i * 26}%;--dur:${46 + i * 9}s;--ad:${i % 2 ? "reverse" : "normal"}">${t.repeat(10)}</div>`;
+    } else {
+      const k = S.indexOf(s), n = String(k + 1).padStart(2, "0");
+      const set = BACK[s.ch] || BACK.teams;
+      const v = set[k % set.length];
+      h += BG[v](n);
+    }
+    if (s.deco === "ticker") h += '<svg class="post-deco" viewBox="0 0 120 150" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M20 10v50c0 14 10 24 40 24s40-10 40-24V10M60 84v62M30 146h60"/></svg>';
+    return h + "</div>";
+  }
+  const chapter = (id, line) => {
+    const c = CH.find((x) => x.id === id);
+    return { ch: id, tone: "chap", deco: "ticker", ticker: c.t, chapter: true, real: true, html: () => `
     <div class="body">
       <div class="kick rise" ${d(100)}>Chapter ${c.n}</div>
       <h2 class="mega rise" ${d(250)}>${c.t}</h2>
       <div class="yr rise" ${d(550)}>${D.season}</div>
       <p class="sub rise" ${d(800)}>${line}</p>
     </div>` };
-};
-const mu = (wk, w, ws, l, ls, pill, delay, dir = 'fromL') => `
-  <div class="mu ${dir}" ${d(delay)}>
+  };
+  const mu = (wk, w, ws, l, ls, pill, delay, dir2 = "fromL") => `
+  <div class="mu ${dir2}" ${d(delay)}>
     <div class="muw"><span class="wk">Wk ${wk}</span>${av(w, 7)}<b>${esc(w)}</b><em>${ws}</em></div>
     <div class="mul">${av(l, 6)}<b>${esc(l)}</b><em>${ls}</em></div>
     <span class="pill">${pill}</span>
   </div>`;
-const award = (tag, name, note, delay, bad) => `<div class="award ${bad ? 'bad' : ''} rise" ${d(delay)}>${av(name, 11)}<div><small>${tag}</small><b>${esc(name)}</b><em>${note}</em></div></div>`;
-const pimg = id => `https://sleepercdn.com/content/nfl/players/thumb/${id}.jpg`;
-const pav = (p, s) => p.id ? `<span class="av pimg" style="--h:${hue(p.n)};--s:calc(${s}*var(--u))"><img src="${pimg(p.id)}" alt="" onerror="this.remove()">${esc(ini(p.n))}</span>` : av(p.n, s);
-const pcard = (tag, p, sub, delay = 200) => `
-  <div class="pc popin" ${d(delay)}><i>#${p.pick}</i>${p.id ? `<img class="phead" src="${pimg(p.id)}" alt="${esc(p.n)}" onerror="this.remove()">` : ''}<b>${ini(p.n)}</b></div>
+  const award = (tag, name, note, delay, bad) => `<div class="award ${bad ? "bad" : ""} rise" ${d(delay)}>${av(name, 11)}<div><small>${tag}</small><b>${esc(name)}</b><em>${note}</em></div></div>`;
+  const pimg = (id) => `https://sleepercdn.com/content/nfl/players/thumb/${id}.jpg`;
+  const pav = (p, s) => p.id ? `<span class="av pimg" style="--h:${hue(p.n)};--s:calc(${s}*var(--u))"><img src="${pimg(p.id)}" alt="" onerror="this.remove()">${esc(ini(p.n))}</span>` : av(p.n, s);
+  const pcard = (tag, p, sub, delay = 200) => `
+  <div class="pc popin" ${d(delay)}><i>#${p.pick}</i>${p.id ? `<img class="phead" src="${pimg(p.id)}" alt="${esc(p.n)}" onerror="this.remove()">` : ""}<b>${ini(p.n)}</b></div>
   <div class="ptag popin" ${d(delay + 250)}>${tag}</div>
   <div class="pname"><h2 class="hl rise" ${d(delay + 400)}>${esc(p.n)}</h2><p class="sub rise" style="--d:${delay + 600}ms;margin:calc(2*var(--u)) auto 0">${sub}</p></div>`;
-
-/* ================= Elo chart ================= */
-function eloChart() {
-  const E = D.elo, W = 520, H = 300, L = 8, T = 14, R = 112, B = 26, n = E.series[0].v.length;
-  const x = i => L + (W - L - R) * i / (n - 1), y = v => T + (H - T - B) * (1 - (v - E.min) / (E.max - E.min));
-  let g = '';
-  for (let v = E.min; v <= E.max; v += 50) g += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axl" x="${L + 2}" y="${y(v) - 4}">${v}</text>`;
-  for (let i = 0; i < n; i += 3) g += `<text class="axl" x="${x(i)}" y="${H - 6}" text-anchor="middle">${i === 0 ? 'Start' : 'Wk ' + i}</text>`;
-  const ends = E.series.map(s => ({ s, y: y(s.v[n - 1]) })).sort((a, b) => a.y - b.y);
-  for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
-  let p = '', lb = '';
-  E.series.forEach((s, k) => {
-    const dd = s.v.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
-    p += `<path class="ln" pathLength="1" d="${dd}" stroke="${s.c}" style="--d:${500 + k * 260}ms"/>`;
-  });
-  ends.forEach((e, k) => {
-    lb += `<g class="endlab" style="--d:${2600 + k * 120}ms"><path d="M${W - R} ${y(e.s.v[n - 1])}L${W - R + 5} ${e.y}" stroke="${e.s.c}" stroke-width="1.5" fill="none"/><circle cx="${W - R}" cy="${y(e.s.v[n - 1])}" r="4" fill="${e.s.c}"/><text x="${W - R + 8}" y="${e.y + 4}" style="font-weight:600">${esc(e.s.h.slice(0, 11))}</text><text x="${W - 4}" y="${e.y + 4}" text-anchor="end" class="axl">${e.s.v[n - 1]}</text></g>`;
-  });
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Elo rating by week for five teams">${g}${p}${lb}</svg>`;
-}
-
-/* ================= confetti ================= */
-function confetti(canvas) {
-  const ctx = canvas.getContext('2d'); let alive = true, raf = 0;
-  const fit = () => { canvas.width = canvas.clientWidth * devicePixelRatio; canvas.height = canvas.clientHeight * devicePixelRatio; };
-  fit();
-  const cols = ['#f5b83d', '#ff6b3d', '#5cc8ff', '#5ee59a', '#f1ece0', '#d7c6ff'];
-  const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * canvas.width, y: -Math.random() * canvas.height * .8, w: (6 + Math.random() * 8) * devicePixelRatio, h: (10 + Math.random() * 10) * devicePixelRatio, vy: (2 + Math.random() * 3.4) * devicePixelRatio, vx: (Math.random() - .5) * 2.2 * devicePixelRatio, r: Math.random() * 6.28, vr: (Math.random() - .5) * .3, c: cols[(Math.random() * cols.length) | 0] }));
-  const step = () => {
-    if (!alive) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ps.forEach(p => { p.x += p.vx + Math.sin(p.y / 60) * .6; p.y += p.vy; p.r += p.vr; if (p.y > canvas.height + 20) { p.y = -20; p.x = Math.random() * canvas.width; } ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
-    raf = requestAnimationFrame(step);
-  };
-  if (reduce) { ps.forEach(p => { p.y = Math.random() * canvas.height; }); alive = false; ctx.clearRect(0, 0, 1, 1); ps.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); }); }
-  else step();
-  return () => { alive = false; cancelAnimationFrame(raf); };
-}
-
-/* ================= slides ================= */
-const S = [];
-const add = (o) => S.push(o);
-const M = D.moves, SS = D.season_s, Lg = D.legacy;
-const asked = (new URLSearchParams(location.search).get('team') || '').toLowerCase();
-const viewer = Object.keys(D.youBy).find(k => k.toLowerCase() === asked) || D.viewer;
-const Y = D.youBy[viewer];
-const ELO_LO = Math.min(...Lg.elo.map(x => x[1])) - 40, ELO_HI = Math.max(...Lg.elo.map(x => x[1])) + 15;
-
-/* ---- cover ---- */
-add({ ch: 'cover', tone: 'ink', deco: 'cover', ticker: 'CCFL WRAPPED', real: true, cover: true, html: () => `
+  function eloChart() {
+    const E = D.elo, W = 520, H2 = 300, L = 8, T = 14, R = 112, B = 26, n = E.series[0].v.length;
+    const x = (i) => L + (W - L - R) * i / (n - 1), y = (v) => T + (H2 - T - B) * (1 - (v - E.min) / (E.max - E.min));
+    let g = "";
+    for (let v = E.min; v <= E.max; v += 50) g += `<line class="gl" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="axl" x="${L + 2}" y="${y(v) - 4}">${v}</text>`;
+    for (let i = 0; i < n; i += 3) g += `<text class="axl" x="${x(i)}" y="${H2 - 6}" text-anchor="middle">${i === 0 ? "Start" : "Wk " + i}</text>`;
+    const ends = E.series.map((s) => ({ s, y: y(s.v[n - 1]) })).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 15) ends[i].y = ends[i - 1].y + 15;
+    let p = "", lb = "";
+    E.series.forEach((s, k) => {
+      const dd = s.v.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+      p += `<path class="ln" pathLength="1" d="${dd}" stroke="${s.c}" style="--d:${500 + k * 260}ms"/>`;
+    });
+    ends.forEach((e, k) => {
+      lb += `<g class="endlab" style="--d:${2600 + k * 120}ms"><path d="M${W - R} ${y(e.s.v[n - 1])}L${W - R + 5} ${e.y}" stroke="${e.s.c}" stroke-width="1.5" fill="none"/><circle cx="${W - R}" cy="${y(e.s.v[n - 1])}" r="4" fill="${e.s.c}"/><text x="${W - R + 8}" y="${e.y + 4}" style="font-weight:600">${esc(e.s.h.slice(0, 11))}</text><text x="${W - 4}" y="${e.y + 4}" text-anchor="end" class="axl">${e.s.v[n - 1]}</text></g>`;
+    });
+    return `<svg class="chart" viewBox="0 0 ${W} ${H2}" role="img" aria-label="Elo rating by week for five teams">${g}${p}${lb}</svg>`;
+  }
+  function confetti(canvas) {
+    const ctx = canvas.getContext("2d");
+    let alive = true, raf = 0;
+    const fit = () => {
+      canvas.width = canvas.clientWidth * devicePixelRatio;
+      canvas.height = canvas.clientHeight * devicePixelRatio;
+    };
+    fit();
+    const cols = ["#f5b83d", "#ff6b3d", "#5cc8ff", "#5ee59a", "#f1ece0", "#d7c6ff"];
+    const ps = Array.from({ length: 140 }, () => ({ x: Math.random() * canvas.width, y: -Math.random() * canvas.height * 0.8, w: (6 + Math.random() * 8) * devicePixelRatio, h: (10 + Math.random() * 10) * devicePixelRatio, vy: (2 + Math.random() * 3.4) * devicePixelRatio, vx: (Math.random() - 0.5) * 2.2 * devicePixelRatio, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.3, c: cols[Math.random() * cols.length | 0] }));
+    const step = () => {
+      if (!alive) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ps.forEach((p) => {
+        p.x += p.vx + Math.sin(p.y / 60) * 0.6;
+        p.y += p.vy;
+        p.r += p.vr;
+        if (p.y > canvas.height + 20) {
+          p.y = -20;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      raf = requestAnimationFrame(step);
+    };
+    if (reduce) {
+      ps.forEach((p) => {
+        p.y = Math.random() * canvas.height;
+      });
+      alive = false;
+      ctx.clearRect(0, 0, 1, 1);
+      ps.forEach((p) => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.r);
+        ctx.fillStyle = p.c;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+    } else step();
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+    };
+  }
+  const S = [];
+  const add = (o) => S.push(o);
+  const M = D.moves, SS = D.season_s, Lg = D.legacy;
+  const asked = (new URLSearchParams(location.search).get("team") || "").toLowerCase();
+  const viewer = Object.keys(D.youBy).find((k) => k.toLowerCase() === asked) || D.viewer;
+  const Y = D.youBy[viewer];
+  const ELO_LO = Math.min(...Lg.elo.map((x) => x[1])) - 40, ELO_HI = Math.max(...Lg.elo.map((x) => x[1])) + 15;
+  add({ ch: "cover", tone: "ink", deco: "cover", ticker: "CCFL WRAPPED", real: true, cover: true, html: () => `
   <div class="body center" style="gap:calc(5*var(--u))">
     <div class="kick rise" ${d(100)}>League year ${D.season}</div>
     <h1 class="mega rise" style="--d:${250}ms;font-size:calc(30*var(--u))">CCFL<br><span>Wrapped</span></h1>
@@ -177,17 +197,15 @@ add({ ch: 'cover', tone: 'ink', deco: 'cover', ticker: 'CCFL WRAPPED', real: tru
     <p class="sub rise" style="--d:${800}ms;text-align:center">Twelve teams. One season. Every receipt.</p>
     <p class="hint rise" ${d(1200)}>Tap the right edge or press → to begin</p>
   </div>` });
-
-/* ---- 01 The Draft ---- */
-add(chapter('draft', `${D.draft.players} picks. Twelve war rooms. Let the grading begin.`));
-add({ ch: 'draft', tone: 'chap', real: true, html: () => `
+  add(chapter("draft", `${D.draft.players} picks, twelve teams.`));
+  add({ ch: "draft", tone: "chap", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>League draft ${D.season}</div>
     <h2 class="hl rise" ${d(250)}>The season started on the clock.</h2>
     <div class="bigrow rise" ${d(600)}><span class="big">${cnt(D.draft.players, 700)}</span><span class="biglab">players<br>came off<br>the board</span></div>
-    <p class="sub rise" ${d(1100)}>Now to see who read the room.</p>
+    <p class="sub rise" ${d(1100)}></p>
   </div>` });
-add({ ch: 'draft', tone: 'ink', real: true, hold: 9000, html: () => `
+  add({ ch: "draft", tone: "ink", real: true, hold: 9e3, html: () => `
   <div class="body">
     <h2 class="hl s rise" ${d(100)}>Who got the most out of their picks?</h2>
     <div class="duel">
@@ -195,112 +213,127 @@ add({ ch: 'draft', tone: 'ink', real: true, hold: 9000, html: () => `
       <div class="dcol dn rise" ${d(700)}><div class="gauge"><i class="arrow" style="--d:1200ms">▼</i></div>${av(D.draft.buster.h, 22)}<small>Worst draft</small><b>${esc(D.draft.buster.h)}</b><em>${D.draft.buster.note}</em></div>
     </div>
   </div>` });
-add({ ch: 'draft', tone: 'bone', real: true, html: () => `
+  add({ ch: "draft", tone: "bone", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>The class at the top</div>
     <h2 class="hl s rise" ${d(200)}>Five picks who set the pace</h2>
     <div class="rows">${D.draft.top5.map((p, i) => `
-      <div class="row ${i % 2 ? 'fromR' : 'fromL'}" ${d(500 + i * 170)}>
+      <div class="row ${i % 2 ? "fromR" : "fromL"}" ${d(500 + i * 170)}>
         <span class="num">${i + 1}</span>${pav(p, 9)}
         <div class="txt"><div class="nm">${esc(p.n)}</div><div class="meta">Pick ${p.pick} · ${esc(p.h)} · ${p.pts} pts</div></div>
         <span class="val">#${p.pick}</span>
-      </div>`).join('')}</div>
+      </div>`).join("")}</div>
   </div>` });
-add({ ch: 'draft', tone: 'ink', real: true, html: () => `<div class="body center" style="gap:calc(3*var(--u))">${pcard('Best pick', D.draft.best, `Selected with pick ${D.draft.best.pick} by ${esc(D.draft.best.h)} · ${D.draft.best.pts} pts`)}</div>` });
-add({ ch: 'draft', tone: 'chap', real: true, html: () => `
-  <div class="body center" style="gap:calc(3*var(--u))">${pcard('Steal of the draft', D.draft.steal, `Taken with pick ${D.draft.steal.pick} by ${esc(D.draft.steal.h)} · ${D.draft.steal.pts} pts`, 150)}
+  add({ ch: "draft", tone: "ink", real: true, html: () => `<div class="body center" style="gap:calc(3*var(--u))">${pcard("Best pick", D.draft.best, `Selected with pick ${D.draft.best.pick} by ${esc(D.draft.best.h)} · ${D.draft.best.pts} pts`)}</div>` });
+  add({ ch: "draft", tone: "chap", real: true, html: () => `
+  <div class="body center" style="gap:calc(3*var(--u))">${pcard("Steal of the draft", D.draft.steal, `Taken with pick ${D.draft.steal.pick} by ${esc(D.draft.steal.h)} · ${D.draft.steal.pts} pts`, 150)}
     <div  class="rise" style="--d:${1200}ms;width:100%"><div class="track"><span class="mk" style="--at:${(D.draft.steal.pick / D.draft.players * 100).toFixed(1)}%">${D.draft.steal.pick}</span></div>
     <div class="tl"><span>Pick 1</span><span>Pick ${D.draft.players}</span></div></div>
   </div>` });
-add({ ch: 'draft', tone: 'ink', real: true, html: () => `<div class="body center" style="gap:calc(3*var(--u))">${pcard('Worst pick', D.draft.worst, `Selected with pick ${D.draft.worst.pick} by ${esc(D.draft.worst.h)} · ${D.draft.worst.pts} pts`)}</div>` });
-
-/* ---- 02 The Moves ---- */
-add(chapter('moves', 'Every add, drop and trade. The wire keeps receipts.'));
-add({ ch: 'moves', tone: 'chap', real: true, html: () => `
+  add({ ch: "draft", tone: "ink", real: true, html: () => `<div class="body center" style="gap:calc(3*var(--u))">${pcard("Worst pick", D.draft.worst, `Selected with pick ${D.draft.worst.pick} by ${esc(D.draft.worst.h)} · ${D.draft.worst.pts} pts`)}</div>` });
+  add(chapter("moves", "Every add, drop and trade."));
+  add({ ch: "moves", tone: "chap", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>Across the season</div>
-    <h2 class="hl rise" ${d(250)}>The wire never slept.</h2>
+    <h2 class="hl rise" ${d(250)}>The waiver wire.</h2>
     <div class="bigrow rise" ${d(600)}><span class="big" style="font-size:calc(36*var(--u))">${cnt(M.transactions, 700)}</span><span class="biglab">moves<br>logged</span></div>
     <p class="sub rise" ${d(1100)}>Adds, drops and trades, all in one ledger.</p>
   </div>` });
-const tally = (n, start) => {
-  let h = '', k = 0;
-  for (let g = 0; g < Math.ceil(n / 5); g++) {
-    const c = Math.min(5, n - g * 5); h += '<span class="tg">';
-    for (let i = 0; i < c; i++) h += `<i class="${i === 4 ? 'x' : ''}" style="--d:${start + (k++) * 55}ms"></i>`;
-    h += '</span>';
-  }
-  return h;
-};
-add({ ch: 'moves', tone: 'ink', real: true, hold: 10000, html: () => `
+  const tally = (n, start) => {
+    let h = "", k = 0;
+    for (let g = 0; g < Math.ceil(n / 5); g++) {
+      const c = Math.min(5, n - g * 5);
+      h += '<span class="tg">';
+      for (let i = 0; i < c; i++) h += `<i class="${i === 4 ? "x" : ""}" style="--d:${start + k++ * 55}ms"></i>`;
+      h += "</span>";
+    }
+    return h;
+  };
+  add({ ch: "moves", tone: "ink", real: true, hold: 1e4, html: () => `
   <div class="body">
     <h2 class="hl s rise" ${d(100)}>Two very different waiver habits</h2>
     ${M.receipts.map((r, k) => `
     <div class="tl2 rise" ${d(400 + k * 300)}>
-      <div class="tlh">${av(r.h, 11)}<div><small>${k ? 'Fewest claims' : 'Most claims'}</small><b>${esc(r.h)}</b></div><strong>${cnt(r.claims, 700 + k * 600)}</strong></div>
+      <div class="tlh">${av(r.h, 11)}<div><small>${k ? "Fewest claims" : "Most claims"}</small><b>${esc(r.h)}</b></div><strong>${cnt(r.claims, 700 + k * 600)}</strong></div>
       <div class="tally">${tally(r.claims, 900 + k * 1400)}</div>
-      <div class="meta">${r.lines.slice(0, 3).map(l => l[0]).join(', ')}${r.more ? ` and ${r.more + r.lines.length - 3} more` : ''}</div>
-    </div>`).join('')}
+      <div class="meta">${r.lines.slice(0, 3).map((l) => l[0]).join(", ")}${r.more ? ` and ${r.more + r.lines.length - 3} more` : ""}</div>
+    </div>`).join("")}
   </div>` });
-add({ ch: 'moves', tone: 'bone', real: true, html: () => {
-  const top = Math.max(...M.pickups.map(p => p.pts));
-  const rows = [...M.pickups].sort((a, b) => b.pts - a.pts);
-  return `<div class="body">
+  add({ ch: "moves", tone: "bone", real: true, html: () => {
+    const top = Math.max(...M.pickups.map((p) => p.pts));
+    const rows = [...M.pickups].sort((a, b) => b.pts - a.pts);
+    return `<div class="body">
     <div class="kick rise" ${d(100)}>Best free-agent pickups</div>
     <h2 class="hl s rise" ${d(200)}>Points scored after the add</h2>
     <div class="rows" style="gap:calc(3.2*var(--u))">${rows.map((p, i) => `
       <div class="prow rise" ${d(450 + i * 150)}>
-        <div class="top2">${pav(p, 7)}<div class="txt"><div class="nm">${esc(p.n)}</div><div class="meta">${esc(p.h)} · Week ${p.wk}${p.cost ? ' · ' + p.cost : ''}</div></div><span class="val">${cnt(p.pts, 700 + i * 150)} pts</span></div>
+        <div class="top2">${pav(p, 7)}<div class="txt"><div class="nm">${esc(p.n)}</div><div class="meta">${esc(p.h)} · Week ${p.wk}${p.cost ? " · " + p.cost : ""}</div></div><span class="val">${cnt(p.pts, 700 + i * 150)} pts</span></div>
         <div class="bar" style="--w:${(p.pts / top * 100).toFixed(1)}%;--d:${700 + i * 150}ms"></div>
-      </div>`).join('')}</div>
-  </div>`; } });
-add({ ch: 'moves', tone: 'chap', real: true, html: () => `
+      </div>`).join("")}</div>
+  </div>`;
+  } });
+  add({ ch: "moves", tone: "chap", real: true, html: () => `
   <div class="body center">
     <div class="kick rise" ${d(100)}>Most-added player</div>
     <div class="addbtn"><div class="plus" ${d(300)}>+</div></div>
-    ${M.mostAdded.id ? `<div class="rise" ${d(500)}>${pav(M.mostAdded, 18)}</div>` : ''}
+    ${M.mostAdded.id ? `<div class="rise" ${d(500)}>${pav(M.mostAdded, 18)}</div>` : ""}
     <h2 class="hl rise" ${d(700)}>${esc(M.mostAdded.n)}</h2>
-    <p class="sub rise" style="--d:${900}ms;text-align:center">The league kept pressing Add. ${M.mostAdded.adds} times, to be exact.</p>
-    <div class="pulses">${Array.from({ length: M.mostAdded.adds }, (_, i) => `<i ${d(1300 + i * 350)}>${i + 1}</i>`).join('')}</div>
+    <p class="sub rise" style="--d:${900}ms;text-align:center">Added ${M.mostAdded.adds} times.</p>
+    <div class="pulses">${Array.from({ length: M.mostAdded.adds }, (_, i) => `<i ${d(1300 + i * 350)}>${i + 1}</i>`).join("")}</div>
   </div>` });
-add({ ch: 'moves', tone: 'ink', real: true, html: () => {
-  const f = M.trades / M.transactions, c = 2 * Math.PI * 45;
-  return `<div class="body center" style="gap:calc(5*var(--u))">
-    <h2 class="hl rise" ${d(100)}>${M.trades <= 10 ? 'Only ' : ''}${M.trades} trades.</h2>
+  add({ ch: "moves", tone: "ink", real: true, html: () => {
+    const f = M.trades / M.transactions, c = 2 * Math.PI * 45;
+    return `<div class="body center" style="gap:calc(5*var(--u))">
+    <h2 class="hl rise" ${d(100)}>${M.trades <= 10 ? "Only " : ""}${M.trades} trades.</h2>
     <div class="donut rise" ${d(300)}><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="45" stroke="color-mix(in srgb,#f1ece0 16%,transparent)"/><circle cx="60" cy="60" r="45" stroke="var(--pop)" stroke-linecap="round" pathLength="1" stroke-dasharray="${f.toFixed(4)} 1" style="animation:growx 1.6s ease-out .8s both;transform-origin:center"/></svg>
       <div class="mid"><div>${cnt(M.trades, 700)}<small>of ${M.transactions} moves</small></div></div></div>
-    <p class="sub rise" style="--d:${1300}ms;text-align:center">That is about ${Math.round(f * 100)}% of the ledger.${f <= 0.05 ? ' Somebody send a DM.' : ''}</p>
-  </div>`; } });
-function routeMap() {
-  const names = D.teams.map(t => t.h);
-  const cx = 180, cy = 170, rx = 128, ry = 110, pos = {};
-  names.forEach((n, i) => { const a = -Math.PI / 2 + i / names.length * Math.PI * 2; pos[n] = [cx + rx * Math.cos(a), cy + ry * Math.sin(a), a]; });
-  const arc = (a, b, bend) => { const [x1, y1] = pos[a], [x2, y2] = pos[b]; const mx = (x1 + x2) / 2 + (cx - (x1 + x2) / 2) * bend, my = (y1 + y2) / 2 + (cy - (y1 + y2) / 2) * bend; return `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`; };
-  const seen = {}, bends = [.55, 1.05, .8, 1.3];
-  const routes = M.flyer.routes.map(([a, b]) => { const k = [a, b].sort().join('|'); seen[k] = (seen[k] || 0); const bend = bends[seen[k]++ % bends.length] - (names.indexOf(b) % 3) * .04; return [a, b, bend]; });
-  let s = '';
-  routes.forEach(([a, b, bend], i) => { s += `<path class="ln" pathLength="1" d="${arc(a, b, bend)}" stroke="#ffe3a1" style="--d:${900 + i * 900}ms;stroke-width:3"/>`; });
-  names.forEach(n => {
-    const [x, y, a] = pos[n], me = n === M.homebody.h, hot = n === M.flyer.h, left = Math.cos(a) < -.3, mid = Math.abs(Math.cos(a)) <= .3;
-    s += `<g class="${me ? 'endlab' : ''}" style="--d:300ms"><circle cx="${x}" cy="${y}" r="${hot ? 8 : 6}" fill="${hot ? '#ffe3a1' : me ? 'none' : '#fff6e6'}" ${me ? 'stroke="#ffe3a1" stroke-width="2" stroke-dasharray="3 3"' : ''}/>
-      <text x="${x + (mid ? 0 : left ? -12 : 12)}" y="${y + (mid ? (Math.sin(a) < 0 ? -12 : 20) : 4)}" text-anchor="${mid ? 'middle' : left ? 'end' : 'start'}" style="font-size:10px;font-weight:${hot || me ? 600 : 500};opacity:${hot || me ? 1 : .8}">${n.slice(0, 12)}</text></g>`;
-  });
-  return `<svg class="chart" viewBox="0 0 360 340" role="img" aria-label="Trade routes for ${esc(M.flyer.h)}, the most active trader. ${esc(M.homebody.h)} traded the least.">${s}</svg>`;
-}
-add({ ch: 'moves', tone: 'chap', real: true, hold: 10000, html: () => `
+    <p class="sub rise" style="--d:${1300}ms;text-align:center">That is about ${Math.round(f * 100)}% of the ledger.${f <= 0.05 ? "" : ""}</p>
+  </div>`;
+  } });
+  function routeMap() {
+    const names = D.teams.map((t) => t.h);
+    const cx = 180, cy = 170, rx = 128, ry = 110, pos = {};
+    names.forEach((n, i) => {
+      const a = -Math.PI / 2 + i / names.length * Math.PI * 2;
+      pos[n] = [cx + rx * Math.cos(a), cy + ry * Math.sin(a), a];
+    });
+    const arc = (a, b, bend) => {
+      const [x1, y1] = pos[a], [x2, y2] = pos[b];
+      const mx = (x1 + x2) / 2 + (cx - (x1 + x2) / 2) * bend, my = (y1 + y2) / 2 + (cy - (y1 + y2) / 2) * bend;
+      return `M${x1.toFixed(1)} ${y1.toFixed(1)}Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+    };
+    const seen = {}, bends = [0.55, 1.05, 0.8, 1.3];
+    const routes = M.flyer.routes.map(([a, b]) => {
+      const k = [a, b].sort().join("|");
+      seen[k] = seen[k] || 0;
+      const bend = bends[seen[k]++ % bends.length] - names.indexOf(b) % 3 * 0.04;
+      return [a, b, bend];
+    });
+    let s = "";
+    routes.forEach(([a, b, bend], i) => {
+      s += `<path class="ln" pathLength="1" d="${arc(a, b, bend)}" stroke="#ffe3a1" style="--d:${900 + i * 900}ms;stroke-width:3"/>`;
+    });
+    names.forEach((n) => {
+      const [x, y, a] = pos[n], me = n === M.homebody.h, hot = n === M.flyer.h, left = Math.cos(a) < -0.3, mid = Math.abs(Math.cos(a)) <= 0.3;
+      s += `<g class="${me ? "endlab" : ""}" style="--d:300ms"><circle cx="${x}" cy="${y}" r="${hot ? 8 : 6}" fill="${hot ? "#ffe3a1" : me ? "none" : "#fff6e6"}" ${me ? 'stroke="#ffe3a1" stroke-width="2" stroke-dasharray="3 3"' : ""}/>
+      <text x="${x + (mid ? 0 : left ? -12 : 12)}" y="${y + (mid ? Math.sin(a) < 0 ? -12 : 20 : 4)}" text-anchor="${mid ? "middle" : left ? "end" : "start"}" style="font-size:10px;font-weight:${hot || me ? 600 : 500};opacity:${hot || me ? 1 : 0.8}">${n.slice(0, 12)}</text></g>`;
+    });
+    return `<svg class="chart" viewBox="0 0 360 340" role="img" aria-label="Trade routes for ${esc(M.flyer.h)}, the most active trader. ${esc(M.homebody.h)} traded the least.">${s}</svg>`;
+  }
+  add({ ch: "moves", tone: "chap", real: true, hold: 1e4, html: () => `
   <div class="body" style="gap:calc(3*var(--u))">
     <div class="kick rise" ${d(100)}>Trade routes</div>
     <h2 class="hl s rise" ${d(200)}>One busy trader. One who held tight.</h2>
     <div class="rise" style="--d:400ms;width:78%;align-self:center">${routeMap()}</div>
-    ${award('Most active trader', M.flyer.h, `${M.flyer.trades} trades with ${M.flyer.teams} ${M.flyer.teams === 1 ? 'team' : 'teams'}.`, 3600)}
-    ${award(M.homebody.trades === 0 ? 'Never traded' : 'Fewest trades', M.homebody.h, M.homebody.tied ? `Tied with ${M.homebody.tied} other${M.homebody.tied === 1 ? '' : 's'}.` : 'Nobody else sat out as long.', 3900, true)}
+    ${award("Most active trader", M.flyer.h, `${M.flyer.trades} trades with ${M.flyer.teams} ${M.flyer.teams === 1 ? "team" : "teams"}.`, 3600)}
+    ${award(M.homebody.trades === 0 ? "Never traded" : "Fewest trades", M.homebody.h, M.homebody.tied ? `Tied with ${M.homebody.tied} other${M.homebody.tied === 1 ? "" : "s"}.` : "Nobody else sat out as long.", 3900, true)}
   </div>` });
-const tradeCard = (t, i) => {
-  const aT = t.a.assets.reduce((s, x) => s + x[1], 0), bT = t.b.assets.reduce((s, x) => s + x[1], 0);
-  const win = t.winner === 'a' ? t.a.h : t.b.h, share = (aT / (aT + bT) * 100).toFixed(1);
-  const more = s => (s.assets.length > 3 ? ` · +${s.assets.length - 3} more` : '');
-  const side = s => s.assets.slice(0, 3).map(([n, v], k) => `<div class="ln"><i style="--c:${/\b(1st|2nd|3rd|4th)\b/.test(n) ? '#7a5cd6' : '#2f8f5b'}"></i><span>${esc(n)}</span><span>${fmt(v)}</span></div>`).join('');
-  return `<div class="slot"><div class="tcard" role="button" tabindex="0" data-act="flip" aria-label="Flip trade card ${i + 1}">
+  const tradeCard = (t, i) => {
+    const aT = t.a.assets.reduce((s, x) => s + x[1], 0), bT = t.b.assets.reduce((s, x) => s + x[1], 0);
+    const win = t.winner === "a" ? t.a.h : t.b.h, share = (aT / (aT + bT) * 100).toFixed(1);
+    const more = (s) => s.assets.length > 3 ? ` · +${s.assets.length - 3} more` : "";
+    const side = (s) => s.assets.slice(0, 3).map(([n, v], k) => `<div class="ln"><i style="--c:${/\b(1st|2nd|3rd|4th)\b/.test(n) ? "#7a5cd6" : "#2f8f5b"}"></i><span>${esc(n)}</span><span>${fmt(v)}</span></div>`).join("");
+    return `<div class="slot"><div class="tcard" role="button" tabindex="0" data-act="flip" aria-label="Flip trade card ${i + 1}">
     <div class="tin">
       <div class="face"><div class="fh"><b>${t.kind}</b><span>${t.date}</span></div>
         <div class="swap" style="--ha:${hue(t.a.h)};--hb:${hue(t.b.h)}"><div class="side">${av(t.a.h, 14)}${esc(t.a.h)}</div><div class="ar">⇄</div><div class="side">${av(t.b.h, 14)}${esc(t.b.h)}</div></div>
@@ -312,339 +345,487 @@ const tradeCard = (t, i) => {
         <div class="tug"><i class="ta" style="--a:${(bT / (aT + bT) * 100).toFixed(1)}%"></i><i class="tb"></i></div>
         <div class="verdict">${esc(win)} won by ${fmt(t.edge)} (${t.pct}% edge)</div></div>
     </div></div></div>`;
-};
-add({ ch: 'moves', tone: 'ink', real: true, hold: 16000, html: () => `
+  };
+  add({ ch: "moves", tone: "ink", real: true, hold: 16e3, html: () => `
   <div class="body" style="gap:calc(3*var(--u))">
     <div class="kick rise" ${d(100)}>Trade desk</div>
     <h2 class="hl s rise" ${d(200)}>The big swaps</h2>
     <div class="deckwrap rise" ${d(500)}>
-      <div class="deck">${M.tradeCards.map(tradeCard).join('')}</div>
+      <div class="deck">${M.tradeCards.map(tradeCard).join("")}</div>
       <div class="dots"><button data-act="deck" data-dir="-1" aria-label="Previous trade">‹</button><span>Swipe or press the arrows. Tap a card to flip it.</span><button data-act="deck" data-dir="1" aria-label="Next trade">›</button></div>
     </div>
   </div>` });
-
-/* ---- 03 The Season ---- */
-add(chapter('season', 'Thirteen weeks of drama, and the numbers behind it.'));
-add({ ch: 'season', tone: 'chap', real: true, html: () => `
+  add(chapter("season", "Thirteen weeks of drama, and the numbers behind it."));
+  add({ ch: "season", tone: "chap", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>Games played</div>
-    <h2 class="hl rise" ${d(250)}>Plenty of drama to relive.</h2>
+    <h2 class="hl rise" ${d(250)}>The season on the field.</h2>
     <div class="bigrow rise" ${d(600)}><span class="big">${cnt(SS.games, 700)}</span><span class="biglab">fantasy<br>games</span></div>
-    <p class="sub rise" ${d(1100)}>Let's go back through the ones nobody forgot.</p>
+    <p class="sub rise" ${d(1100)}></p>
   </div>` });
-add({ ch: 'season', tone: 'ink', real: true, html: () => `
+  add({ ch: "season", tone: "ink", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>Nail-biters</div>
     <h2 class="hl s rise" ${d(200)}>Decided by the last stat correction</h2>
-    <div class="mus">${SS.nailbiters.map((g, i) => mu(g.wk, g.w, g.ws, g.l, g.ls, `By ${g.m.toFixed(2)}`, 500 + i * 220, i % 2 ? 'fromR' : 'fromL')).join('')}</div>
+    <div class="mus">${SS.nailbiters.map((g, i) => mu(g.wk, g.w, g.ws, g.l, g.ls, `By ${g.m.toFixed(2)}`, 500 + i * 220, i % 2 ? "fromR" : "fromL")).join("")}</div>
   </div>` });
-add({ ch: 'season', tone: 'bone', real: true, hold: 9000, html: () => { const g = SS.nailbiters[0]; return `
+  add({ ch: "season", tone: "bone", real: true, hold: 9e3, html: () => {
+    const g = SS.nailbiters[0];
+    return `
   <div class="body center">
     <div class="kick rise" ${d(100)}>Closest game of the year</div>
     <div class="sb" aria-label="${g.m.toFixed(2)} points">${roll(g.m.toFixed(2), 500)}</div>
     <div class="ptag rise" style="--d:${2100}ms;background:var(--pop);color:var(--onpop)">points</div>
     <h2 class="hl rise" ${d(2200)}>${esc(g.w)}</h2>
     <p class="sub rise" style="--d:${2400}ms;text-align:center">Beat ${esc(g.l)} in Week ${g.wk}, ${g.ws} to ${g.ls}.</p>
-  </div>`; } });
-add({ ch: 'season', tone: 'chap', real: true, html: () => `
+  </div>`;
+  } });
+  add({ ch: "season", tone: "chap", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>The upsets</div>
-    <h2 class="hl s rise" ${d(200)}>Underdogs who did not read the forecast</h2>
-    <div class="mus">${SS.upsets.map((g, i) => mu(g.wk, g.w, g.ws, g.l, g.ls, `${g.p}% win prob`, 500 + i * 220, i % 2 ? 'fromR' : 'fromL')).join('')}</div>
+    <h2 class="hl s rise" ${d(200)}>The upsets</h2>
+    <div class="mus">${SS.upsets.map((g, i) => mu(g.wk, g.w, g.ws, g.l, g.ls, `${g.p}% win prob`, 500 + i * 220, i % 2 ? "fromR" : "fromL")).join("")}</div>
   </div>` });
-add({ ch: 'season', tone: 'ink', real: true, html: () => { const g = SS.upsets[0]; return `
+  add({ ch: "season", tone: "ink", real: true, html: () => {
+    const g = SS.upsets[0];
+    return `
   <div class="body" style="gap:calc(3.6*var(--u))">
     <div class="kick rise" ${d(100)}>Biggest upset</div>
     <div class="wpl rise" ${d(250)}><span>${cnt(g.p, 500, 'data-suf="%"')}</span><span style="opacity:.55">${100 - g.p}%</span></div>
     <div class="wp rise" ${d(300)}><i style="--w:${g.p}%"></i></div>
     <h2 class="hl rise" ${d(900)}>${esc(g.w)}</h2>
     <p class="sub rise" ${d(1100)}>Had a ${g.p}% chance to beat ${esc(g.l)} in Week ${g.wk}. Won ${g.ws} to ${g.ls}.</p>
-  </div>`; } });
-add({ ch: 'season', tone: 'bone', real: true, html: () => `
+  </div>`;
+  } });
+  add({ ch: "season", tone: "bone", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>Twelve teams, one league</div>
-    <h2 class="hl rise" ${d(250)}>Time to hand out the superlatives.</h2>
+    <h2 class="hl rise" ${d(250)}>Superlatives.</h2>
     <p class="sub rise" ${d(700)}>Best offense, worst defense, and the single biggest night.</p>
   </div>` });
-add({ ch: 'season', tone: 'ink', real: true, html: () => `
+  add({ ch: "season", tone: "ink", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>Superlatives</div>
-    <h2 class="hl s rise" ${d(200)}>These teams left a mark</h2>
+    <h2 class="hl s rise" ${d(200)}>Season highs and lows</h2>
     <div class="rows">${SS.marks.map((m, i) => `
-      <div class="row ${i % 2 ? 'fromR' : 'fromL'}" ${d(500 + i * 190)}>${av(m.h, 10)}
+      <div class="row ${i % 2 ? "fromR" : "fromL"}" ${d(500 + i * 190)}>${av(m.h, 10)}
         <div class="txt"><div class="nm">${esc(m.h)}</div><div class="meta">${m.t}</div></div>
-        <span class="val">${m.v}</span></div>`).join('')}</div>
+        <span class="val">${m.v}</span></div>`).join("")}</div>
   </div>` });
-const luck = (kind, o, delay) => `
+  const luck = (kind, o, delay) => `
   <div class="body center" style="gap:calc(3.4*var(--u))">
     <div class="ptag popin" ${d(100)}>${kind}</div>
     ${av(o.h, 34)}
-    <h2 class="hl rise" style="--d:500ms;font-size:calc(${o.h.length>10?9:13}*var(--u));max-width:92%;overflow-wrap:anywhere;text-align:center">${esc(o.h)}</h2>
-    <p class="sub rise" style="--d:${700}ms;text-align:center">Played to a record of ${o.real.replace('-', '–')}. On ${esc(o.via)}'s schedule, the record would be:</p>
+    <h2 class="hl rise" style="--d:500ms;font-size:calc(${o.h.length > 10 ? 9 : 13}*var(--u));max-width:92%;overflow-wrap:anywhere;text-align:center">${esc(o.h)}</h2>
+    <p class="sub rise" style="--d:${700}ms;text-align:center">Played to a record of ${o.real.replace("-", "–")}. On ${esc(o.via)}'s schedule, the record would be:</p>
     <div class="sb sm" aria-label="${o.alt}">${roll(o.alt, delay)}</div>
   </div>`;
-add({ ch: 'season', tone: 'chap', real: true, hold: 9000, html: () => luck('Lucky', SS.lucky, 1000) });
-add({ ch: 'season', tone: 'ink', real: true, hold: 9000, html: () => luck('Unlucky', SS.unlucky, 1000) });
-add({ ch: 'season', tone: 'bone', real: true, html: () => `
+  add({ ch: "season", tone: "chap", real: true, hold: 9e3, html: () => luck("Lucky", SS.lucky, 1e3) });
+  add({ ch: "season", tone: "ink", real: true, hold: 9e3, html: () => luck("Unlucky", SS.unlucky, 1e3) });
+  add({ ch: "season", tone: "bone", real: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>Top of the table</div>
-    <h2 class="hl s rise" ${d(200)}>Flowers for the best teams</h2>
+    <h2 class="hl s rise" ${d(200)}>Best records</h2>
     <div class="rows">${SS.top.map((t, i) => `
       <div class="row fromL" ${d(500 + i * 190)}><span class="num">${i + 1}</span>${av(t.h, 10)}
         <div class="txt"><div class="nm">${esc(t.h)}</div><div class="meta">${t.ppg} points per game</div></div>
-        <span class="val">${t.w}–${t.l}</span></div>`).join('')}</div>
+        <span class="val">${t.w}–${t.l}</span></div>`).join("")}</div>
   </div>` });
-/* ================= real history helpers ================= */
-const H = D.hist.map(([y, h, w, l, pf, pl]) => ({ y, h, w, l, pf, pl, f: D.franchise[h] || h }));
-const T26 = H.filter(r => r.y === 2026).sort((a, b) => b.w - a.w || b.pf - a.pf);
-const PF26 = [...T26].sort((a, b) => b.pf - a.pf);
-const ALL = [...H].sort((a, b) => b.w - a.w || b.pf - a.pf);
-const seasonsOf = f => H.filter(r => r.f === f).sort((a, b) => a.y - b.y);
-const franchises = T26.map(r => r.f);
-const allTime = f => { const s = seasonsOf(f); const w = s.reduce((a, r) => a + r.w, 0), l = s.reduce((a, r) => a + r.l, 0); return { w, l, pct: w / (w + l), seasons: s.length, titles: s.filter(r => r.pl === 1).length, best: [...s].sort((a, b) => b.w - a.w || b.pf - a.pf)[0] }; };
-const given = franchises.find(f => f.toLowerCase() === asked || (D.franchise[f] || f).toLowerCase() === asked);
-let sel = given || franchises[0], locked = !!given; // a signed-in manager lands on their own team, no picker
-const placeTag = p => p === 1 ? 'Champion' : p === 2 ? 'Runner-up' : p === 3 ? 'Third' : '';
-const G = n => n.toLocaleString('en-US');
-
-/* ---- 04 Your Year ---- */
-add(chapter('you', 'Pick your team. See your four seasons.'));
-add({ ch: 'you', tone: 'ink', real: true, picker: true, html: () => `
+  const H = D.hist.map(([y, h, w, l, pf, pl]) => ({ y, h, w, l, pf, pl, f: D.franchise[h] || h }));
+  const T26 = H.filter((r) => r.y === 2026).sort((a, b) => b.w - a.w || b.pf - a.pf);
+  const PF26 = [...T26].sort((a, b) => b.pf - a.pf);
+  const ALL = [...H].sort((a, b) => b.w - a.w || b.pf - a.pf);
+  const seasonsOf = (f) => H.filter((r) => r.f === f).sort((a, b) => a.y - b.y);
+  const franchises = T26.map((r) => r.f);
+  const allTime = (f) => {
+    const s = seasonsOf(f);
+    const w = s.reduce((a, r) => a + r.w, 0), l = s.reduce((a, r) => a + r.l, 0);
+    return { w, l, pct: w / (w + l), seasons: s.length, titles: s.filter((r) => r.pl === 1).length, best: [...s].sort((a, b) => b.w - a.w || b.pf - a.pf)[0] };
+  };
+  const given = franchises.find((f) => f.toLowerCase() === asked || (D.franchise[f] || f).toLowerCase() === asked);
+  let sel = given || franchises[0], locked = !!given;
+  const placeTag = (p) => p === 1 ? "Champion" : p === 2 ? "Runner-up" : p === 3 ? "Third" : "";
+  const G = (n) => n.toLocaleString("en-US");
+  add(chapter("you", "Pick your team. See your four seasons."));
+  add({ ch: "you", tone: "ink", real: true, picker: true, html: () => `
   <div class="body" style="gap:calc(3.6*var(--u))">
     <div class="kick rise" ${d(100)}>Your year</div>
     <h2 class="hl s rise" ${d(200)}>Which team is yours?</h2>
-    <div class="pickgrid">${franchises.map((f, i) => `<button class="pk popin${f === sel ? ' on' : ''}" data-act="pick" data-h="${esc(f)}" style="--d:${300 + i * 60}ms">${av(f, 8)}<span>${esc(f)}</span></button>`).join('')}</div>
+    <div class="pickgrid">${franchises.map((f, i) => `<button class="pk popin${f === sel ? " on" : ""}" data-act="pick" data-h="${esc(f)}" style="--d:${300 + i * 60}ms">${av(f, 8)}<span>${esc(f)}</span></button>`).join("")}</div>
     <p class="sub rise" ${d(1100)}>Tap a team and the next slides tell its story.</p>
   </div>` });
-add({ ch: 'you', tone: 'chap', real: true, html: () => {
-  const r = T26.find(x => x.f === sel), rk = T26.indexOf(r) + 1, pk = PF26.indexOf(r) + 1;
-  return `<div class="body center" style="gap:calc(3.4*var(--u))">
+  add({ ch: "you", tone: "chap", real: true, html: () => {
+    const r = T26.find((x) => x.f === sel), rk = T26.indexOf(r) + 1, pk = PF26.indexOf(r) + 1;
+    return `<div class="body center" style="gap:calc(3.4*var(--u))">
     <div class="kick rise" ${d(100)}>${esc(sel)} · ${D.season}</div>
     <div class="ring rise" style="--d:250ms;--p:${(r.w / (r.w + r.l)).toFixed(3)}"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" pathLength="1"/></svg><div class="mid"><div>${r.w}–${r.l}<small>${r.w + r.l} games</small></div></div></div>
     <p class="sub rise" style="--d:1500ms;text-align:center">No. ${rk} in the standings and No. ${pk} in points scored, with ${G(r.pf)} total.</p>
-  </div>`; } });
-add({ ch: 'you', tone: 'ink', real: true, html: () => {
-  const max = PF26[0].pf, min = 1300;
-  return `<div class="body" style="gap:calc(2.6*var(--u))">
+  </div>`;
+  } });
+  add({ ch: "you", tone: "ink", real: true, html: () => {
+    const max = PF26[0].pf, min = 1300;
+    return `<div class="body" style="gap:calc(2.6*var(--u))">
     <div class="kick rise" ${d(100)}>Points scored</div>
     <h2 class="hl s rise" ${d(200)}>Where ${esc(sel)} lands in the league</h2>
-    <div class="rows" style="gap:calc(1.5*var(--u))">${PF26.map((r, i) => `<div class="stat" style="grid-template-columns:calc(24*var(--u)) 1fr calc(11*var(--u));${r.f === sel ? '' : 'opacity:.45'}"><span style="font-size:calc(2.7*var(--u))">${esc(r.f)}</span><div class="tr"><i style="--w:${((r.pf - min) / (max - min) * 100).toFixed(0)}%;--d:${400 + i * 80}ms"></i></div><b>${G(r.pf)}</b></div>`).join('')}</div>
-  </div>`; } });
-add({ ch: 'you', tone: 'chap', real: true, html: () => {
-  const s = seasonsOf(sel);
-  return `<div class="body" style="gap:calc(3*var(--u))">
+    <div class="rows" style="gap:calc(1.5*var(--u))">${PF26.map((r, i) => `<div class="stat" style="grid-template-columns:calc(24*var(--u)) 1fr calc(11*var(--u));${r.f === sel ? "" : "opacity:.45"}"><span style="font-size:calc(2.7*var(--u))">${esc(r.f)}</span><div class="tr"><i style="--w:${((r.pf - min) / (max - min) * 100).toFixed(0)}%;--d:${400 + i * 80}ms"></i></div><b>${G(r.pf)}</b></div>`).join("")}</div>
+  </div>`;
+  } });
+  add({ ch: "you", tone: "chap", real: true, html: () => {
+    const s = seasonsOf(sel);
+    return `<div class="body" style="gap:calc(3*var(--u))">
     <div class="kick rise" ${d(100)}>Season by season</div>
     <h2 class="hl s rise" ${d(200)}>${esc(sel)}'s record, ${s[0].y} to ${s[s.length - 1].y}</h2>
-    <div class="cols">${s.map((r, i) => `<div class="col"><div class="cv">${r.w}–${r.l}</div><div class="cb" style="--h:${(r.w / 13 * 100).toFixed(0)}%;--d:${500 + i * 220}ms">${r.pl ? `<em>${placeTag(r.pl)}</em>` : ''}</div><div class="cy">${r.y}${r.h !== r.f ? `<small>as ${esc(r.h)}</small>` : ''}</div></div>`).join('')}</div>
-    <p class="sub rise" ${d(1300)}>${s.length === 1 ? 'This is the first season under this handle.' : `${s.length} seasons in the league's four-year history.`}</p>
-  </div>`; } });
-add({ ch: 'you', tone: 'bone', real: true, html: () => {
-  const b = allTime(sel).best, rank = ALL.indexOf(b) + 1;
-  return `<div class="body center" style="gap:calc(3.4*var(--u))">
+    <div class="cols">${s.map((r, i) => `<div class="col"><div class="cv">${r.w}–${r.l}</div><div class="cb" style="--h:${(r.w / 13 * 100).toFixed(0)}%;--d:${500 + i * 220}ms">${r.pl ? `<em>${placeTag(r.pl)}</em>` : ""}</div><div class="cy">${r.y}${r.h !== r.f ? `<small>as ${esc(r.h)}</small>` : ""}</div></div>`).join("")}</div>
+    <p class="sub rise" ${d(1300)}>${s.length === 1 ? "This is the first season under this handle." : `${s.length} seasons in the league's four-year history.`}</p>
+  </div>`;
+  } });
+  add({ ch: "you", tone: "bone", real: true, html: () => {
+    const b = allTime(sel).best, rank = ALL.indexOf(b) + 1;
+    return `<div class="body center" style="gap:calc(3.4*var(--u))">
     <div class="kick rise" ${d(100)}>Best season</div>
     <div class="mega rise" style="--d:300ms;font-size:calc(30*var(--u))">#${cnt(rank, 500)}</div>
-    <p class="sub rise" style="--d:900ms;text-align:center">of ${H.length} team-seasons since 2023.<br>${esc(sel)} in ${b.y}: ${b.w}–${b.l}, ${G(b.pf)} points${b.pl ? ', ' + placeTag(b.pl).toLowerCase() : ''}.</p>
-  </div>`; } });
-add({ ch: 'you', tone: 'ink', real: true, hold: 14000, html: () => {
-  const r = T26.find(x => x.f === sel), a = allTime(sel);
-  return `<div class="body" style="gap:calc(3.4*var(--u))">
+    <p class="sub rise" style="--d:900ms;text-align:center">of ${H.length} team-seasons since 2023.<br>${esc(sel)} in ${b.y}: ${b.w}–${b.l}, ${G(b.pf)} points${b.pl ? ", " + placeTag(b.pl).toLowerCase() : ""}.</p>
+  </div>`;
+  } });
+  add({ ch: "you", tone: "ink", real: true, hold: 14e3, html: () => {
+    const r = T26.find((x) => x.f === sel), a = allTime(sel);
+    return `<div class="body" style="gap:calc(3.4*var(--u))">
     <div class="kick rise" ${d(100)}>${esc(sel)} in one card</div>
-    <div class="tiles">${[['2026 record', `${r.w}–${r.l}`], ['Points', G(r.pf)], ['All-time', `${a.w}–${a.l}`], ['Titles', a.titles]].map(([k, v], i) => `<div class="tile popin" ${d(300 + i * 150)}><small>${k}</small><b>${v}</b></div>`).join('')}</div>
+    <div class="tiles">${[["2026 record", `${r.w}–${r.l}`], ["Points", G(r.pf)], ["All-time", `${a.w}–${a.l}`], ["Titles", a.titles]].map(([k, v], i) => `<div class="tile popin" ${d(300 + i * 150)}><small>${k}</small><b>${v}</b></div>`).join("")}</div>
     <div style="display:flex;gap:calc(2.4*var(--u));flex-wrap:wrap"><button class="btn" data-act="copy" id="copybtn">Copy summary</button><button class="btn alt" data-act="pick-again">Pick another team</button></div>
-  </div>`; } });
-
-/* ---- 05 Legacy ---- */
-add(chapter('legacy', 'Four seasons of league history, in one place.'));
-add({ ch: 'legacy', tone: 'ink', real: true, html: () => `
+  </div>`;
+  } });
+  add(chapter("legacy", "Four seasons of league history, in one place."));
+  add({ ch: "legacy", tone: "ink", real: true, html: () => `
   <div class="body" style="gap:calc(3.4*var(--u))">
     <div class="kick rise" ${d(100)}>Since 2023</div>
     <h2 class="hl s rise" ${d(200)}>Couch Coaching Football League, by the numbers</h2>
-    <div class="tiles">${[['Seasons', 4], ['Games played', 312], ['Team-seasons', H.length], ['Champions so far', 2]].map(([k, v], i) => `<div class="tile popin" ${d(400 + i * 170)}><small>${k}</small><b>${cnt(v, 700 + i * 170)}</b></div>`).join('')}</div>
-    <p class="sub rise" ${d(1300)}>Now let's see where ${D.season} fits in.</p>
+    <div class="tiles">${[["Seasons", 4], ["Games played", 312], ["Team-seasons", H.length], ["Champions so far", 2]].map(([k, v], i) => `<div class="tile popin" ${d(400 + i * 170)}><small>${k}</small><b>${cnt(v, 700 + i * 170)}</b></div>`).join("")}</div>
+    <p class="sub rise" ${d(1300)}></p>
   </div>` });
-add({ ch: 'legacy', tone: 'ink', real: true, html: () => {
-  const titles = {}; H.filter(r => r.pl === 1).forEach(r => titles[r.f] = (titles[r.f] || 0) + 1);
-  const ru = {}; H.filter(r => r.pl === 2).forEach(r => ru[r.f] = (ru[r.f] || 0) + 1);
-  const rows = Object.entries(titles).sort((a, b) => b[1] - a[1]);
-  return `<div class="body">
+  add({ ch: "legacy", tone: "ink", real: true, html: () => {
+    const titles = {};
+    H.filter((r) => r.pl === 1).forEach((r) => titles[r.f] = (titles[r.f] || 0) + 1);
+    const ru = {};
+    H.filter((r) => r.pl === 2).forEach((r) => ru[r.f] = (ru[r.f] || 0) + 1);
+    const rows = Object.entries(titles).sort((a, b) => b[1] - a[1]);
+    return `<div class="body">
     <div class="kick rise" ${d(100)}>The mantel</div>
     <h2 class="hl s rise" ${d(200)}>Who has the hardware</h2>
-    <div class="shelf">${rows.map(([n, c], i) => `<div class="shr"><span class="nmx">${esc(n)}</span><div class="cups">${Array.from({ length: c }, (_, k) => `<svg viewBox="0 0 64 80" style="--d:${600 + i * 200 + k * 160}ms"><use href="#cup"/></svg>`).join('')}</div></div>`).join('')}</div>
-    <p class="sub rise" ${d(1400)}>Runner-ups so far: ${Object.entries(ru).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${esc(n)} ×${c}`).join(', ')}.</p>
-  </div>`; } });
-add({ ch: 'legacy', tone: 'chap', real: true, html: () => {
-  const hi = D.season_s.marks;
-  const best = ALL[0], bestPF = [...H].sort((a, b) => b.pf - a.pf)[0], worstPF = [...H].sort((a, b) => a.pf - b.pf)[0], reg = [...H].sort((a, b) => b.w - a.w || b.pf - a.pf)[0];
-  const rows = [
-    ['Best regular season', reg.h, `${reg.w}–${reg.l} · ${reg.y}`],
-    ['Most points in a season', bestPF.h, `${G(bestPF.pf)} · ${bestPF.y}`],
-    ['Fewest points in a season', worstPF.h, `${G(worstPF.pf)} · ${worstPF.y}`],
-    ['Most championships', 'MDN97', '2']
-  ];
-  return `<div class="body">
+    <div class="shelf">${rows.map(([n, c], i) => `<div class="shr"><span class="nmx">${esc(n)}</span><div class="cups">${Array.from({ length: c }, (_, k) => `<svg viewBox="0 0 64 80" style="--d:${600 + i * 200 + k * 160}ms"><use href="#cup"/></svg>`).join("")}</div></div>`).join("")}</div>
+    <p class="sub rise" ${d(1400)}>Runner-ups so far: ${Object.entries(ru).sort((a, b) => b[1] - a[1]).map(([n, c]) => `${esc(n)} ×${c}`).join(", ")}.</p>
+  </div>`;
+  } });
+  add({ ch: "legacy", tone: "chap", real: true, html: () => {
+    const hi = D.season_s.marks;
+    const best = ALL[0], bestPF = [...H].sort((a, b) => b.pf - a.pf)[0], worstPF = [...H].sort((a, b) => a.pf - b.pf)[0], reg = [...H].sort((a, b) => b.w - a.w || b.pf - a.pf)[0];
+    const rows = [
+      ["Best regular season", reg.h, `${reg.w}–${reg.l} · ${reg.y}`],
+      ["Most points in a season", bestPF.h, `${G(bestPF.pf)} · ${bestPF.y}`],
+      ["Fewest points in a season", worstPF.h, `${G(worstPF.pf)} · ${worstPF.y}`],
+      ["Most championships", "MDN97", "2"]
+    ];
+    return `<div class="body">
     <div class="kick rise" ${d(100)}>Record book</div>
     <h2 class="hl s rise" ${d(200)}>Marks still standing</h2>
-    <div class="rows">${rows.map(([k, who, v], i) => `<div class="row fromR" ${d(500 + i * 220)}><div class="txt"><div class="meta" style="margin:0 0 calc(.6*var(--u))">${k}</div><div class="nm" style="font-size:calc(5*var(--u))">${esc(who)}</div></div><span class="val" style="font-size:calc(4.4*var(--u))">${v}</span></div>`).join('')}</div>
-  </div>`; } });
-add({ ch: 'legacy', tone: 'bone', real: true, html: () => `
+    <div class="rows">${rows.map(([k, who, v], i) => `<div class="row fromR" ${d(500 + i * 220)}><div class="txt"><div class="meta" style="margin:0 0 calc(.6*var(--u))">${k}</div><div class="nm" style="font-size:calc(5*var(--u))">${esc(who)}</div></div><span class="val" style="font-size:calc(4.4*var(--u))">${v}</span></div>`).join("")}</div>
+  </div>`;
+  } });
+  add({ ch: "legacy", tone: "bone", real: true, html: () => `
   <div class="body" style="gap:calc(2.6*var(--u))">
     <div class="kick rise" ${d(100)}>Greatest seasons</div>
     <h2 class="hl s rise" ${d(200)}>The seven best team-seasons ever</h2>
-    <div class="rows" style="gap:calc(1.4*var(--u))">${ALL.slice(0, 7).map((r, i) => `<div class="row fromL" ${d(400 + i * 130)} style="padding:calc(1.4*var(--u)) calc(3*var(--u))"><span class="num">${i + 1}</span><div class="txt"><div class="nm" style="font-size:calc(3.8*var(--u))">${esc(r.h)} <span style="opacity:.6">${r.y}</span></div><div class="meta">${G(r.pf)} points${r.pl ? ' · ' + placeTag(r.pl) : ''}</div></div><span class="val">${r.w}–${r.l}</span></div>`).join('')}</div>
+    <div class="rows" style="gap:calc(1.4*var(--u))">${ALL.slice(0, 7).map((r, i) => `<div class="row fromL" ${d(400 + i * 130)} style="padding:calc(1.4*var(--u)) calc(3*var(--u))"><span class="num">${i + 1}</span><div class="txt"><div class="nm" style="font-size:calc(3.8*var(--u))">${esc(r.h)} <span style="opacity:.6">${r.y}</span></div><div class="meta">${G(r.pf)} points${r.pl ? " · " + placeTag(r.pl) : ""}</div></div><span class="val">${r.w}–${r.l}</span></div>`).join("")}</div>
   </div>` });
-add({ ch: 'legacy', tone: 'ink', real: true, html: () => {
-  let best = null;
-  franchises.forEach(f => { const s = seasonsOf(f); for (let i = 1; i < s.length; i++) { const dw = s[i].w - s[i - 1].w; if (s[i].y - s[i - 1].y === 1 && (!best || dw > best.dw)) best = { f, dw, a: s[i - 1], b: s[i] }; } });
-  return `<div class="body center" style="gap:calc(3.4*var(--u))">
+  add({ ch: "legacy", tone: "ink", real: true, html: () => {
+    let best = null;
+    franchises.forEach((f) => {
+      const s = seasonsOf(f);
+      for (let i = 1; i < s.length; i++) {
+        const dw = s[i].w - s[i - 1].w;
+        if (s[i].y - s[i - 1].y === 1 && (!best || dw > best.dw)) best = { f, dw, a: s[i - 1], b: s[i] };
+      }
+    });
+    return `<div class="body center" style="gap:calc(3.4*var(--u))">
     <div class="kick rise" ${d(100)}>Most improved</div>
     <h2 class="hl rise" style="--d:250ms;text-align:center">${esc(best.f)}</h2>
     <div class="sb rise" style="--d:600ms;font-size:calc(17*var(--u));white-space:nowrap"><span class="rp">${best.a.w}–${best.a.l}</span><span class="rp" style="color:var(--pop)">→</span><span class="rp">${best.b.w}–${best.b.l}</span></div>
-    <p class="sub rise" style="--d:1000ms;text-align:center">+${best.dw} wins from ${best.a.y} to ${best.b.y}${best.a.h !== best.b.h ? `, after taking over from ${esc(best.a.h)}` : ''}.</p>
-  </div>`; } });
-add({ ch: 'legacy', tone: 'chap', real: true, html: () => {
-  const rows = franchises.map(f => ({ f, ...allTime(f) })).sort((a, b) => b.pct - a.pct);
-  return `<div class="body" style="gap:calc(2.6*var(--u))">
+    <p class="sub rise" style="--d:1000ms;text-align:center">+${best.dw} wins from ${best.a.y} to ${best.b.y}${best.a.h !== best.b.h ? `, after taking over from ${esc(best.a.h)}` : ""}.</p>
+  </div>`;
+  } });
+  add({ ch: "legacy", tone: "chap", real: true, html: () => {
+    const rows = franchises.map((f) => ({ f, ...allTime(f) })).sort((a, b) => b.pct - a.pct);
+    return `<div class="body" style="gap:calc(2.6*var(--u))">
     <div class="kick rise" ${d(100)}>All-time table</div>
     <h2 class="hl s rise" ${d(200)}>Win rate across every season</h2>
-    <div class="rows" style="gap:calc(1.5*var(--u))">${rows.map((r, i) => `<div class="stat" style="grid-template-columns:calc(24*var(--u)) 1fr calc(18*var(--u))"><span style="font-size:calc(2.7*var(--u))">${esc(r.f)}</span><div class="tr"><i style="--w:${(r.pct * 100).toFixed(0)}%;--d:${400 + i * 80}ms"></i></div><b>${r.w}–${r.l}</b></div>`).join('')}</div>
+    <div class="rows" style="gap:calc(1.5*var(--u))">${rows.map((r, i) => `<div class="stat" style="grid-template-columns:calc(24*var(--u)) 1fr calc(18*var(--u))"><span style="font-size:calc(2.7*var(--u))">${esc(r.f)}</span><div class="tr"><i style="--w:${(r.pct * 100).toFixed(0)}%;--d:${400 + i * 80}ms"></i></div><b>${r.w}–${r.l}</b></div>`).join("")}</div>
     <p class="sub rise" ${d(1500)}>Only managers' seasons under their current handle are counted.</p>
-  </div>`; } });
-
-/* ---- 06 Every Team ---- */
-add(chapter('teams', 'Twelve cards. Swipe through every team in the league.'));
-add({ ch: 'teams', tone: 'ink', real: true, hold: 20000, html: () => `
+  </div>`;
+  } });
+  add(chapter("teams", "Twelve cards. Swipe through every team in the league."));
+  add({ ch: "teams", tone: "ink", real: true, hold: 2e4, html: () => `
   <div class="body" style="gap:calc(3*var(--u))">
     <div class="kick rise" ${d(100)}>League cards</div>
-    <h2 class="hl s rise" ${d(200)}>Everyone gets a card</h2>
+    <h2 class="hl s rise" ${d(200)}>All twelve teams</h2>
     <div class="deckwrap rise" ${d(400)}>
-      <div class="tdeck" id="tdeck">${T26.map((t, i) => { const a = allTime(t.f); return `
-        <div class="tc" style="--h:${hue(t.f)}"><div class="rk">${String(i + 1).padStart(2, '0')}</div><div class="nmx">${esc(t.f)}</div><div class="aw">${a.titles ? a.titles + '× champion' : `Best: ${a.best.y}, ${a.best.w}–${a.best.l}`}</div>
-        <dl><div><dt>${D.season} record</dt><dd>${t.w}–${t.l}</dd></div><div><dt>Points for</dt><dd>${G(t.pf)}</dd></div><div><dt>All-time</dt><dd>${a.w}–${a.l}</dd></div><div><dt>Seasons</dt><dd>${a.seasons}</dd></div></dl></div>`; }).join('')}</div>
+      <div class="tdeck" id="tdeck">${T26.map((t, i) => {
+    const a = allTime(t.f);
+    return `
+        <div class="tc" style="--h:${hue(t.f)}"><div class="rk">${String(i + 1).padStart(2, "0")}</div><div class="nmx">${esc(t.f)}</div><div class="aw">${a.titles ? a.titles + "× champion" : `Best: ${a.best.y}, ${a.best.w}–${a.best.l}`}</div>
+        <dl><div><dt>${D.season} record</dt><dd>${t.w}–${t.l}</dd></div><div><dt>Points for</dt><dd>${G(t.pf)}</dd></div><div><dt>All-time</dt><dd>${a.w}–${a.l}</dd></div><div><dt>Seasons</dt><dd>${a.seasons}</dd></div></dl></div>`;
+  }).join("")}</div>
       <div class="tcn"><button data-act="deck" data-dir="-1" aria-label="Previous team">‹</button><span>Swipe or use the arrows</span><button data-act="deck" data-dir="1" aria-label="Next team">›</button></div>
     </div>
   </div>` });
-add({ ch: 'teams', tone: 'chap', real: true, hold: 12000, html: () => `
+  add({ ch: "teams", tone: "chap", real: true, hold: 12e3, html: () => `
   <div class="body" style="gap:calc(2.2*var(--u))">
     <div class="kick rise" ${d(100)}>The league card</div>
     <h2 class="hl s rise" ${d(200)}>${D.season} in one frame</h2>
-    <div class="rows lc" style="gap:calc(1.2*var(--u))">${T26.slice(0, 5).map((r, i) => `<div class="row fromL" ${d(400 + i * 150)} style="padding:calc(1.8*var(--u)) calc(3*var(--u))"><span class="num">${i + 1}</span>${av(r.f, 8)}<div class="txt"><div class="nm" style="font-size:calc(4*var(--u))">${esc(r.f)}</div></div><span class="val">${r.w}–${r.l}</span></div>`).join('')}</div>
-    <div class="tiles four">${[['Most points', D.recapStats.mostPoints], ['Fewest points', D.recapStats.fewestPoints], ['Trades', D.recapStats.trades], ['Waiver adds', D.recapStats.claims]].map(([k, v], i) => `<div class="tile popin" ${d(1200 + i * 130)}><small>${k}</small><b style="font-size:calc(${String(v).length > 5 ? 5.2 : 9}*var(--u))">${v}</b></div>`).join('')}</div>
+    <div class="rows lc" style="gap:calc(1.2*var(--u))">${T26.slice(0, 5).map((r, i) => `<div class="row fromL" ${d(400 + i * 150)} style="padding:calc(1.8*var(--u)) calc(3*var(--u))"><span class="num">${i + 1}</span>${av(r.f, 8)}<div class="txt"><div class="nm" style="font-size:calc(4*var(--u))">${esc(r.f)}</div></div><span class="val">${r.w}–${r.l}</span></div>`).join("")}</div>
+    <div class="tiles four">${[["Most points", D.recapStats.mostPoints], ["Fewest points", D.recapStats.fewestPoints], ["Trades", D.recapStats.trades], ["Waiver adds", D.recapStats.claims]].map(([k, v], i) => `<div class="tile popin" ${d(1200 + i * 130)}><small>${k}</small><b style="font-size:calc(${String(v).length > 5 ? 5.2 : 9}*var(--u))">${v}</b></div>`).join("")}</div>
     <div style="display:flex;gap:calc(2.4*var(--u))"><button class="btn" data-act="copy-league" id="copyleague">Copy league recap</button></div>
   </div>` });
-add({ ch: 'teams', tone: 'ink', real: true, last: true, html: () => `
+  add({ ch: "teams", tone: "ink", real: true, last: true, html: () => `
   <div class="body">
     <div class="kick rise" ${d(100)}>That's a wrap</div>
     <h2 class="mega rise" style="--d:${250}ms;font-size:calc(22*var(--u))">See you in<br><span>${D.season + 1}</span></h2>
     <p class="sub rise" ${d(700)}>The rookie draft is the Saturday of Labor Day weekend. Waivers reset the first Monday of August.</p>
-    <div class="rise" style="--d:${1000}ms;display:flex;gap:calc(2.4*var(--u))"><button class="btn" data-act="restart">Replay</button></div>
+    <div class="rise" style="--d:${1e3}ms;display:flex;gap:calc(2.4*var(--u))"><button class="btn" data-act="restart">Replay</button></div>
   </div>` });
-
-/* ================= engine ================= */
-const total = S.length;
-let idx = 0, dir = 1, auto = false, tm = 0, fx = null, ignoreHash = false;
-const segsEl = document.getElementById('segs'), chlabel = document.getElementById('chlabel'), chip = document.getElementById('chip');
-const btnPrev = document.getElementById('btn-prev'), btnNext = document.getElementById('btn-next'), icoAuto = document.getElementById('ico-auto');
-segsEl.innerHTML = CH.map(() => '<div class="seg"><i></i></div>').join('');
-const segs = [...segsEl.querySelectorAll('i')];
-const chIdx = CH.map(c => S.map((s, i) => s.ch === c.id ? i : -1).filter(i => i >= 0));
-
-function hydrate(el) {
-  if (reduce) return;
-  el.querySelectorAll('[data-count]').forEach(n => {
-    const to = parseFloat(n.dataset.count), dec = +n.dataset.dec || 0, del = +n.dataset.delay || 300, dur = +n.dataset.dur || 1200, suf = n.dataset.suf || '';
-    const set = v => { n.textContent = Number(v.toFixed(dec)).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf; };
-    set(0);
-    const t0 = performance.now() + del;
-    const tick = now => { if (!n.isConnected) return; const k = Math.min(1, Math.max(0, (now - t0) / dur)); set(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
+  const total = S.length;
+  let idx = 0, dir = 1, auto = false, tm = 0, fx = null, ignoreHash = false;
+  const segsEl = document.getElementById("segs"), chlabel = document.getElementById("chlabel"), chip = document.getElementById("chip");
+  const btnPrev = document.getElementById("btn-prev"), btnNext = document.getElementById("btn-next"), icoAuto = document.getElementById("ico-auto");
+  segsEl.innerHTML = CH.map(() => '<div class="seg"><i></i></div>').join("");
+  const segs = [...segsEl.querySelectorAll("i")];
+  const chIdx = CH.map((c) => S.map((s, i) => s.ch === c.id ? i : -1).filter((i) => i >= 0));
+  function hydrate(el) {
+    if (reduce) return;
+    el.querySelectorAll("[data-count]").forEach((n) => {
+      const to = parseFloat(n.dataset.count), dec = +n.dataset.dec || 0, del = +n.dataset.delay || 300, dur = +n.dataset.dur || 1200, suf = n.dataset.suf || "";
+      const set = (v) => {
+        n.textContent = Number(v.toFixed(dec)).toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+      };
+      set(0);
+      const t0 = performance.now() + del;
+      const tick = (now) => {
+        if (!n.isConnected) return;
+        const k = Math.min(1, Math.max(0, (now - t0) / dur));
+        set(to * (1 - Math.pow(1 - k, 3)));
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  const rail = document.getElementById("rail");
+  function buildRail() {
+    rail.innerHTML = '<div class="rt">Chapters</div>' + CH.map((c, i) => `<button data-ch="${i}"><b>${c.n}</b><span>${c.t}</span></button>`).join("");
+    rail.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const list = chIdx[+b.dataset.ch];
+      if (!list || !list.length) return;
+      dir = list[0] > idx ? 1 : -1;
+      idx = list[0];
+      render();
+    });
+  }
+  function chrome(s) {
+    const p = pal(s);
+    document.body.style.setProperty("--sbg", p.bg);
+    document.body.style.setProperty("--acc", p.pop);
+    if (!rail.firstChild) buildRail();
+    rail.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", CH[i] && CH[i].id === s.ch));
+    stage.dataset.ink = p.fg === "#0a0e13" ? "dark" : "light";
+    const c = CH.findIndex((x) => x.id === s.ch);
+    segs.forEach((b, i) => {
+      const list = chIdx[i];
+      const at = list.indexOf(idx);
+      b.style.width = (c > i ? 100 : c === i ? (at + 1) / list.length * 100 : 0) + "%";
+    });
+    chlabel.textContent = c >= 0 ? `${CH[c].n} · ${CH[c].t}` : "";
+    if (s.chapter || s.cover || s.last) {
+      chip.textContent = "";
+      chip.style.display = "none";
+    } else {
+      chip.style.display = "";
+      chip.className = "datachip" + (s.real === true ? "" : " sample");
+      chip.textContent = s.real === true ? `${D.season} league data` : s.real === "mix" ? "Part sample data" : "Sample data";
+    }
+    btnPrev.disabled = idx === 0;
+    btnNext.disabled = idx === total - 1;
+  }
+  const wideMQ = window.matchMedia("(min-width:1000px) and (min-aspect-ratio:5/4)");
+  const TXT = /(^|\s)(kick|hl|mega|yr|sub|ptag|pname|hint|addbtn|wpl)(\s|$)/;
+  function widen(el) {
+    if (!wideMQ.matches) return;
+    const b = el.querySelector(".body");
+    if (!b) return;
+    const kids = [...b.children], t = [], v = [];
+    kids.forEach((k) => (TXT.test(k.getAttribute("class") || "") ? t : v).push(k));
+    const ct = document.createElement("div");
+    ct.className = "colt";
+    t.forEach((k) => ct.appendChild(k));
+    b.appendChild(ct);
+    if (v.length) {
+      const cv = document.createElement("div");
+      cv.className = "colv";
+      v.forEach((k) => cv.appendChild(k));
+      b.appendChild(cv);
+    } else b.classList.add("solo");
+  }
+  wideMQ.addEventListener("change", () => render());
+  function render() {
+    if (fx) {
+      fx();
+      fx = null;
+    }
+    const s = S[idx], p = pal(s);
+    host.innerHTML = `<section class="slide" data-i="${idx}" style="--sbg:${p.bg};--soft:${p.soft};--pop:${p.pop};--onpop:${p.onpop};--fg:${p.fg};--ox:${dir > 0 ? "88%" : "12%"}">${decor(s)}${nm(s.html())}</section>`;
+    const el = host.firstElementChild;
+    widen(el);
+    hydrate(el);
+    if (s.after) fx = s.after(el) || null;
+    chrome(s);
+    clearTimeout(tm);
+    if (auto && idx < total - 1) tm = setTimeout(() => go(1), s.hold || 7200);
+    else if (auto) setAuto(false);
+    try {
+      const h = "#slide-" + (idx + 1);
+      if (location.hash !== h) {
+        ignoreHash = true;
+        location.hash = h;
+      }
+    } catch (e) {
+    }
+  }
+  function go(n) {
+    let t = Math.max(0, Math.min(total - 1, idx + n));
+    if (locked && S[t] && S[t].picker) t = Math.max(0, Math.min(total - 1, t + (n > 0 ? 1 : -1)));
+    if (t === idx) return;
+    dir = n > 0 ? 1 : -1;
+    idx = t;
+    render();
+  }
+  function setAuto(v) {
+    auto = v;
+    icoAuto.setAttribute("d", v ? "M7 5h4v14H7zM13 5h4v14h-4z" : "M8 5v14l11-7z");
+    document.getElementById("btn-auto").setAttribute("aria-label", v ? "Pause slideshow" : "Play slideshow");
+    clearTimeout(tm);
+    if (v) {
+      const s = S[idx];
+      tm = setTimeout(() => go(1), s.hold || 7200);
+    }
+  }
+  stage.addEventListener("change", (e) => {
+    if (e.target.id !== "viewsel") return;
+    const u = new URL(location.href);
+    u.searchParams.set("team", e.target.value);
+    u.hash = "#slide-" + (idx + 1);
+    location.href = u.toString();
+    location.reload();
   });
-}
-
-const rail = document.getElementById('rail');
-function buildRail() {
-  rail.innerHTML = '<div class="rt">Chapters</div>' + CH.map((c, i) => `<button data-ch="${i}"><b>${c.n}</b><span>${c.t}</span></button>`).join('');
-  rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const list = chIdx[+b.dataset.ch]; if (!list || !list.length) return; dir = list[0] > idx ? 1 : -1; idx = list[0]; render(); });
-}
-function chrome(s) {
-  const p = pal(s);
-  document.body.style.setProperty('--sbg', p.bg); document.body.style.setProperty('--acc', p.pop);
-  if (!rail.firstChild) buildRail();
-  rail.querySelectorAll('button').forEach((b, i) => b.classList.toggle('on', CH[i] && CH[i].id === s.ch));
-  stage.dataset.ink = p.fg === '#0a0e13' ? 'dark' : 'light';
-  const c = CH.findIndex(x => x.id === s.ch);
-  segs.forEach((b, i) => { const list = chIdx[i]; const at = list.indexOf(idx); b.style.width = (c > i ? 100 : c === i ? (at + 1) / list.length * 100 : 0) + '%'; });
-  chlabel.textContent = c >= 0 ? `${CH[c].n} · ${CH[c].t}` : '';
-  if (s.chapter || s.cover || s.last) { chip.textContent = ''; chip.style.display = 'none'; }
-  else { chip.style.display = ''; chip.className = 'datachip' + (s.real === true ? '' : ' sample'); chip.textContent = s.real === true ? `${D.season} league data` : s.real === 'mix' ? 'Part sample data' : 'Sample data'; }
-  btnPrev.disabled = idx === 0; btnNext.disabled = idx === total - 1;
-}
-
-const wideMQ = window.matchMedia('(min-width:1000px) and (min-aspect-ratio:5/4)');
-const TXT = /(^|\s)(kick|hl|mega|yr|sub|ptag|pname|hint|addbtn|wpl)(\s|$)/;
-function widen(el) {
-  if (!wideMQ.matches) return;
-  const b = el.querySelector('.body'); if (!b) return;
-  const kids = [...b.children], t = [], v = [];
-  kids.forEach(k => (TXT.test(k.getAttribute('class') || '') ? t : v).push(k));
-  const ct = document.createElement('div'); ct.className = 'colt'; t.forEach(k => ct.appendChild(k));
-  b.appendChild(ct);
-  if (v.length) { const cv = document.createElement('div'); cv.className = 'colv'; v.forEach(k => cv.appendChild(k)); b.appendChild(cv); }
-  else b.classList.add('solo');
-}
-wideMQ.addEventListener('change', () => render());
-function render() {
-  if (fx) { fx(); fx = null; }
-  const s = S[idx], p = pal(s);
-  host.innerHTML = `<section class="slide" data-i="${idx}" style="--sbg:${p.bg};--soft:${p.soft};--pop:${p.pop};--onpop:${p.onpop};--fg:${p.fg};--ox:${dir > 0 ? '88%' : '12%'}">${decor(s)}${nm(s.html())}</section>`;
-  const el = host.firstElementChild;
-  widen(el);
-  hydrate(el);
-  if (s.after) fx = s.after(el) || null;
-  chrome(s);
-  clearTimeout(tm);
-  if (auto && idx < total - 1) tm = setTimeout(() => go(1), s.hold || 7200);
-  else if (auto) setAuto(false);
-  try { const h = '#slide-' + (idx + 1); if (location.hash !== h) { ignoreHash = true; location.hash = h; } } catch (e) {}
-}
-function go(n) { let t = Math.max(0, Math.min(total - 1, idx + n)); if (locked && S[t] && S[t].picker) t = Math.max(0, Math.min(total - 1, t + (n > 0 ? 1 : -1))); if (t === idx) return; dir = n > 0 ? 1 : -1; idx = t; render(); }
-function setAuto(v) { auto = v; icoAuto.setAttribute('d', v ? 'M7 5h4v14H7zM13 5h4v14h-4z' : 'M8 5v14l11-7z'); document.getElementById('btn-auto').setAttribute('aria-label', v ? 'Pause slideshow' : 'Play slideshow'); clearTimeout(tm); if (v) { const s = S[idx]; tm = setTimeout(() => go(1), s.hold || 7200); } }
-
-stage.addEventListener('change', e => { if (e.target.id !== 'viewsel') return; const u = new URL(location.href); u.searchParams.set('team', e.target.value); u.hash = '#slide-' + (idx + 1); location.href = u.toString(); location.reload(); });
-stage.addEventListener('click', e => {
-  const a = e.target.closest('[data-act]'); if (!a) return;
-  const act = a.dataset.act;
-  if (act === 'next') go(1);
-  else if (act === 'prev') go(-1);
-  else if (act === 'auto') setAuto(!auto);
-  else if (act === 'restart') { idx = 0; dir = -1; render(); }
-  else if (act === 'flip') a.classList.toggle('flipped');
-  else if (act === 'deck') { const sc = a.closest('.deckwrap').querySelector('.deck,.tdeck'); const k = sc.firstElementChild ? sc.firstElementChild.getBoundingClientRect().width : sc.clientWidth; sc.scrollBy({ left: (+a.dataset.dir) * (k + 12), behavior: reduce ? 'auto' : 'smooth' }); }
-  else if (act === 'pick') { sel = franchises.find(f => f === a.dataset.h || tname(f) === a.dataset.h) || sel; go(1); }
-  else if (act === 'pick-again') { locked = false; dir = -1; idx = S.findIndex(s => s.ch === 'you' && !s.chapter) ; render(); }
-  else if (act === 'copy-league') {
-    const t = `CCFL ${D.season} league recap: ${T26.slice(0, 5).map((r, i) => `${i + 1}. ${r.f} ${r.w}-${r.l}`).join(', ')}. Most points: ${D.recapStats.mostPoints}. ${D.recapStats.trades} trades, ${D.recapStats.claims} waiver adds. ccfl.football/wrapped`;
-    try { navigator.clipboard.writeText(nm(t)).then(() => { a.textContent = 'Copied'; }, () => { a.textContent = 'Copy not available here'; }); } catch (err) { a.textContent = 'Copy not available here'; }
-  }
-  else if (act === 'copy') {
-    const r = T26.find(x => x.f === sel), at = allTime(sel);
-    const t = `My CCFL Wrapped ${D.season} (${sel}): ${r.w}-${r.l}, ${G(r.pf)} points, all-time ${at.w}-${at.l}, ${at.titles} title${at.titles === 1 ? '' : 's'}. ccfl.football/wrapped`;
-    try { navigator.clipboard.writeText(nm(t)).then(() => { a.textContent = 'Copied'; }, () => { a.textContent = nm(t); }); } catch (err) { a.textContent = 'Copy not available here'; }
-  }
-});
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('tcard')) { e.preventDefault(); e.target.classList.toggle('flipped'); return; }
-  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1); }
-  else if (e.key === 'ArrowLeft') go(-1);
-  else if (e.key === 'p' || e.key === 'P') setAuto(!auto);
-  else if (e.key === 'Home') { idx = 0; dir = -1; render(); }
-});
-let tx = null, ty = 0, tIn = false;
-stage.addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; tIn = !!e.target.closest('.deck,.tdeck'); }, { passive: true });
-stage.addEventListener('touchend', e => { if (tx === null || tIn) { tx = null; return; } const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1); }, { passive: true });
-window.addEventListener('hashchange', () => { if (ignoreHash) { ignoreHash = false; return; } const m = /^#slide-(\d+)$/.exec(location.hash); if (m) { const t = Math.min(total, Math.max(1, +m[1])) - 1; if (t !== idx) { dir = t > idx ? 1 : -1; idx = t; render(); } } });
-
-const m0 = /^#slide-(\d+)$/.exec(location.hash || '');
-if (m0) idx = Math.min(total, Math.max(1, +m0[1])) - 1;
-render();
-window.__wrapped = { go: n => { idx = n; render(); }, total };
+  stage.addEventListener("click", (e) => {
+    const a = e.target.closest("[data-act]");
+    if (!a) return;
+    const act = a.dataset.act;
+    if (act === "next") go(1);
+    else if (act === "prev") go(-1);
+    else if (act === "auto") setAuto(!auto);
+    else if (act === "restart") {
+      idx = 0;
+      dir = -1;
+      render();
+    } else if (act === "flip") a.classList.toggle("flipped");
+    else if (act === "deck") {
+      const sc = a.closest(".deckwrap").querySelector(".deck,.tdeck");
+      const k = sc.firstElementChild ? sc.firstElementChild.getBoundingClientRect().width : sc.clientWidth;
+      sc.scrollBy({ left: +a.dataset.dir * (k + 12), behavior: reduce ? "auto" : "smooth" });
+    } else if (act === "pick") {
+      sel = franchises.find((f) => f === a.dataset.h || tname(f) === a.dataset.h) || sel;
+      go(1);
+    } else if (act === "pick-again") {
+      locked = false;
+      dir = -1;
+      idx = S.findIndex((s) => s.ch === "you" && !s.chapter);
+      render();
+    } else if (act === "copy-league") {
+      const t = `CCFL ${D.season} league recap: ${T26.slice(0, 5).map((r, i) => `${i + 1}. ${r.f} ${r.w}-${r.l}`).join(", ")}. Most points: ${D.recapStats.mostPoints}. ${D.recapStats.trades} trades, ${D.recapStats.claims} waiver adds. ccfl.football/wrapped`;
+      try {
+        navigator.clipboard.writeText(nm(t)).then(() => {
+          a.textContent = "Copied";
+        }, () => {
+          a.textContent = "Copy not available here";
+        });
+      } catch (err) {
+        a.textContent = "Copy not available here";
+      }
+    } else if (act === "copy") {
+      const r = T26.find((x) => x.f === sel), at = allTime(sel);
+      const t = `My CCFL Wrapped ${D.season} (${sel}): ${r.w}-${r.l}, ${G(r.pf)} points, all-time ${at.w}-${at.l}, ${at.titles} title${at.titles === 1 ? "" : "s"}. ccfl.football/wrapped`;
+      try {
+        navigator.clipboard.writeText(nm(t)).then(() => {
+          a.textContent = "Copied";
+        }, () => {
+          a.textContent = nm(t);
+        });
+      } catch (err) {
+        a.textContent = "Copy not available here";
+      }
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("tcard")) {
+      e.preventDefault();
+      e.target.classList.toggle("flipped");
+      return;
+    }
+    if (e.key === "ArrowRight" || e.key === " ") {
+      e.preventDefault();
+      go(1);
+    } else if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === "p" || e.key === "P") setAuto(!auto);
+    else if (e.key === "Home") {
+      idx = 0;
+      dir = -1;
+      render();
+    }
+  });
+  let tx = null, ty = 0, tIn = false;
+  stage.addEventListener("touchstart", (e) => {
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+    tIn = !!e.target.closest(".deck,.tdeck");
+  }, { passive: true });
+  stage.addEventListener("touchend", (e) => {
+    if (tx === null || tIn) {
+      tx = null;
+      return;
+    }
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    tx = null;
+    if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  window.addEventListener("hashchange", () => {
+    if (ignoreHash) {
+      ignoreHash = false;
+      return;
+    }
+    const m = /^#slide-(\d+)$/.exec(location.hash);
+    if (m) {
+      const t = Math.min(total, Math.max(1, +m[1])) - 1;
+      if (t !== idx) {
+        dir = t > idx ? 1 : -1;
+        idx = t;
+        render();
+      }
+    }
+  });
+  const m0 = /^#slide-(\d+)$/.exec(location.hash || "");
+  if (m0) idx = Math.min(total, Math.max(1, +m0[1])) - 1;
+  render();
+  window.__wrapped = { go: (n) => {
+    idx = n;
+    render();
+  }, total };
 })();

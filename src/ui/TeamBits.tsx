@@ -58,7 +58,7 @@ export function TeamName({ team, size = 30, short, link }: TeamNameProps) {
 /** Compact uppercase name chip. */
 export function NamePill({ children }: { children: string }) {
   return (
-    <Box sx={{ background: color.card2, borderRadius: 999, px: 1.25, py: 0.75, textAlign: 'center', fontWeight: 800, fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+    <Box sx={{ background: color.card2, borderRadius: 999, px: 1.25, py: 0.75, textAlign: 'center', fontWeight: 800, fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
       {children}
     </Box>
   );

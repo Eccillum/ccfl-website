@@ -41,7 +41,7 @@ function Ruling({ outcome, leagueVote, turnout }: { outcome: Outcome; leagueVote
     ? `Only ${turnout} of the ${leagueVote.quorum} owners needed took part, so the vote does not count.`
     : `${outcome.yes} yes, ${outcome.no} no, ${outcome.abstain} abstained. ${pct}% of ballots in favor; ${Math.round(leagueVote.threshold * 100)}% was needed.`;
   return (
-    <Box sx={{ mb: 1.5, p: '12px 14px', borderRadius: '14px', border: `2px solid ${outcome.result === 'passed' ? color.gold : color.line}`, background: 'rgba(255,255,255,0.04)' }}>
+    <Box sx={{ mb: 1.5, p: '12px 14px', borderRadius: '12px', border: `2px solid ${outcome.result === 'passed' ? color.gold : color.line}`, background: 'rgba(255,255,255,0.04)' }}>
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 0.5 }}><Tag tone={t.tone}>Ruling</Tag><Box sx={{ fontFamily: font.display, fontSize: 22 }}>{t.title}</Box></Box>
       <Box sx={{ fontSize: 13, lineHeight: 1.5 }}>{detail}</Box>
       {outcome.result === 'passed' && <Box sx={{ fontSize: 12, color: color.muted, mt: 0.5 }}>Takes effect next season unless the proposal said otherwise.</Box>}
@@ -82,8 +82,8 @@ export default function PollCard({ poll, onClose, onDelete, showVoters, resultsO
     const lv = poll.leagueVote;
     const tone = { yes: color.green, no: color.red, abstain: color.muted } as Record<string, string>;
     const chip = (label: string, value: string) => (
-      <Box sx={{ flex: 1, minWidth: 96, p: '10px 12px', borderRadius: '14px', background: color.card2, textAlign: 'center' }}>
-        <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase' }}>{label}</Box>
+      <Box sx={{ flex: 1, minWidth: 96, p: '10px 12px', borderRadius: '12px', background: color.card2, textAlign: 'center' }}>
+        <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase' }}>{label}</Box>
         <Box sx={{ fontFamily: font.display, fontSize: 24, lineHeight: 1.2, mt: 0.25 }}>{value}</Box>
       </Box>
     );
@@ -112,7 +112,7 @@ export default function PollCard({ poll, onClose, onDelete, showVoters, resultsO
                 key={o.id}
                 component={interactive ? 'button' : 'div'}
                 {...(interactive ? { type: 'button', onClick: () => cast(o.id, o.label), disabled: vote.isPending } : {})}
-                sx={{ all: 'unset', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0.5, minHeight: 88, p: '12px', borderRadius: '18px', textAlign: 'center', border: `2.5px solid ${mine ? c : color.line}`, background: mine ? `${c}26` : 'transparent', cursor: interactive ? 'pointer' : 'default', transition: 'border-color .15s, transform .15s', '&:hover': interactive ? { borderColor: c, transform: 'translateY(-2px)' } : undefined, '&:focus-visible': { outline: `2px solid ${color.cream}`, outlineOffset: 2 } }}
+                sx={{ all: 'unset', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 0.5, minHeight: 88, p: '12px', borderRadius: '24px', textAlign: 'center', border: `2.5px solid ${mine ? c : color.line}`, background: mine ? `${c}26` : 'transparent', cursor: interactive ? 'pointer' : 'default', transition: 'border-color .15s, transform .15s', '&:hover': interactive ? { borderColor: c, transform: 'translateY(-2px)' } : undefined, '&:focus-visible': { outline: `2px solid ${color.cream}`, outlineOffset: 2 } }}
               >
                 <Box sx={{ fontFamily: font.display, fontSize: 28, lineHeight: 1, color: mine ? c : color.cream }}>{mine ? '✓ ' : ''}{o.label.toUpperCase()}</Box>
                 {showTally && <Box sx={{ fontSize: 12, fontWeight: 700, color: color.muted }}>{n} {n === 1 ? 'vote' : 'votes'}</Box>}
@@ -166,7 +166,7 @@ export default function PollCard({ poll, onClose, onDelete, showVoters, resultsO
               key={o.id}
               component={interactive ? 'button' : 'div'}
               {...(interactive ? { type: 'button', onClick: () => cast(o.id, o.label), disabled: vote.isPending } : {})}
-              sx={{ all: 'unset', boxSizing: 'border-box', display: 'block', width: '100%', p: '10px 14px', borderRadius: '14px', border: `2px solid ${mine ? color.gold : color.line}`, background: mine ? 'rgba(255,255,255,0.05)' : 'transparent', cursor: interactive ? 'pointer' : 'default', '&:hover': interactive ? { borderColor: color.cream } : undefined, '&:focus-visible': { outline: `2px solid ${color.cream}`, outlineOffset: 2 } }}
+              sx={{ all: 'unset', boxSizing: 'border-box', display: 'block', width: '100%', p: '10px 14px', borderRadius: '12px', border: `2px solid ${mine ? color.gold : color.line}`, background: mine ? 'rgba(255,255,255,0.05)' : 'transparent', cursor: interactive ? 'pointer' : 'default', '&:hover': interactive ? { borderColor: color.cream } : undefined, '&:focus-visible': { outline: `2px solid ${color.cream}`, outlineOffset: 2 } }}
             >
               <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, fontWeight: 700 }}>
                 <span>{mine ? '✓ ' : ''}{o.label}{won ? ' 🏆' : ''}</span>

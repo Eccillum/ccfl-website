@@ -130,10 +130,10 @@ function Room({ playerId, rosterId }: { playerId: string; rosterId: number }) {
           </Box>
         </Box>
         <Card tone="card2" flat sx={{ flex: '0 1 380px', minWidth: 260 }}>
-          <Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', mb: 1 }}>CURRENT CONTRACT</Box>
+          <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', mb: 1 }}>CURRENT CONTRACT</Box>
           <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.5 }}>
             {([['Per year', formatMoney(annualSalary(c))], ['Years left', String(yearsLeft(c, season))], ['Guaranteed', formatMoney(c.guaranteed)]] as const).map(([l, v]) => (
-              <Box key={l}><Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{l}</Box><Box sx={{ fontFamily: font.display, fontSize: 22 }}>{v}</Box></Box>
+              <Box key={l}><Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{l}</Box><Box sx={{ fontFamily: font.display, fontSize: 22 }}>{v}</Box></Box>
             ))}
           </Box>
           {!finalYear && <Box sx={{ color: color.muted, fontSize: 12, mt: 1 }}>Not in its final year, so this is an early extension.</Box>}
@@ -147,10 +147,10 @@ function Room({ playerId, rosterId }: { playerId: string; rosterId: number }) {
 
       <Card sx={{ display: 'grid', gap: 1.75, mt: 2.5 }}>
         <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-          {market.history.seasons.map((s, i) => <Box key={s}><Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.12em' }}>{s} PTS</Box><Box sx={{ fontFamily: font.display, fontSize: 24 }}>{lastSeasons[i] != null ? Math.round(lastSeasons[i]!) : '—'}</Box></Box>)}
-          <Box><Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.12em' }}>POSITION RANK</Box><Box sx={{ fontFamily: font.display, fontSize: 24 }}>{priced?.rank ? `${p.position}${priced.rank}` : '—'}</Box></Box>
-          <Box><Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.12em' }}>STARTED</Box><Box sx={{ fontFamily: font.display, fontSize: 24 }}>{rate !== null ? pct(rate) : '—'}</Box></Box>
-          {rookie && <Box><Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.12em' }}>DRAFTED</Box><Box sx={{ fontFamily: font.display, fontSize: 24 }}>{rookie.draftSeason} R{rookie.round}.{String(rookie.pick).padStart(2, '0')}</Box></Box>}
+          {market.history.seasons.map((s, i) => <Box key={s}><Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em' }}>{s} PTS</Box><Box sx={{ fontFamily: font.display, fontSize: 24 }}>{lastSeasons[i] != null ? Math.round(lastSeasons[i]!) : '—'}</Box></Box>)}
+          <Box><Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em' }}>POSITION RANK</Box><Box sx={{ fontFamily: font.display, fontSize: 24 }}>{priced?.rank ? `${p.position}${priced.rank}` : '—'}</Box></Box>
+          <Box><Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em' }}>STARTED</Box><Box sx={{ fontFamily: font.display, fontSize: 24 }}>{rate !== null ? pct(rate) : '—'}</Box></Box>
+          {rookie && <Box><Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em' }}>DRAFTED</Box><Box sx={{ fontFamily: font.display, fontSize: 24 }}>{rookie.draftSeason} R{rookie.round}.{String(rookie.pick).padStart(2, '0')}</Box></Box>}
         </Box>
         <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', alignItems: 'center' }}>
           <Tag tone="blue">Wants about {prefs.preferredYears} years</Tag>
@@ -158,11 +158,11 @@ function Room({ playerId, rosterId }: { playerId: string; rosterId: number }) {
         </Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
           <Box>
-            <Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', mb: 0.5 }}>WHAT HE LIKES</Box>
+            <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', mb: 0.5 }}>WHAT HE LIKES</Box>
             {assessment.likes.length ? assessment.likes.map(x => <Box key={x} sx={{ display: 'flex', gap: 0.75, py: '3px', fontSize: 13 }}><span style={{ color: color.green }}>+</span>{x}</Box>) : <Box sx={{ color: color.muted, fontSize: 13 }}>Nothing stands out.</Box>}
           </Box>
           <Box>
-            <Box sx={{ fontSize: 10, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', mb: 0.5 }}>WHAT HE DOESN&apos;T</Box>
+            <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', mb: 0.5 }}>WHAT HE DOESN&apos;T</Box>
             {assessment.dislikes.length ? assessment.dislikes.map(x => <Box key={x} sx={{ display: 'flex', gap: 0.75, py: '3px', fontSize: 13 }}><span style={{ color: color.red }}>−</span>{x}</Box>) : <Box sx={{ color: color.muted, fontSize: 13 }}>No complaints.</Box>}
           </Box>
         </Box>

@@ -21,7 +21,7 @@ type Props = {
 };
 
 const Label = ({ children }: { children: string }) => (
-  <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase', mb: '2px' }}>{children}</Box>
+  <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase', mb: '2px' }}>{children}</Box>
 );
 const Big = ({ children }: { children: React.ReactNode }) => <Box sx={{ fontFamily: font.display, fontSize: 24, lineHeight: 1.1 }}>{children}</Box>;
 const Block = ({ title, children }: { title: string; children: React.ReactNode }) => (

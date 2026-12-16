@@ -133,7 +133,7 @@ export default function AdminCalendar() {
 
   return (
     <>
-      <AdminPageHeader title="CALENDAR" sub="Offseason deadlines and what is due, so nothing slips." />
+      <AdminPageHeader title="CALENDAR" />
       {error && <Box sx={{ color: color.red, fontSize: 13, fontWeight: 700, mb: 1.5 }}>Could not save: {error.message}</Box>}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 2 }}>
         <Box sx={{ display: 'inline-flex', background: color.card2, borderRadius: 999, p: '4px' }}>
@@ -164,10 +164,10 @@ export default function AdminCalendar() {
                 const ds = d ? iso(view.y, view.m, d) : '';
                 const list = d ? sorted.filter(ev => spans(ev, ds)) : [];
                 return (
-                  <Box key={i} onClick={() => d && setEditing(blank(ds))} sx={{ minHeight: { xs: 56, md: 92 }, borderRadius: '10px', p: '5px', background: d ? color.card2 : 'transparent', border: ds === todayIso ? `2px solid ${color.gold}` : '2px solid transparent', cursor: d ? 'pointer' : 'default', minWidth: 0, overflow: 'hidden' }}>
+                  <Box key={i} onClick={() => d && setEditing(blank(ds))} sx={{ minHeight: { xs: 56, md: 92 }, borderRadius: '12px', p: '5px', background: d ? color.card2 : 'transparent', border: ds === todayIso ? `2px solid ${color.gold}` : '2px solid transparent', cursor: d ? 'pointer' : 'default', minWidth: 0, overflow: 'hidden' }}>
                     {d && <Box sx={{ fontSize: 12, fontWeight: 800, color: ds === todayIso ? color.gold : color.muted, mb: '3px' }}>{d}</Box>}
                     {list.map(ev => (
-                      <Box key={ev.id} onClick={x => { x.stopPropagation(); setEditing(ev); }} title={ev.title} sx={{ fontSize: 10.5, fontWeight: 700, lineHeight: 1.25, mb: '2px', px: '5px', py: '1px', borderRadius: '5px', background: whoColor(ev.who), color: color.ground, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', opacity: ev.done ? 0.45 : 1, textDecoration: ev.done ? 'line-through' : 'none', display: { xs: 'none', md: 'block' } }}>{ev.title}</Box>
+                      <Box key={ev.id} onClick={x => { x.stopPropagation(); setEditing(ev); }} title={ev.title} sx={{ fontSize: 11, fontWeight: 700, lineHeight: 1.25, mb: '2px', px: '5px', py: '1px', borderRadius: '4px', background: whoColor(ev.who), color: color.ground, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', opacity: ev.done ? 0.45 : 1, textDecoration: ev.done ? 'line-through' : 'none', display: { xs: 'none', md: 'block' } }}>{ev.title}</Box>
                     ))}
                     {list.length > 0 && <Box sx={{ display: { xs: 'block', md: 'none' }, width: 8, height: 8, borderRadius: '50%', background: color.gold }} />}
                   </Box>
@@ -175,7 +175,7 @@ export default function AdminCalendar() {
               })}
             </Box>
             <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mt: 2, fontSize: 11, fontWeight: 800, letterSpacing: '.08em', textTransform: 'uppercase' }}>
-              {['Commissioner', 'Owners', 'System', 'All'].map(w => <Box key={w} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: color.muted }}><Box component="span" sx={{ width: 10, height: 10, borderRadius: '3px', background: whoColor(w) }} />{whoLabel(w)}</Box>)}
+              {['Commissioner', 'Owners', 'System', 'All'].map(w => <Box key={w} component="span" sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.75, color: color.muted }}><Box component="span" sx={{ width: 10, height: 10, borderRadius: '4px', background: whoColor(w) }} />{whoLabel(w)}</Box>)}
             </Box>
           </Card>
         ) : (
@@ -198,11 +198,11 @@ export default function AdminCalendar() {
                   {list.map(ev => {
                     const d = parse(ev.date);
                     return (
-                      <Box key={ev.id} sx={{ display: 'grid', gridTemplateColumns: { xs: '56px minmax(0,1fr)', sm: '64px minmax(0,1fr) auto' }, gap: 2, alignItems: 'center', background: color.row, borderRadius: '16px', borderLeft: `6px solid ${whoColor(ev.who)}`, p: '12px 16px 12px 14px', opacity: ev.done ? 0.55 : 1 }}>
+                      <Box key={ev.id} sx={{ display: 'grid', gridTemplateColumns: { xs: '56px minmax(0,1fr)', sm: '64px minmax(0,1fr) auto' }, gap: 2, alignItems: 'center', background: color.row, borderRadius: '12px', borderLeft: `6px solid ${whoColor(ev.who)}`, p: '12px 16px 12px 14px', opacity: ev.done ? 0.55 : 1 }}>
                         <Box sx={{ textAlign: 'center', background: color.card, borderRadius: '12px', py: 0.75 }}>
-                          <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '.12em', color: color.muted }}>{d.toLocaleDateString([], { month: 'short' }).toUpperCase()}</Box>
+                          <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '.12em', color: color.muted }}>{d.toLocaleDateString([], { month: 'short' }).toUpperCase()}</Box>
                           <Box sx={{ fontFamily: font.display, fontSize: 28, lineHeight: 1 }}>{d.getDate()}</Box>
-                          <Box sx={{ fontSize: 10, fontWeight: 700, color: color.muted }}>{d.toLocaleDateString([], { weekday: 'short' })}</Box>
+                          <Box sx={{ fontSize: 11, fontWeight: 700, color: color.muted }}>{d.toLocaleDateString([], { weekday: 'short' })}</Box>
                         </Box>
                         <Box sx={{ minWidth: 0 }}>
                           <Box sx={{ fontWeight: 800, fontSize: 15, textDecoration: ev.done ? 'line-through' : 'none' }}>{ev.title}</Box>

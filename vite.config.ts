@@ -1,8 +1,19 @@
-import { defineConfig } from 'vite'
+import { createHash } from 'node:crypto'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // Bootstrap commissioners are compiled in as SHA-256 hashes, so the site's code never contains an email address.
+  define: {
+    __COMMISSIONER_HASHES__: JSON.stringify(
+      (loadEnv(mode, process.cwd()).VITE_COMMISSIONERS ?? '')
+        .split(',')
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean)
+        .map(s => createHash('sha256').update(s).digest('hex')),
+    ),
+  },
   plugins: [react()],
   server: {
     port: 5173,
@@ -24,4 +35,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

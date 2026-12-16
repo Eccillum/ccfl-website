@@ -9,7 +9,7 @@ const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n
 
 function Stepper({ label, value, step, min, max, fmt, onChange }: { label: string; value: number; step: number; min: number; max: number; fmt: (n: number) => string; onChange: (n: number) => void }) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, background: color.row, borderRadius: '14px', p: 1.25 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, background: color.row, borderRadius: '12px', p: 1.25 }}>
       <Label>{label}</Label>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
         <Pill size="sm" aria-label={`Decrease ${label}`} onClick={() => onChange(clamp(value - step, min, max))}>−</Pill>

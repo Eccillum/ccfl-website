@@ -26,7 +26,7 @@ export default function AdminCapRookies() {
 
   return (
     <>
-      <AdminPageHeader title="ROOKIES" sub="Rookie contracts follow the slot scale for each draft round and pick. First-round picks get a fifth-year option, decided in the final year of the deal." />
+      <AdminPageHeader title="ROOKIES" sub="Priced by draft slot. First-rounders get a fifth-year option." />
       <CapTabs />
       <Box sx={capGrid()}>
         <CapStat label="Rookie contracts" value={rookies.length} sub="From the league draft" />

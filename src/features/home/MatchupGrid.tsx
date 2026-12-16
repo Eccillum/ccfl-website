@@ -34,7 +34,7 @@ export default function MatchupGrid({ teams, matchups, loading, error }: { teams
         const [a, b] = pair;
         const lead = b ? Math.max(a.points, b.points) : -1;
         return (
-          <Box key={id} sx={{ background: color.card, border: outline, borderRadius: '18px', p: 1.5 }}>
+          <Box key={id} sx={{ background: color.card, border: outline, borderRadius: '24px', p: 1.5 }}>
             <Side team={byRoster.get(a.roster_id)} points={a.points} leading={a.points > 0 && a.points === lead} />
             <Box sx={{ borderTop: `2px dashed ${color.line}`, my: 1 }} />
             {b ? <Side team={byRoster.get(b.roster_id)} points={b.points} leading={b.points > 0 && b.points === lead} /> : <Box sx={{ color: color.muted, fontSize: 12 }}>Bye</Box>}

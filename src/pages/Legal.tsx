@@ -18,7 +18,7 @@ function DocumentView({ doc }: { doc: LegalDocument }) {
           <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 0.75 }}>
             {doc.articles.map(a => (
               <Box component="li" key={a.numeral}>
-                <Box component="a" href={`#${doc.slug}-${a.numeral}`} sx={{ display: 'block', py: 0.75, px: 1.25, borderRadius: '10px', fontWeight: 800, fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', '&:hover': { background: color.row, color: color.gold } }}>
+                <Box component="a" href={`#${doc.slug}-${a.numeral}`} sx={{ display: 'block', py: 0.75, px: 1.25, borderRadius: '12px', fontWeight: 800, fontSize: 12, letterSpacing: '0.1em', textTransform: 'uppercase', '&:hover': { background: color.row, color: color.gold } }}>
                   {a.numeral}. {a.title}
                 </Box>
               </Box>

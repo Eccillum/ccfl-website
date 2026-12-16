@@ -33,7 +33,7 @@ const CORNERS = [
   { bottom: -TOOTH / 2 + 1, right: -TOOTH / 2 + 1, clipPath: 'polygon(0 0, 100% 0, 0 100%)' },
 ] as const;
 
-/** Home banner for CCFL Wrapped. Behind the Labs flag (only the commissioner can switch it on). A signed-in manager linked to a team lands on their own year; anyone else picks a team first. */
+/** Home banner for CCFL Wrapped. Behind the Labs flag (the commissioner switches it on for themselves in Labs, or for a tester under Testers). A signed-in manager linked to a team lands on their own year; anyone else picks a team first. */
 export default function WrappedBanner() {
   const { user, team, hasFlag } = useAuth();
   if (!hasFlag('wrapped')) return null;

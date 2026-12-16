@@ -332,21 +332,52 @@
     ${award(M.homebody.trades === 0 ? "Never traded" : "Fewest trades", M.homebody.h, M.homebody.tied ? `Tied with ${M.homebody.tied} other${M.homebody.tied === 1 ? "" : "s"}.` : "Nobody else sat out as long.", 3900, true)}
   </div>` });
   const tradeCard = (t, i) => {
-    const aT = t.a.assets.reduce((s, x) => s + x[1], 0), bT = t.b.assets.reduce((s, x) => s + x[1], 0);
-    const win = t.winner === "a" ? t.a.h : t.b.h, share = (aT / (aT + bT) * 100).toFixed(1);
-    const more = (s) => s.assets.length > 3 ? ` · +${s.assets.length - 3} more` : "";
-    const side = (s) => s.assets.slice(0, 3).map(([n, v], k) => `<div class="ln"><i style="--c:${/\b(1st|2nd|3rd|4th)\b/.test(n) ? "#7a5cd6" : "#2f8f5b"}"></i><span>${esc(n)}</span><span>${fmt(v)}</span></div>`).join("");
+    const sum = (s) => s.assets.reduce((n, x) => n + x[1], 0), aT = sum(t.a), bT = sum(t.b);
+    const win = t.winner === "a" ? t.a.h : t.b.h, title = `The ${t.kind.replace(/\b\w/g, (c) => c.toUpperCase())}`;
+    const day = t.date.replace(/, \d{4}$/, ""), no = String(i + 1).padStart(4, "0");
+    const foot = `<div class="mc-foot"><span>R ${no}<br>CCFL • EN · tap to flip</span><span>CCFL Season Wrapped ${D.season}<br>Private league edition</span></div>`;
+    const orb = (n) => {
+      const m = /\b(\d)(st|nd|rd|th)\b/.exec(n);
+      return m ? `<b class="mc-orb">${m[1]}</b>` : '<b class="mc-orb player"><i></i></b>';
+    };
+    const chip2 = (n, v) => {
+      const p = /^(.*?)( \(.*\))$/.exec(n);
+      return `<span class="mc-chip">${orb(n)}<span>${p ? `${esc(p[1])}<em>${esc(p[2])}</em>` : esc(n)}</span>${v === void 0 ? "" : `<strong>${fmt(v)}</strong>`}</span>`;
+    };
+    const flavor = {
+      "Biggest swap": `${t.moved} assets changed hands, more than in any other deal this season.`,
+      "Most lopsided": `The widest gap of the season: ${t.pct}% apart in value.`,
+      "Most even": `Only ${t.pct}% apart in value.`,
+      "Most firsts": "Four first-round picks, one deal, zero patience.",
+      "Latest deal": "The last trade of the season so far."
+    }[t.kind] || "";
+    const art = `<svg viewBox="0 0 538 337" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="mcsky${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d10"/><stop offset="1" stop-color="#1c3a34"/></linearGradient>
+      <radialGradient id="mcglow${i}"><stop offset="0" stop-color="#f2dc8e" stop-opacity=".45"/><stop offset="1" stop-color="#f2dc8e" stop-opacity="0"/></radialGradient></defs>
+      <rect width="538" height="337" fill="url(#mcsky${i})"/><circle cx="269" cy="160" r="150" fill="url(#mcglow${i})"/>
+      <path transform="translate(0,26)" d="M0 262L30 246L44 252L70 226L84 232L112 250L150 236L176 252L210 232L246 250L290 228L330 248L372 230L410 250L452 232L490 250L538 238V337H0Z" fill="#000" opacity=".55"/>
+      <path d="M0 296L52 280L96 292L150 272L204 290L262 276L320 292L380 274L440 290L494 278L538 290V337H0Z" fill="#07070b"/>
+      <g fill="none" stroke="#f2dc8e" stroke-width="4.5" stroke-linecap="round"><path d="M166 118Q269 26 366 104"/><path d="M372 214Q269 296 188 208"/></g>
+      <polygon fill="#f2dc8e" points="0,0 -20,-10 -20,10" transform="translate(372,108) rotate(38.5)"/><polygon fill="#f2dc8e" points="0,0 -20,-10 -20,10" transform="translate(182,204) rotate(-133.4)"/>
+      ${[40, 398].map((x) => `<g transform="translate(${x},62)"><path d="M0 0H100V86Q100 124 50 146Q0 124 0 86Z" fill="#0c0c14" stroke="#f2dc8e" stroke-width="3.5"/><path d="M8 8H92V84Q92 116 50 135Q8 116 8 84Z" fill="none" stroke="#f2dc8e" stroke-width="1.2" opacity=".6"/></g>`).join("")}
+      <g font-family="Cinzel,serif" font-weight="700" text-anchor="middle" fill="#fff" class="mc-names"><text x="90" y="238" font-size="16">${esc(t.a.h)}</text><text x="448" y="238" font-size="16">${esc(t.b.h)}</text>
+      <text x="269" y="172" font-size="72">${t.moved}</text><text x="269" y="198" font-size="14" letter-spacing="3" fill="#f2dc8e">ASSETS MOVED</text></g></svg>`;
+    const sends = (s) => `<div class="mc-side"><h4>${esc(s.h)} sends</h4><div class="mc-chips">${s.assets.map(([n]) => chip2(n)).join("")}</div></div>`;
+    const gets = (s, from, total2) => `<div class="mc-side"><h4>${esc(s.h)} gets</h4><div class="mc-list">${from.assets.map(([n, v]) => chip2(n, v)).join("")}</div><div class="mc-total"><span>Total</span><span>${fmt(total2)}</span></div></div>`;
     return `<div class="slot"><div class="tcard" role="button" tabindex="0" data-act="flip" aria-label="Flip trade card ${i + 1}">
     <div class="tin">
-      <div class="face"><div class="fh"><b>${t.kind}</b><span>${t.date}</span></div>
-        <div class="swap" style="--ha:${hue(t.a.h)};--hb:${hue(t.b.h)}"><div class="side">${av(t.a.h, 14)}${esc(t.a.h)}</div><div class="ar">⇄</div><div class="side">${av(t.b.h, 14)}${esc(t.b.h)}</div></div>
-        <div class="as"><div class="who">${esc(t.a.h)} sends${more(t.a)}</div>${side(t.a)}<div class="who">${esc(t.b.h)} sends${more(t.b)}</div>${side(t.b)}</div>
-        <div class="flipnote">${t.moved} assets moved · tap to flip</div></div>
-      <div class="face back"><div class="fh"><b>Trade log</b><span>${t.date}</span></div>
-        <div class="as"><div class="who">${esc(t.a.h)} gets${more(t.b)}</div>${side(t.b)}<div class="tot"><span>Total</span><span>${fmt(bT)}</span></div>
-          <div class="who">${esc(t.b.h)} gets${more(t.a)}</div>${side(t.a)}<div class="tot"><span>Total</span><span>${fmt(aT)}</span></div></div>
-        <div class="tug"><i class="ta" style="--a:${(bT / (aT + bT) * 100).toFixed(1)}%"></i><i class="tb"></i></div>
-        <div class="verdict">${esc(win)} won by ${fmt(t.edge)} (${t.pct}% edge)</div></div>
+      <div class="mc"><div class="mc-frame"></div>
+        <div class="mc-bar mc-title"><h3>${title}</h3><div class="mc-cost"><b class="mc-orb">${t.moved}</b>${av(t.a.h, 9)}${av(t.b.h, 9)}</div></div>
+        <div class="mc-art">${art}<div class="mc-logo l">${av(t.a.h, 9)}</div><div class="mc-logo r">${av(t.b.h, 9)}</div></div>
+        <div class="mc-bar mc-type"><h3>Trade — ${day}</h3><i class="mc-gem"></i></div>
+        <div class="mc-text">${sends(t.a)}<hr>${sends(t.b)}<p>${flavor}</p></div>
+        <div class="mc-pt">${t.a.assets.length}/${t.b.assets.length}</div>${foot}</div>
+      <div class="mc back"><div class="mc-frame"></div>
+        <div class="mc-bar mc-title"><h3>The Trade Log</h3><div class="mc-cost">${day}</div></div>
+        <div class="mc-text full">${gets(t.a, t.b, bT)}<hr>${gets(t.b, t.a, aT)}
+          <div class="mc-tug"><i style="width:${(bT / (aT + bT) * 100).toFixed(1)}%"></i></div>
+          <p>${esc(win)} won by ${fmt(t.edge)}.</p></div>
+        <div class="mc-pt">${t.pct}%</div>${foot}</div>
     </div></div></div>`;
   };
   add({ ch: "moves", tone: "ink", real: true, hold: 16e3, html: () => `

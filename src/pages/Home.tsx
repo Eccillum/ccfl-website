@@ -46,12 +46,15 @@ function WeekPicker({ week, max, onChange }: { week: number; max: number; onChan
 function ChampionCard() {
   const { latest, isLoading } = useChampions();
   return (
-    <Card>
+    <Card accent="gold">
       <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2, md: 2.75 }, flexWrap: 'wrap' }}>
         <Icon name="cup" size={84} stroke={color.gold} />
         <Box sx={{ flex: 1, minWidth: 200 }}>
-          <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase' }}>{latest ? `${latest.year} season` : 'Reigning champion'}</Box>
-          <Box sx={{ fontFamily: font.display, fontSize: { xs: 26, md: 34 }, textTransform: 'uppercase' }}>{latest ? `${latest.champion} · champion` : isLoading ? 'Loading…' : 'No champion yet'}</Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.5 }}>
+            <Tag tone="gold">Reigning champion</Tag>
+            {latest && <Box sx={{ fontFamily: font.display, fontSize: 22, color: color.gold, lineHeight: 1 }}>{latest.year}</Box>}
+          </Box>
+          <Box sx={{ fontFamily: font.display, fontSize: { xs: 26, md: 34 }, textTransform: 'uppercase' }}>{latest ? `${latest.champion} · ${latest.year} champion` : isLoading ? 'Loading…' : 'No champion yet'}</Box>
           {latest?.final && <Box sx={{ color: color.muted }}>Title game: {latest.final}</Box>}
         </Box>
         <Pill to="/champions">See champions</Pill>
@@ -135,6 +138,7 @@ export default function Home() {
 
   return (
     <>
+      {!final && <Box sx={{ mb: 2.5 }}><ChampionCard /></Box>}
       {!final && <DisplayTitle>{season} FANTASY SEASON</DisplayTitle>}
       {!final && <WeekPicker week={week} max={start} onChange={setPicked} />}
 
@@ -165,8 +169,6 @@ export default function Home() {
                 <MatchupGrid teams={teams} matchups={matchups.data} loading={matchups.isLoading} error={matchups.error} />
               </>
             )}
-            {!final && <Box sx={{ mt: 2.5 }}><ChampionCard /></Box>}
-
             <Box sx={{ mt: 2.75 }}><PillBar title="MENU" variant="marquee" /></Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(6, 1fr)' }, gridAutoRows: '1fr', gap: '14px', '& > a': { minWidth: 0, minHeight: 124 } }}>
               {/* Keep the tile count a multiple of 6 so every row is full at 2 or 6 across. */}

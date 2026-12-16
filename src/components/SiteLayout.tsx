@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import SiteTicker from '../features/home/TransactionTicker';
+import WrappedBanner from '../features/home/WrappedBanner';
 import CountdownBanner from './CountdownBanner';
 import TodoBanner from './TodoBanner';
 import Box from '@mui/material/Box';
@@ -109,6 +110,7 @@ export default function SiteLayout() {
         <Header />
         <Dash margin="14px 0 16px" />
         <SiteTicker />
+        {pathname === '/' && <WrappedBanner />}
         <Shell key={pathname}>
           <Suspense fallback={<Loading />}>
             <Outlet />

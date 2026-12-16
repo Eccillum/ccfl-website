@@ -105,7 +105,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
       const slotOwner = new Map(Object.entries(d.draft.draft_order ?? {}).map(([userId, slot]) => [slot, userId]));
       const perRound = Number(d.draft.settings.teams) || s.teams.length || 12;
       for (const p of d.picks) {
-        if (!inSlot(p.pick_no, perRound) || (position !== 'All' && p.metadata.position !== position)) continue;
+        if (!inSlot(p.pick_no, perRound)) continue;
         const ownerId = slotOwner.get(p.draft_slot);
         const t = (ownerId ? s.teams.find(x => x.ownerId === ownerId) : undefined) ?? s.teams.find(x => x.rosterId === p.roster_id);
         if (t?.franchise) n.set(t.id, { team: t, count: (n.get(t.id)?.count ?? 0) + 1 });
@@ -186,7 +186,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
 
       <Box>
         <Box component="h2" sx={H2}>STEALS & BUSTS</Box>
-        <Box sx={CAP}>Each pick graded on how the player produced against where he was taken. Filter by position below.</Box>
+        <Box sx={CAP}>Each pick graded on how the player produced against where he was taken. The position buttons filter the best and worst picks only.</Box>
         <Box role="group" aria-label="Position" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center', mb: 2 }}>
           {(['All', ...POSITIONS] as const).map(p => <Pill key={p} size="sm" active={position === p} aria-pressed={position === p} onClick={() => setPosition(p)}>{p}</Pill>)}
         </Box>

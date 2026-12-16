@@ -99,7 +99,7 @@ export default function Records() {
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, minmax(0,1fr))', md: 'repeat(6, minmax(0,1fr))' }, gap: 1.5 }}>
               {book.standings.map(r => (
                 <Box key={r.team.id} component="button" type="button" onClick={() => toggle(r.team.id)} aria-pressed={focus === r.team.id} sx={{ background: 'none', border: 0, p: 0, cursor: 'pointer', color: 'inherit', font: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5, opacity: focus && focus !== r.team.id ? 0.4 : 1 }}>
-                  <Box sx={{ p: '3px', borderRadius: '20px', outline: focus === r.team.id ? `3px solid ${color.gold}` : 'none' }}><TeamAvatar team={r.team} size={64} radius={16} /></Box>
+                  <Box sx={{ p: '3px', borderRadius: '50%', outline: focus === r.team.id ? `3px solid ${color.gold}` : 'none' }}><TeamAvatar team={r.team} size={64} radius={16} /></Box>
                   <Box sx={{ fontSize: 9, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.team.short}</Box>
                 </Box>
               ))}

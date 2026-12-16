@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCFL Wrapped</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="An animated, tap-through story of a fantasy football season, split into six chapters: The Draft, The Moves, The Season, Your Year, Legacy and Every Team. Each slide has motion: rolling scoreboard digits, a balance scale, waiver receipts, passport stamps, flip-over trade cards, an Elo line race and confetti. Resembles a year-in-review story format. Uses 2026 league numbers plus clearly labeled sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="wrapped.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="cup" viewBox="0 0 64 80">
+      <path d="M14 6h36v20c0 11-8 19-18 19S14 37 14 26V6z" fill="currentColor"/>
+      <path d="M14 12H4c0 12 5 20 12 22M50 12h10c0 12-5 20-12 22" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+      <rect x="28" y="44" width="8" height="14" fill="currentColor"/>
+      <rect x="18" y="58" width="28" height="8" rx="2" fill="currentColor"/>
+      <rect x="14" y="66" width="36" height="8" rx="2" fill="currentColor"/>
+    </symbol>
+    <symbol id="ball" viewBox="0 0 120 70">
+      <ellipse cx="60" cy="35" rx="56" ry="31" fill="currentColor"/>
+      <path d="M22 12c10 14 10 32 0 46M98 12c-10 14-10 32 0 46" fill="none" stroke="#0a0e13" stroke-width="3" opacity=".55"/>
+      <path d="M44 35h32M50 27v16M60 27v16M70 27v16" stroke="#f1ece0" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="desk">
+<nav id="rail" class="rail" aria-label="Chapters"></nav>
+<div id="stage" class="stage" data-ch="cover">
+  <div id="host" class="host"></div>
+
+  <div class="chrome">
+    <div class="top">
+      <div id="segs" class="segs" aria-hidden="true"></div>
+      <div class="toprow">
+        <span class="brand">CCFL <b>Wrapped</b></span>
+        <span id="chlabel" class="chlabel"></span>
+        <span class="ctl">
+          <a class="ib" href="/" aria-label="Back to the CCFL site" title="Back to the site"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></a>
+          <button class="ib" id="btn-auto" data-act="auto" aria-label="Play slideshow" title="Auto-play (P)">
+            <svg viewBox="0 0 24 24" width="100%" height="100%"><path id="ico-auto" d="M8 5v14l11-7z" fill="currentColor"/></svg>
+          </button>
+          <button class="ib" data-act="restart" aria-label="Restart" title="Restart">
+            <svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 5a7 7 0 1 1-6.7 9h2.1A5 5 0 1 0 12 7v3L7 6l5-4v3z" fill="currentColor"/></svg>
+          </button>
+        </span>
+      </div>
+    </div>
+    <button class="tap tapL" data-act="prev" aria-label="Previous slide"></button>
+    <button class="tap tapR" data-act="next" aria-label="Next slide"></button>
+    <div class="foot">
+      <span class="ftag">CCFL.FOOTBALL/WRAPPED</span>
+      <span id="chip" class="datachip"></span>
+      <span class="nav">
+        <button class="nb" id="btn-prev" data-act="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="nb nbn" id="btn-next" data-act="next" aria-label="Next slide"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </span>
+    </div>
+  </div>
+</div>
+<aside class="hints" aria-hidden="true">
+  <div class="hk"><kbd>&larr;</kbd><kbd>&rarr;</kbd><span>Previous / next</span></div>
+  <div class="hk"><kbd>Space</kbd><span>Next slide</span></div>
+  <div class="hk"><kbd>P</kbd><span>Auto-play</span></div>
+  <div class="hk"><kbd>Home</kbd><span>Restart</span></div>
+  <p class="hnote">Click the left or right edge of a slide to move. Each slide has its own link, so you can share one.</p>
+</aside>
+</div>
+
+<script src="wrapped-data.js"></script>
+<script src="wrapped.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Switch from '@mui/material/Switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { FLAGS } from '../../features/flags';
+import { FLAGS, TESTER_FLAGS } from '../../features/flags';
 import { useLeagueTeams, useCurrentLeague } from '../../hooks/useSleeper';
 import { listApprovedUsers, setApprovedUserFlag, type ApprovedUser } from '../../lib/store/collections';
 import { color, font } from '../../theme/tokens';
@@ -52,7 +52,7 @@ export default function AdminTesters() {
                 <Box sx={{ fontFamily: font.display, fontSize: 20, textTransform: 'uppercase' }}>{teamName(u) ?? u.displayName ?? 'No team linked'}</Box>
                 <Box sx={{ color: color.muted, fontSize: 12 }}>{u.displayName ?? u.email}</Box>
               </Box>
-              {FLAGS.map(f => {
+              {TESTER_FLAGS.map(f => {
                 const on = u.flags?.[f.key] === true;
                 return (
                   <Box key={f.key} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>

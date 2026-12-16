@@ -39,8 +39,8 @@ function Step({ team, place, tint, height, avatar }: { team?: Team; place: numbe
           {first && [['-14%', '6%', 0], ['104%', '0%', 0.7], ['-6%', '58%', 1.3], ['100%', '52%', 0.35]].map(([l, t, d], i) => (
             <Box key={i} component="span" sx={{ position: 'absolute', left: l as string, top: t as string, color: color.gold, fontSize: 22, lineHeight: 1, animation: `twinkle 2.2s ease-in-out ${d}s infinite`, pointerEvents: 'none' }}>✦</Box>
           ))}
-          <Box sx={{ display: { xs: 'none', md: 'block' }, border: first ? `4px solid ${color.gold}` : outline, borderRadius: '24px', overflow: 'hidden', boxShadow: first ? `0 0 0 4px ${color.ground}, 0 0 28px rgba(255,200,60,.45)` : 'none' }}><TeamAvatar team={team} size={avatar.md} radius={20} /></Box>
-          <Box sx={{ display: { xs: 'block', md: 'none' }, border: first ? `3px solid ${color.gold}` : outline, borderRadius: '18px', overflow: 'hidden' }}><TeamAvatar team={team} size={avatar.xs} radius={14} /></Box>
+          <Box sx={{ display: { xs: 'none', md: 'block' }, border: first ? `4px solid ${color.gold}` : outline, borderRadius: '50%', overflow: 'hidden', boxShadow: first ? `0 0 0 4px ${color.ground}, 0 0 28px rgba(255,200,60,.45)` : 'none' }}><TeamAvatar team={team} size={avatar.md} radius={20} /></Box>
+          <Box sx={{ display: { xs: 'block', md: 'none' }, border: first ? `3px solid ${color.gold}` : outline, borderRadius: '50%', overflow: 'hidden' }}><TeamAvatar team={team} size={avatar.xs} radius={14} /></Box>
           <Box sx={{ mt: 0.75, fontFamily: font.display, fontSize: first ? { xs: 15, md: 24 } : { xs: 12, md: 18 }, textTransform: 'uppercase', textAlign: 'center', lineHeight: 1.1, whiteSpace: 'nowrap' }}>{team.name}</Box>
           <Box sx={{ color: color.muted, fontWeight: 800, fontSize: { xs: 12, md: 14 }, mt: 0.25 }}>{record(team)}</Box>
         </Box>

@@ -62,7 +62,7 @@ export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string
           aria-label={t.name}
           aria-current={t.id === activeId ? 'page' : undefined}
           title={t.name}
-          sx={{ borderRadius: largeAvatar(t.avatarUrl) !== t.avatarUrl ? '50%' : '14px', p: '3px', border: t.id === activeId ? outline : '2.5px solid transparent', display: 'block', opacity: t.id === activeId ? 1 : 0.85, '&:hover': { opacity: 1 } }}
+          sx={{ borderRadius: '50%', p: '3px', border: t.id === activeId ? outline : '2.5px solid transparent', display: 'block', opacity: t.id === activeId ? 1 : 0.85, '&:hover': { opacity: 1 } }}
         >
           <TeamAvatar team={t} size={38} crop />
         </Box>

@@ -950,6 +950,7 @@ button {
 }
 .donut .mid small {
   display: block;
+  margin-top: calc(2.6*var(--u));
   font-family: var(--mono);
   font-size: calc(2.8*var(--u));
   letter-spacing: .14em;
@@ -2548,4 +2549,106 @@ body {
 }
 .mc-foot span:last-child {
   text-align: right;
+}
+@keyframes sweep {
+  from {
+    stroke-dasharray: 0 1;
+  }
+}
+.ma {
+  width: 100%;
+  border-radius: calc(3.6*var(--u));
+  overflow: hidden;
+  background: #12151c;
+  color: #f5f1e8;
+  box-shadow: 0 calc(2*var(--u)) calc(6*var(--u)) rgba(0, 0, 0, .3);
+  text-align: left;
+}
+.ma-head {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(3*var(--u));
+  padding: calc(3*var(--u)) calc(3.6*var(--u)) 0;
+  border-bottom: calc(.8*var(--u)) solid var(--pop);
+}
+.ma-head img {
+  width: calc(30*var(--u));
+  aspect-ratio: 350/254;
+  object-fit: cover;
+  flex: none;
+}
+.ma-head div {
+  min-width: 0;
+  padding-bottom: calc(2.4*var(--u));
+}
+.ma-head b {
+  display: block;
+  font-family: var(--disp);
+  font-weight: 900;
+  font-size: calc(8.2*var(--u));
+  line-height: .95;
+  text-transform: uppercase;
+}
+.ma-head span {
+  display: block;
+  margin-top: calc(1.4*var(--u));
+  font-family: var(--mono);
+  font-size: calc(2.8*var(--u));
+  letter-spacing: .14em;
+  color: var(--pop);
+}
+.ma ol {
+  list-style: none;
+  margin: 0;
+  padding: calc(1.6*var(--u)) calc(3.6*var(--u));
+}
+.ma li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(3*var(--u));
+  padding: calc(2.2*var(--u)) 0;
+}
+.ma li + li::before {
+  content: "";
+  position: absolute;
+  left: calc(4.3*var(--u));
+  top: calc(-2.2*var(--u));
+  height: calc(4.4*var(--u));
+  width: calc(.5*var(--u));
+  background: rgba(245, 241, 232, .35);
+}
+.ma li > div {
+  flex: 1;
+  min-width: 0;
+}
+.ma li b {
+  display: block;
+  font-size: calc(4*var(--u));
+  line-height: 1.2;
+}
+.ma li span:not(.av) {
+  display: block;
+  font-family: var(--mono);
+  font-size: calc(2.7*var(--u));
+  opacity: .7;
+}
+.ma li em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: calc(2.8*var(--u));
+  white-space: nowrap;
+  padding: calc(.8*var(--u)) calc(2*var(--u));
+  border-radius: calc(4*var(--u));
+  background: rgba(245, 241, 232, .12);
+}
+.ma li.now em {
+  background: var(--pop);
+  color: #12151c;
+}
+.colv > .ma {
+  --u:.66cqh;
+  width: calc(84*var(--u));
+  align-self: center;
 }

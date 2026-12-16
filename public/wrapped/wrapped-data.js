@@ -179,7 +179,10 @@ window.WRAPPED_DATA = {
     "mostAdded": {
       "n": "Konata Mumpfield",
       "adds": 4,
-      "id": "12718"
+      "id": "12718",
+      "pos": "WR",
+      "team": "LAR",
+      "stops": [{ "h": "Lewis5289", "when": "Sep 30 to Oct 6", "held": "6 days" }, { "h": "cjsnavy13", "when": "Oct 21 to Nov 5", "held": "15 days" }, { "h": "Lewis5289", "when": "Nov 22", "held": "Same day" }, { "h": "LilMac1315", "when": "Since Nov 24", "held": "$13 bid", "now": true }]
     },
     "flyer": {
       "h": "MDN97",

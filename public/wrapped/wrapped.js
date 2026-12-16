@@ -275,20 +275,23 @@
       </div>`).join("")}</div>
   </div>`;
   } });
-  add({ ch: "moves", tone: "chap", real: true, html: () => `
-  <div class="body center">
+  add({ ch: "moves", tone: "chap", real: true, hold: 11e3, html: () => {
+    const P = M.mostAdded, stops = P.stops || [], teams = new Set(stops.map((s) => s.h)).size;
+    return `
+  <div class="body" style="gap:calc(3*var(--u))">
     <div class="kick rise" ${d(100)}>Most-added player</div>
-    <div class="addbtn"><div class="plus" ${d(300)}>+</div></div>
-    ${M.mostAdded.id ? `<div class="rise" ${d(500)}>${pav(M.mostAdded, 18)}</div>` : ""}
-    <h2 class="hl rise" ${d(700)}>${esc(M.mostAdded.n)}</h2>
-    <p class="sub rise" style="--d:${900}ms;text-align:center">Added ${M.mostAdded.adds} times.</p>
-    <div class="pulses">${Array.from({ length: M.mostAdded.adds }, (_, i) => `<i ${d(1300 + i * 350)}>${i + 1}</i>`).join("")}</div>
-  </div>` });
+    <h2 class="hl s rise" ${d(200)}>${P.adds} adds. ${teams} teams.</h2>
+    <div class="ma rise" ${d(450)}>
+      <div class="ma-head">${P.id ? `<img src="${pimg(P.id)}" alt="" onerror="this.remove()">` : ""}<div><b>${esc(P.n)}</b><span>${P.pos || ""} · ${P.team || ""}</span></div></div>
+      <ol>${stops.map((s, i) => `<li class="fromL${s.now ? " now" : ""}" ${d(800 + i * 450)}>${av(s.h, 9)}<div><b>${esc(s.h)}</b><span>${s.when}</span></div><em>${s.held}</em></li>`).join("")}</ol>
+    </div>
+  </div>`;
+  } });
   add({ ch: "moves", tone: "ink", real: true, html: () => {
     const f = M.trades / M.transactions, c = 2 * Math.PI * 45;
     return `<div class="body center" style="gap:calc(5*var(--u))">
     <h2 class="hl rise" ${d(100)}>${M.trades <= 10 ? "Only " : ""}${M.trades} trades.</h2>
-    <div class="donut rise" ${d(300)}><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="45" stroke="color-mix(in srgb,#f1ece0 16%,transparent)"/><circle cx="60" cy="60" r="45" stroke="var(--pop)" stroke-linecap="round" pathLength="1" stroke-dasharray="${f.toFixed(4)} 1" style="animation:growx 1.6s ease-out .8s both;transform-origin:center"/></svg>
+    <div class="donut rise" ${d(300)}><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="45" stroke="color-mix(in srgb,#f1ece0 16%,transparent)"/><circle cx="60" cy="60" r="45" stroke="var(--pop)" pathLength="1" stroke-dasharray="${f.toFixed(4)} 1" style="animation:sweep 1.6s ease-out .8s both"/></svg>
       <div class="mid"><div>${cnt(M.trades, 700)}<small>of ${M.transactions} moves</small></div></div></div>
     <p class="sub rise" style="--d:${1300}ms;text-align:center">That is about ${Math.round(f * 100)}% of the ledger.${f <= 0.05 ? "" : ""}</p>
   </div>`;

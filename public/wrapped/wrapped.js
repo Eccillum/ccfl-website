@@ -110,10 +110,13 @@
   const award = (tag, name, note, delay, bad) => `<div class="award ${bad ? "bad" : ""} rise" ${d(delay)}>${av(name, 11)}<div><small>${tag}</small><b>${esc(name)}</b><em>${note}</em></div></div>`;
   const pimg = (id) => `https://sleepercdn.com/content/nfl/players/thumb/${id}.jpg`;
   const pav = (p, s) => p.id ? `<span class="av pimg" style="--h:${hue(p.n)};--s:calc(${s}*var(--u))"><img src="${pimg(p.id)}" alt="" onerror="this.remove()">${esc(ini(p.n))}</span>` : av(p.n, s);
-  const pcard = (tag, p, sub, delay = 200) => `
-  <div class="pc popin" ${d(delay)}><i>#${p.pick}</i>${p.id ? `<img class="phead" src="${pimg(p.id)}" alt="${esc(p.n)}" onerror="this.remove()">` : ""}<b>${ini(p.n)}</b></div>
-  <div class="ptag popin" ${d(delay + 250)}>${tag}</div>
-  <div class="pname"><h2 class="hl rise" ${d(delay + 400)}>${esc(p.n)}</h2><p class="sub rise" style="--d:${delay + 600}ms;margin:calc(2*var(--u)) auto 0">${sub}</p></div>`;
+  const pcard = (tag, p, delay = 200) => `
+  <div class="kick rise" ${d(100)}>${tag}</div>
+  <div class="pc popin" ${d(delay)}>
+    <div class="shot">${p.id ? `<img src="${pimg(p.id)}" alt="" onerror="this.remove()">` : ""}<b>${ini(p.n)}</b><i>Pick ${p.pick}</i></div>
+    <div class="plate"><h2>${esc(p.n)}</h2>
+      <div class="who">${av(p.h, 9)}<span>${esc(p.h)}</span><em><strong>${p.pts}</strong>pts</em></div></div>
+  </div>`;
   function eloChart() {
     const E = D.elo, W = 520, H2 = 300, L = 8, T = 14, R = 112, B = 26, n = E.series[0].v.length;
     const x = (i) => L + (W - L - R) * i / (n - 1), y = (v) => T + (H2 - T - B) * (1 - (v - E.min) / (E.max - E.min));
@@ -224,13 +227,13 @@
         <span class="val">#${p.pick}</span>
       </div>`).join("")}</div>
   </div>` });
-  add({ ch: "draft", tone: "ink", real: true, html: () => `<div class="body center" style="gap:calc(3*var(--u))">${pcard("Best pick", D.draft.best, `Selected with pick ${D.draft.best.pick} by ${esc(D.draft.best.h)} · ${D.draft.best.pts} pts`)}</div>` });
+  add({ ch: "draft", tone: "ink", real: true, html: () => `<div class="body center" style="gap:calc(3*var(--u))">${pcard("Best pick", D.draft.best)}</div>` });
   add({ ch: "draft", tone: "chap", real: true, html: () => `
-  <div class="body center" style="gap:calc(3*var(--u))">${pcard("Steal of the draft", D.draft.steal, `Taken with pick ${D.draft.steal.pick} by ${esc(D.draft.steal.h)} · ${D.draft.steal.pts} pts`, 150)}
+  <div class="body center" style="gap:calc(3*var(--u))">${pcard("Steal of the draft", D.draft.steal, 150)}
     <div  class="rise" style="--d:${1200}ms;width:100%"><div class="track"><span class="mk" style="--at:${(D.draft.steal.pick / D.draft.players * 100).toFixed(1)}%">${D.draft.steal.pick}</span></div>
     <div class="tl"><span>Pick 1</span><span>Pick ${D.draft.players}</span></div></div>
   </div>` });
-  add({ ch: "draft", tone: "ink", real: true, html: () => `<div class="body center" style="gap:calc(3*var(--u))">${pcard("Worst pick", D.draft.worst, `Selected with pick ${D.draft.worst.pick} by ${esc(D.draft.worst.h)} · ${D.draft.worst.pts} pts`)}</div>` });
+  add({ ch: "draft", tone: "ink", real: true, html: () => `<div class="body center" style="gap:calc(3*var(--u))">${pcard("Worst pick", D.draft.worst)}</div>` });
   add(chapter("moves", "Every add, drop and trade."));
   add({ ch: "moves", tone: "chap", real: true, html: () => `
   <div class="body">
@@ -314,7 +317,7 @@
       s += `<path class="ln" pathLength="1" d="${arc(a, b, bend)}" stroke="#ffe3a1" style="--d:${900 + i * 900}ms;stroke-width:3"/>`;
     });
     names.forEach((n) => {
-      const [x, y, a] = pos[n], me = n === M.homebody.h, hot = n === M.flyer.h, left = Math.cos(a) < -0.3, mid = Math.abs(Math.cos(a)) <= 0.3;
+      const [x, y, a] = pos[n], me = D.youBy[n]?.trades === 0, hot = n === M.flyer.h, left = Math.cos(a) < -0.3, mid = Math.abs(Math.cos(a)) <= 0.3;
       s += `<g class="${me ? "endlab" : ""}" style="--d:300ms"><circle cx="${x}" cy="${y}" r="${hot ? 8 : 6}" fill="${hot ? "#ffe3a1" : me ? "none" : "#fff6e6"}" ${me ? 'stroke="#ffe3a1" stroke-width="2" stroke-dasharray="3 3"' : ""}/>
       <text x="${x + (mid ? 0 : left ? -12 : 12)}" y="${y + (mid ? Math.sin(a) < 0 ? -12 : 20 : 4)}" text-anchor="${mid ? "middle" : left ? "end" : "start"}" style="font-size:10px;font-weight:${hot || me ? 600 : 500};opacity:${hot || me ? 1 : 0.8}">${n.slice(0, 12)}</text></g>`;
     });
@@ -323,7 +326,7 @@
   add({ ch: "moves", tone: "chap", real: true, hold: 1e4, html: () => `
   <div class="body" style="gap:calc(3*var(--u))">
     <div class="kick rise" ${d(100)}>Trade routes</div>
-    <h2 class="hl s rise" ${d(200)}>One busy trader. One who held tight.</h2>
+    <h2 class="hl s rise" ${d(200)}>One busy trader. ${M.homebody.tied ? `${M.homebody.tied + 1} who sat out.` : "One who held tight."}</h2>
     <div class="rise" style="--d:400ms;width:78%;align-self:center">${routeMap()}</div>
     ${award("Most active trader", M.flyer.h, `${M.flyer.trades} trades with ${M.flyer.teams} ${M.flyer.teams === 1 ? "team" : "teams"}.`, 3600)}
     ${award(M.homebody.trades === 0 ? "Never traded" : "Fewest trades", M.homebody.h, M.homebody.tied ? `Tied with ${M.homebody.tied} other${M.homebody.tied === 1 ? "" : "s"}.` : "Nobody else sat out as long.", 3900, true)}
@@ -352,7 +355,7 @@
     <h2 class="hl s rise" ${d(200)}>The big swaps</h2>
     <div class="deckwrap rise" ${d(500)}>
       <div class="deck">${M.tradeCards.map(tradeCard).join("")}</div>
-      <div class="dots"><button data-act="deck" data-dir="-1" aria-label="Previous trade">‹</button><span>Swipe or press the arrows. Tap a card to flip it.</span><button data-act="deck" data-dir="1" aria-label="Next trade">›</button></div>
+      <div class="dctl"><button class="darr l" data-act="deck" data-dir="-1" aria-label="Previous trade">‹</button><span class="dcount"></span><button class="darr r" data-act="deck" data-dir="1" aria-label="Next trade">›</button></div>
     </div>
   </div>` });
   add(chapter("season", "Thirteen weeks of drama, and the numbers behind it."));
@@ -574,7 +577,7 @@
         <div class="tc" style="--h:${hue(t.f)}"><div class="rk">${String(i + 1).padStart(2, "0")}</div><div class="nmx">${esc(t.f)}</div><div class="aw">${a.titles ? a.titles + "× champion" : `Best: ${a.best.y}, ${a.best.w}–${a.best.l}`}</div>
         <dl><div><dt>${D.season} record</dt><dd>${t.w}–${t.l}</dd></div><div><dt>Points for</dt><dd>${G(t.pf)}</dd></div><div><dt>All-time</dt><dd>${a.w}–${a.l}</dd></div><div><dt>Seasons</dt><dd>${a.seasons}</dd></div></dl></div>`;
   }).join("")}</div>
-      <div class="tcn"><button data-act="deck" data-dir="-1" aria-label="Previous team">‹</button><span>Swipe or use the arrows</span><button data-act="deck" data-dir="1" aria-label="Next team">›</button></div>
+      <div class="dctl"><button class="darr l" data-act="deck" data-dir="-1" aria-label="Previous team">‹</button><span class="dcount"></span><button class="darr r" data-act="deck" data-dir="1" aria-label="Next team">›</button></div>
     </div>
   </div>` });
   add({ ch: "teams", tone: "chap", real: true, hold: 12e3, html: () => `
@@ -599,7 +602,28 @@
   segsEl.innerHTML = CH.map(() => '<div class="seg"><i></i></div>').join("");
   const segs = [...segsEl.querySelectorAll("i")];
   const chIdx = CH.map((c) => S.map((s, i) => s.ch === c.id ? i : -1).filter((i) => i >= 0));
+  const deckAt = (sc) => {
+    const x = sc.scrollLeft + sc.children[0].offsetLeft;
+    let best = 0;
+    [...sc.children].forEach((c, i) => {
+      if (Math.abs(c.offsetLeft - x) < Math.abs(sc.children[best].offsetLeft - x)) best = i;
+    });
+    return best;
+  };
+  const deckShow = (sc, i) => {
+    const out = sc.closest(".deckwrap").querySelector(".dcount");
+    if (out) out.textContent = `${i + 1} / ${sc.children.length}`;
+  };
   function hydrate(el) {
+    el.querySelectorAll(".deck,.tdeck").forEach((sc) => {
+      if (!sc.children.length) return;
+      deckShow(sc, 0);
+      let t = 0;
+      sc.addEventListener("scroll", () => {
+        clearTimeout(t);
+        t = setTimeout(() => deckShow(sc, deckAt(sc)), 120);
+      }, { passive: true });
+    });
     if (reduce) return;
     el.querySelectorAll("[data-count]").forEach((n) => {
       const to = parseFloat(n.dataset.count), dec = +n.dataset.dec || 0, del = +n.dataset.delay || 300, dur = +n.dataset.dur || 1200, suf = n.dataset.suf || "";
@@ -660,7 +684,7 @@
   function widen(el) {
     if (!wideMQ.matches) return;
     const b = el.querySelector(".body");
-    if (!b) return;
+    if (!b || b.querySelector(":scope>.pc")) return;
     const kids = [...b.children], t = [], v = [];
     kids.forEach((k) => (TXT.test(k.getAttribute("class") || "") ? t : v).push(k));
     const ct = document.createElement("div");
@@ -738,9 +762,11 @@
       render();
     } else if (act === "flip") a.classList.toggle("flipped");
     else if (act === "deck") {
-      const sc = a.closest(".deckwrap").querySelector(".deck,.tdeck");
-      const k = sc.firstElementChild ? sc.firstElementChild.getBoundingClientRect().width : sc.clientWidth;
-      sc.scrollBy({ left: +a.dataset.dir * (k + 12), behavior: reduce ? "auto" : "smooth" });
+      setAuto(false);
+      const sc = a.closest(".deckwrap").querySelector(".deck,.tdeck"), n = sc.children.length;
+      const to = (deckAt(sc) + Number(a.dataset.dir) + n) % n;
+      sc.scrollTo({ left: sc.children[to].offsetLeft - sc.children[0].offsetLeft, behavior: reduce ? "auto" : "smooth" });
+      deckShow(sc, to);
     } else if (act === "pick") {
       sel = franchises.find((f) => f === a.dataset.h || tname(f) === a.dataset.h) || sel;
       go(1);

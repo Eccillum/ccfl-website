@@ -296,6 +296,104 @@ window.WRAPPED_DATA = {
         "winner": "a",
         "edge": 1781,
         "pct": 22
+      },
+      {
+        "kind": "Most even",
+        "date": "Aug 24, 2026",
+        "moved": 5,
+        "a": {
+          "h": "MDN97",
+          "assets": [
+            [
+              "Amon-Ra St. Brown",
+              7304
+            ],
+            [
+              "2026 3rd (T. Tagovailoa)",
+              194
+            ]
+          ]
+        },
+        "b": {
+          "h": "Lewis5289",
+          "assets": [
+            [
+              "2026 1st (J. Tyson)",
+              2915
+            ],
+            [
+              "2027 1st",
+              2907
+            ],
+            [
+              "Michael Penix Jr.",
+              1511
+            ]
+          ]
+        },
+        "winner": "b",
+        "edge": 165,
+        "pct": 1
+      },
+      {
+        "kind": "Most firsts",
+        "date": "Aug 24, 2026",
+        "moved": 4,
+        "a": {
+          "h": "MDN97",
+          "assets": [
+            [
+              "2027 1st",
+              2907
+            ],
+            [
+              "2027 1st",
+              2907
+            ],
+            [
+              "2026 1st (C. Bell)",
+              1240
+            ]
+          ]
+        },
+        "b": {
+          "h": "YaboiLucky",
+          "assets": [
+            [
+              "2026 1st (J. Love)",
+              5170
+            ]
+          ]
+        },
+        "winner": "b",
+        "edge": 1884,
+        "pct": 15
+      },
+      {
+        "kind": "Latest deal",
+        "date": "Nov 29, 2026",
+        "moved": 2,
+        "a": {
+          "h": "MDN97",
+          "assets": [
+            [
+              "Antonio Williams",
+              1843
+            ]
+          ]
+        },
+        "b": {
+          "h": "Lewis5289",
+          "assets": [
+            [
+              "2028 1st",
+              2353
+            ]
+          ]
+        },
+        "winner": "a",
+        "edge": 510,
+        "pct": 12
       }
     ]
   },

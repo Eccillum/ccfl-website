@@ -1,3 +1,4 @@
+import { largeAvatar } from '../../data/franchises';
 import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -7,7 +8,6 @@ import { preseasonRanks, rostersAtCutoff } from '../../lib/preseasonPower';
 import { sleeperApi } from '../../lib/sleeper/api';
 import type { Team } from '../../lib/league';
 import { color, font, outline } from '../../theme/tokens';
-import { largeAvatar } from '../../data/franchises';
 import { Card, Loading, TeamAvatar } from '../../ui';
 
 const LINE_COLORS = ['#FF6B6B', '#FFC93C', '#3DDC97', '#6EA8FF', '#B79CFF', '#FFA057', '#5FD8E8', '#A8E063', '#FF7EB6', '#8F9BFF', '#FFD6A0', '#E8C07A'];
@@ -155,15 +155,19 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
           ))}
           {ordered.map(t => {
             const y = yAt(final.get(t.rosterId) ?? teams.length);
-            const face = largeAvatar(t.avatarUrl) !== t.avatarUrl;
+            const art = !!t.avatarUrl && largeAvatar(t.avatarUrl) === t.avatarUrl && !/sleepercdn|sleeper\.com/.test(t.avatarUrl);
+            const size = art ? 32 * 1.18 : 32;
+            const centre = art ? 0.46875 : 0.5;
             return (
               <g key={t.id} opacity={progress >= 1 ? (dim(t.id) ? 0.2 : 1) : 0} style={{ transition: 'opacity .2s' }}>
-                <rect x={X1 + 8} y={y - 17} width={34} height={34} rx={face ? 17 : 7} fill={color.card} stroke={color.cream} strokeWidth={1.5} />
+                {/* Same zoom as TeamAvatar: the drawn team art is a square whose face is off-centre. */}
+                <circle cx={X1 + 25} cy={y} r={16} fill={color.cream} />
                 {t.avatarUrl && (
-                  <g clipPath={face ? `url(#face-${t.id})` : undefined}>
-                    <image href={t.avatarUrl} x={X1 + 9} y={y - 16} width={32} height={32} preserveAspectRatio="xMidYMid slice" />
+                  <g clipPath={`url(#face-${t.id})`}>
+                    <image href={t.avatarUrl} x={X1 + 25 - size * centre} y={y - size * centre} width={size} height={size} preserveAspectRatio="xMidYMid slice" />
                   </g>
                 )}
+                <circle cx={X1 + 25} cy={y} r={16.5} fill="none" stroke={color.cream} strokeWidth={1.5} />
               </g>
             );
           })}

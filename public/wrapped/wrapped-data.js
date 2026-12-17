@@ -1,5 +1,18 @@
 window.WRAPPED_DATA = {
-  "hunt": { "week": "Week 15", "round": "semifinals", "games": [["MattPitzer", "Lewis5289"], ["SulsDaddy", "cjsnavy13"]] },
+  "hunt": {
+    "week": "Week 15",
+    "round": "semifinals",
+    "games": [
+      [
+        "MattPitzer",
+        "Lewis5289"
+      ],
+      [
+        "SulsDaddy",
+        "cjsnavy13"
+      ]
+    ]
+  },
   "season": 2026,
   "meta": {
     "through": 14,
@@ -183,7 +196,29 @@ window.WRAPPED_DATA = {
       "id": "12718",
       "pos": "WR",
       "team": "LAR",
-      "stops": [{ "h": "Lewis5289", "when": "Sep 30 to Oct 6", "held": "6 days" }, { "h": "cjsnavy13", "when": "Oct 21 to Nov 5", "held": "15 days" }, { "h": "Lewis5289", "when": "Nov 22", "held": "Same day" }, { "h": "LilMac1315", "when": "Since Nov 24", "held": "$13 bid", "now": true }]
+      "stops": [
+        {
+          "h": "Lewis5289",
+          "when": "Sep 30 to Oct 6",
+          "held": "6 days"
+        },
+        {
+          "h": "cjsnavy13",
+          "when": "Oct 21 to Nov 5",
+          "held": "15 days"
+        },
+        {
+          "h": "Lewis5289",
+          "when": "Nov 22",
+          "held": "Same day"
+        },
+        {
+          "h": "LilMac1315",
+          "when": "Since Nov 24",
+          "held": "$13 bid",
+          "now": true
+        }
+      ]
     },
     "flyer": {
       "h": "MDN97",
@@ -444,23 +479,7 @@ window.WRAPPED_DATA = {
         "ws": 122.38,
         "l": "cmassie97",
         "ls": 113.46,
-        "p": 30
-      },
-      {
-        "wk": 3,
-        "w": "dylanren",
-        "ws": 168.34,
-        "l": "MDN97",
-        "ls": 166.22,
-        "p": 32
-      },
-      {
-        "wk": 2,
-        "w": "dylanren",
-        "ws": 152.62,
-        "l": "cmassie97",
-        "ls": 135.74,
-        "p": 34
+        "p": 21
       },
       {
         "wk": 11,
@@ -468,7 +487,23 @@ window.WRAPPED_DATA = {
         "ws": 132.64,
         "l": "cmassie97",
         "ls": 114.84,
-        "p": 35
+        "p": 22
+      },
+      {
+        "wk": 8,
+        "w": "PrinceAdrian15",
+        "ws": 154,
+        "l": "MDN97",
+        "ls": 75.2,
+        "p": 25
+      },
+      {
+        "wk": 5,
+        "w": "cjsnavy13",
+        "ws": 153.76,
+        "l": "MDN97",
+        "ls": 113.1,
+        "p": 28
       }
     ],
     "marks": [
@@ -537,112 +572,112 @@ window.WRAPPED_DATA = {
     ]
   },
   "elo": {
-    "min": 1400,
-    "max": 1650,
+    "min": 1350,
+    "max": 1700,
     "series": [
       {
-        "h": "SulsDaddy",
+        "h": "MattPitzer",
         "c": "#f5b83d",
         "v": [
-          1480,
-          1491,
-          1501,
-          1512,
-          1523,
+          1468,
+          1460,
+          1457,
+          1448,
+          1481,
+          1457,
+          1484,
+          1507,
+          1481,
+          1505,
+          1509,
           1531,
-          1541,
-          1529,
-          1538,
-          1549,
+          1557,
+          1568,
+          1586
+        ]
+      },
+      {
+        "h": "SulsDaddy",
+        "c": "#5cc8ff",
+        "v": [
+          1477,
+          1507,
+          1537,
+          1543,
+          1558,
+          1552,
+          1574,
+          1546,
+          1544,
           1559,
-          1567,
           1576,
-          1563,
-          1563
+          1574,
+          1593,
+          1576,
+          1561
         ]
       },
       {
         "h": "cmassie97",
-        "c": "#5cc8ff",
+        "c": "#ff8a5c",
         "v": [
-          1550,
-          1560,
-          1547,
-          1555,
-          1544,
-          1553,
-          1561,
-          1570,
-          1578,
+          1558,
+          1579,
+          1565,
           1588,
-          1597,
-          1584,
-          1570,
-          1559,
-          1547
+          1568,
+          1593,
+          1593,
+          1603,
+          1624,
+          1644,
+          1659,
+          1631,
+          1600,
+          1587,
+          1558
         ]
       },
       {
-        "h": "MattPitzer",
-        "c": "#ff8a5c",
+        "h": "Lewis5289",
+        "c": "#5ee59a",
         "v": [
-          1481,
-          1474,
-          1486,
-          1478,
-          1487,
-          1478,
+          1473,
+          1498,
+          1516,
+          1533,
+          1538,
+          1514,
           1489,
-          1499,
-          1490,
+          1484,
           1500,
-          1510,
+          1489,
+          1484,
+          1504,
           1520,
-          1530,
-          1541,
-          1541
+          1546,
+          1558
         ]
       },
       {
         "h": "cjsnavy13",
-        "c": "#5ee59a",
-        "v": [
-          1500,
-          1489,
-          1501,
-          1511,
-          1500,
-          1512,
-          1522,
-          1529,
-          1521,
-          1530,
-          1538,
-          1527,
-          1519,
-          1527,
-          1536
-        ]
-      },
-      {
-        "h": "YaboiLucky",
         "c": "#d7c6ff",
         "v": [
-          1466,
-          1475,
-          1468,
-          1460,
-          1450,
-          1442,
-          1435,
+          1418,
+          1395,
           1427,
+          1430,
           1419,
-          1411,
-          1423,
-          1435,
-          1449,
-          1441,
-          1453
+          1446,
+          1467,
+          1493,
+          1495,
+          1521,
+          1549,
+          1527,
+          1500,
+          1520,
+          1536
         ]
       }
     ]
@@ -718,8 +753,8 @@ window.WRAPPED_DATA = {
     "pf": 1733.58,
     "pfRank": 7,
     "rank": 8,
-    "elo": 1510,
-    "eloPeak": 1590,
+    "elo": 1483,
+    "eloPeak": 1690,
     "stats": [
       [
         "Draft",
@@ -816,8 +851,8 @@ window.WRAPPED_DATA = {
       "pf": 1733.58,
       "pfRank": 7,
       "rank": 8,
-      "elo": 1510,
-      "eloPeak": 1590,
+      "elo": 1483,
+      "eloPeak": 1690,
       "stats": [
         [
           "Draft",
@@ -908,8 +943,8 @@ window.WRAPPED_DATA = {
       "pf": 1633.54,
       "pfRank": 9,
       "rank": 10,
-      "elo": 1487,
-      "eloPeak": 1536,
+      "elo": 1473,
+      "eloPeak": 1608,
       "stats": [
         [
           "Draft",
@@ -1000,8 +1035,8 @@ window.WRAPPED_DATA = {
       "pf": 1691.2,
       "pfRank": 8,
       "rank": 9,
-      "elo": 1515,
-      "eloPeak": 1553,
+      "elo": 1501,
+      "eloPeak": 1589,
       "stats": [
         [
           "Draft",
@@ -1092,8 +1127,8 @@ window.WRAPPED_DATA = {
       "pf": 2016.08,
       "pfRank": 1,
       "rank": 3,
-      "elo": 1547,
-      "eloPeak": 1597,
+      "elo": 1558,
+      "eloPeak": 1659,
       "stats": [
         [
           "Draft",
@@ -1184,8 +1219,8 @@ window.WRAPPED_DATA = {
       "pf": 1564.76,
       "pfRank": 10,
       "rank": 7,
-      "elo": 1513,
-      "eloPeak": 1558,
+      "elo": 1423,
+      "eloPeak": 1580,
       "stats": [
         [
           "Draft",
@@ -1276,8 +1311,8 @@ window.WRAPPED_DATA = {
       "pf": 1522.7,
       "pfRank": 11,
       "rank": 12,
-      "elo": 1458,
-      "eloPeak": 1521,
+      "elo": 1411,
+      "eloPeak": 1612,
       "stats": [
         [
           "Draft",
@@ -1368,8 +1403,8 @@ window.WRAPPED_DATA = {
       "pf": 1479.36,
       "pfRank": 12,
       "rank": 11,
-      "elo": 1453,
-      "eloPeak": 1475,
+      "elo": 1422,
+      "eloPeak": 1587,
       "stats": [
         [
           "Draft",
@@ -1460,8 +1495,8 @@ window.WRAPPED_DATA = {
       "pf": 1766.06,
       "pfRank": 6,
       "rank": 2,
-      "elo": 1541,
-      "eloPeak": 1541,
+      "elo": 1586,
+      "eloPeak": 1586,
       "stats": [
         [
           "Draft",
@@ -1552,8 +1587,8 @@ window.WRAPPED_DATA = {
       "pf": 1795.9,
       "pfRank": 5,
       "rank": 6,
-      "elo": 1467,
-      "eloPeak": 1493,
+      "elo": 1488,
+      "eloPeak": 1561,
       "stats": [
         [
           "Draft",
@@ -1639,8 +1674,8 @@ window.WRAPPED_DATA = {
       "pf": 1847.3,
       "pfRank": 3,
       "rank": 4,
-      "elo": 1518,
-      "eloPeak": 1518,
+      "elo": 1558,
+      "eloPeak": 1558,
       "stats": [
         [
           "Draft",
@@ -1731,8 +1766,8 @@ window.WRAPPED_DATA = {
       "pf": 1884.68,
       "pfRank": 2,
       "rank": 1,
-      "elo": 1563,
-      "eloPeak": 1576,
+      "elo": 1561,
+      "eloPeak": 1639,
       "stats": [
         [
           "Draft",
@@ -1824,7 +1859,7 @@ window.WRAPPED_DATA = {
       "pfRank": 4,
       "rank": 5,
       "elo": 1536,
-      "eloPeak": 1538,
+      "eloPeak": 1549,
       "stats": [
         [
           "Draft",
@@ -1853,52 +1888,52 @@ window.WRAPPED_DATA = {
   "legacy": {
     "elo": [
       [
+        "MattPitzer",
+        1586
+      ],
+      [
         "SulsDaddy",
-        1563
+        1561
       ],
       [
         "cmassie97",
-        1547
+        1558
       ],
       [
-        "MattPitzer",
-        1541
+        "Lewis5289",
+        1558
       ],
       [
         "cjsnavy13",
         1536
       ],
       [
-        "Lewis5289",
-        1518
-      ],
-      [
         "PrinceAdrian15",
-        1515
-      ],
-      [
-        "AMP7070",
-        1513
-      ],
-      [
-        "MDN97",
-        1510
-      ],
-      [
-        "LilMac1315",
-        1487
+        1501
       ],
       [
         "dylanren",
-        1467
+        1488
       ],
       [
-        "ObeseBadger",
-        1458
+        "MDN97",
+        1483
+      ],
+      [
+        "LilMac1315",
+        1473
+      ],
+      [
+        "AMP7070",
+        1423
       ],
       [
         "YaboiLucky",
-        1453
+        1422
+      ],
+      [
+        "ObeseBadger",
+        1411
       ]
     ],
     "cups": [
@@ -1989,7 +2024,7 @@ window.WRAPPED_DATA = {
       "w": 11,
       "l": 2,
       "pf": "1,884.68",
-      "elo": 1563,
+      "elo": 1561,
       "a": "Luckiest schedule"
     },
     {
@@ -1997,7 +2032,7 @@ window.WRAPPED_DATA = {
       "w": 9,
       "l": 4,
       "pf": "1,766.06",
-      "elo": 1541,
+      "elo": 1586,
       "a": "Best lineup setter"
     },
     {
@@ -2005,7 +2040,7 @@ window.WRAPPED_DATA = {
       "w": 8,
       "l": 5,
       "pf": "2,016.08",
-      "elo": 1547,
+      "elo": 1558,
       "a": "Best offense"
     },
     {
@@ -2013,7 +2048,7 @@ window.WRAPPED_DATA = {
       "w": 8,
       "l": 5,
       "pf": "1,847.30",
-      "elo": 1518,
+      "elo": 1558,
       "a": "Most claims"
     },
     {
@@ -2029,7 +2064,7 @@ window.WRAPPED_DATA = {
       "w": 7,
       "l": 6,
       "pf": "1,795.90",
-      "elo": 1467,
+      "elo": 1488,
       "a": "Steady scorer"
     },
     {
@@ -2037,7 +2072,7 @@ window.WRAPPED_DATA = {
       "w": 7,
       "l": 6,
       "pf": "1,564.76",
-      "elo": 1513,
+      "elo": 1423,
       "a": "Closest win"
     },
     {
@@ -2045,7 +2080,7 @@ window.WRAPPED_DATA = {
       "w": 5,
       "l": 8,
       "pf": "1,733.58",
-      "elo": 1510,
+      "elo": 1483,
       "a": "Worst defense"
     },
     {
@@ -2053,7 +2088,7 @@ window.WRAPPED_DATA = {
       "w": 4,
       "l": 9,
       "pf": "1,691.20",
-      "elo": 1515,
+      "elo": 1501,
       "a": "Unluckiest schedule"
     },
     {
@@ -2061,7 +2096,7 @@ window.WRAPPED_DATA = {
       "w": 4,
       "l": 9,
       "pf": "1,633.54",
-      "elo": 1487,
+      "elo": 1473,
       "a": "Bottom-3 draft"
     },
     {
@@ -2069,7 +2104,7 @@ window.WRAPPED_DATA = {
       "w": 4,
       "l": 9,
       "pf": "1,479.36",
-      "elo": 1453,
+      "elo": 1422,
       "a": "Worst draft"
     },
     {
@@ -2077,7 +2112,7 @@ window.WRAPPED_DATA = {
       "w": 3,
       "l": 10,
       "pf": "1,522.70",
-      "elo": 1458,
+      "elo": 1411,
       "a": "Bottom-3 offense"
     }
   ],

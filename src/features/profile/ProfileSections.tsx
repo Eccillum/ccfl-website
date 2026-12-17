@@ -140,7 +140,7 @@ export function ProfileHeader({ team }: { team: Team }) {
         <Box sx={{ position: 'relative' }}>
         <Box aria-hidden sx={{ width: '100%', aspectRatio: '1', borderRadius: { xs: '24px', md: '34px' }, background: color.card2, border: `4px solid ${color.cream}`, boxShadow: `5px 5px 0 ${color.black}`, overflow: 'hidden', position: 'relative' }}>
           {portrait && portrait !== team.avatarUrl ? <Box component="img" src={portrait} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : team.avatarUrl ? (
-            <Box component="img" src={team.avatarUrl} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transform: 'scale(1.3)' }} />
+            <Box component="img" src={team.avatarUrl} alt="" sx={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', ...(/sleepercdn|sleeper\.com/.test(team.avatarUrl) ? {} : { transformOrigin: '46.875% 46.875%', transform: 'translate(3.125%, 3.125%) scale(1.18)' }) }} />
           ) : (
             <>
               <Box sx={{ position: 'absolute', left: '50%', top: '20%', width: '34%', height: '34%', transform: 'translateX(-50%)', borderRadius: '50%', background: color.line }} />

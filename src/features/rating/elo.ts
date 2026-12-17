@@ -20,12 +20,18 @@ const outcome = (mine: number, theirs: number) => (mine > theirs ? 1 : mine < th
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / values.length;
 
 /** Ratings at the end of each season, oldest first. Each season is its played weeks in order. */
-export function powerRatings(seasons: Array<{ season: string; weeks: RatingWeek[] }>): Map<string, SeasonRatings> {
+export function powerRatings(
+  seasons: Array<{ season: string; weeks: RatingWeek[] }>,
+  /** Called going into each season and after each of its weeks, for drawing the history. */
+  onPoint?: (season: string, week: number, ratings: ReadonlyMap<number, number>) => void,
+): Map<string, SeasonRatings> {
   const ratings = new Map<number, number>();
   const bySeason = new Map<string, SeasonRatings>();
   seasons.forEach(({ season, weeks }, index) => {
     if (index > 0) for (const [id, r] of ratings) ratings.set(id, RATING.start + (r - RATING.start) * (1 - RATING.seasonReset));
     let changes = new Map<number, number>();
+    let played = 0;
+    onPoint?.(season, played, ratings);
     for (const week of weeks) {
       const scored = week.filter(m => m.points > 0);
       if (scored.length < 2) continue;
@@ -41,6 +47,7 @@ export function powerRatings(seasons: Array<{ season: string; weeks: RatingWeek[
         return [me.roster_id, RATING.k * (RATING.fieldWeight * field + (1 - RATING.fieldWeight) * head)] as const;
       }));
       for (const [id, change] of changes) ratings.set(id, ratings.get(id)! + change);
+      onPoint?.(season, ++played, ratings);
     }
     bySeason.set(season, new Map([...ratings].map(([id, rating]) => [id, { rating, change: changes.get(id) ?? 0 }])));
   });

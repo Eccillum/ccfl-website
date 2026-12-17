@@ -6,6 +6,7 @@ import ConferenceTableCard from '../features/standings/ConferenceTableCard';
 import SeasonTabs from '../features/SeasonTabs';
 import { pct } from '../features/format';
 import { useLeagueGames } from '../features/profile/useLeagueGames';
+import RatingGraph from '../features/rating/RatingGraph';
 import { usePowerRatings } from '../features/rating/usePowerRatings';
 import { useCurrentLeague, useLeagueTeams } from '../hooks/useSleeper';
 import { record, sortedStandings } from '../lib/league';
@@ -39,7 +40,8 @@ export default function Standings() {
   const games = useLeagueGames();
   const allPlay = games.data?.allPlay.get(season);
   const narrow = useMediaQuery('(max-width:599.95px)');
-  const ratings = usePowerRatings(games.seasons)?.get(season);
+  const power = usePowerRatings(games.seasons);
+  const ratings = power?.bySeason.get(season);
   const cols = narrow ? LEAGUE_COLS_NARROW : LEAGUE_COLS;
 
   return (
@@ -81,37 +83,27 @@ export default function Standings() {
                     </Box>
                   </Box>
                 </Box>
-              </Card>
-
-              <Card tone="card2" flat sx={{ mt: 2.5 }}>
-                <Label sx={{ mb: 1 }}>Standings glossary</Label>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: '6px 24px' }}>
-                  {CLINCH_GLOSSARY.map(g => (
-                    <Box key={g.mark} sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 14 }}>
-                      <ClinchMark mark={g.mark} />
-                      <Box component="span">{g.text}</Box>
-                    </Box>
-                  ))}
+                <Box sx={{ mt: 2, pt: 2, borderTop: `2px dashed ${color.line}` }}>
+                  <Label sx={{ mb: 1 }}>Standings glossary</Label>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: '6px 24px' }}>
+                    {CLINCH_GLOSSARY.map(g => (
+                      <Box key={g.mark} sx={{ display: 'flex', alignItems: 'center', gap: 1, fontSize: 14 }}>
+                        <ClinchMark mark={g.mark} />
+                        <Box component="span">{g.text}</Box>
+                      </Box>
+                    ))}
+                  </Box>
                 </Box>
               </Card>
 
-              <SectionTitle>Toilet Bowl seeds</SectionTitle>
-              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' }, gap: 2 }}>
-                {pic.conferences.map(c => (
-                  <Card key={c.conference} tone="card2" flat>
-                    <Label sx={{ mb: 1.25 }}>{c.conference}</Label>
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                      {c.toilet.map((t, i) => (
-                        <DataRow key={t.id} cols="24px minmax(0,1fr) 50px" tone="row">
-                          <Box sx={{ fontFamily: font.display, color: color.gold }}>{i + 1}</Box>
-                          <TeamName team={t} size={26} short link />
-                          <Box sx={{ fontWeight: 800, fontSize: 12, color: color.muted }}>{record(t)}</Box>
-                        </DataRow>
-                      ))}
-                    </Box>
-                  </Card>
-                ))}
-              </Box>
+              {power && (
+                <RatingGraph
+                  title="Power rating history"
+                  starts={power.history.starts}
+                  series={teams.flatMap(t => { const values = power.history.byRoster.get(t.rosterId); return values ? [{ id: t.id, team: t, values }] : []; })}
+                />
+              )}
+
             </>
           );
         }}

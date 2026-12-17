@@ -1,4 +1,5 @@
-// Banners: a strip at the top of the site counting down to something. Some are presets that fill themselves in
+// Banners: a strip at the top of the site, usually counting down to something (a one-off can be just a message,
+// saved with an empty `at`). Some are presets that fill themselves in
 // (the rookie draft comes straight from Sleeper). Other dates come from the commissioner calendar: an event with banner wording
 // is copied into a "cal-<id>" banner whenever the calendar is saved.
 // Editing a preset saves an override under the id "preset-<id>"; resetting deletes it.
@@ -76,7 +77,7 @@ export const CALENDAR_BANNER_DAYS = 30;
 /** The flag a banner sits behind. Banners made from the built-in calendar events fall back to that event's flag until the calendar next syncs them. */
 const flagOf = (b: { id?: string; flag?: string | null }) => b.flag ?? SEED_EVENTS.find(e => `cal-${e.id}` === b.id || `cal-${e.id}-end` === b.id)?.flag;
 
-/** The banner to show: a live one first, then whichever active banner is closest and still ahead. */
+/** The banner to show: a live one first, then one with no date, then whichever countdown is closest and still ahead. */
 export function useActiveBanner() {
   const { custom, presets } = useBannerData();
   const { hasFlag } = useAuth();
@@ -86,7 +87,7 @@ export function useActiveBanner() {
   const timed: Shown[] = [
     ...custom.filter(b => b.active !== false && (!b.calendar || new Date(b.at).getTime() - now <= CALENDAR_BANNER_DAYS * 86_400_000) && (!flagOf(b) || hasFlag(flagOf(b) as FlagKey))).map(b => ({ message: b.message, at: b.at, link: b.link })),
     ...presets.filter(p => !p.live && p.active && p.at).map(p => ({ message: p.text, at: p.at!, link: p.override?.link || p.link })),
-  ].filter(b => new Date(b.at).getTime() > now).sort((a, b) => a.at.localeCompare(b.at));
+  ].filter(b => !b.at || new Date(b.at).getTime() > now).sort((a, b) => a.at.localeCompare(b.at));
   const banner: Shown | undefined = live ? { message: live.text, at: '', link: live.override?.link || live.link, live: true } : timed[0];
   return { banner, now };
 }

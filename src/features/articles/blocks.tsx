@@ -13,6 +13,7 @@ import { Pill, Tag, TeamAvatar } from '../../ui';
 import { getMyResponse, isQuestionnaireClosed } from '../questionnaires/store';
 import { useQuestionnaires } from '../questionnaires/useQuestionnaires';
 import BracketBlock from '../bracket/BracketBlock';
+import { featureComponents, type FeatureBlockProps } from './featureBlocks';
 import { colorField, imageField } from './fields';
 import PollCard from '../polls/PollCard';
 import { formatRemaining } from '../polls/time';
@@ -20,7 +21,7 @@ import { usePolls } from '../polls/usePolls';
 
 export type AwardItem = { manager: string; subtitle: string; amount: string; winner: boolean };
 
-export type BlockProps = {
+export type BlockProps = FeatureBlockProps & {
   TitleBanner: { season: string; date: string; titleLead: string; titleAccent: string; leadColor: string; accentColor: string; bgColor: string; image: string };
   Prose: { headline: string; body: ReactNode; textColor: string; headlineColor: string; size: string; align: string };
   SectionHeading: { text: string; textColor: string; lineColor: string };
@@ -158,9 +159,11 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
       layout: { title: 'Page layout', components: ['TitleBanner', 'SectionHeading', 'Prose', 'Image', 'Poll', 'Questionnaire', 'ClosingCard'] },
       weekly: { title: 'Weekly recap', components: ['Callout', 'AwardsList', 'DotPot', 'MatchupList', 'PowerRankings'] },
       season: { title: 'Playoffs & league news', components: ['PlayoffWatch', 'ChampionCard', 'TradeReport', 'RuleChange', 'RivalryBanner', 'RivalryCard'] },
+      feature: { title: 'Feature launch', components: ['FeatureHero', 'TableSnapshot', 'RatingChart', 'SplitBar', 'ScoreTiles'] },
       custom: { title: 'Build your own', components: ['CustomBlock'], defaultExpanded: true },
     },
     components: {
+      ...featureComponents(byId, managerOptions),
       TitleBanner: {
         label: 'Title banner',
         defaultProps: { season: '2026 Season', date: '', titleLead: 'Week 13', titleAccent: 'Update', leadColor: '', accentColor: '', bgColor: '', image: '' },

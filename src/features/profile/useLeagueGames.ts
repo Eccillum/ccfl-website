@@ -2,12 +2,12 @@ import { useQueries } from '@tanstack/react-query';
 import { SEASONS, leagueIdForSeason } from '../../data/leagues';
 import { useAllSeasonTeams } from '../../hooks/useSleeper';
 import { sleeperApi } from '../../lib/sleeper/api';
-import { buildLeagueGames, type LeagueGames } from './teamGames';
+import { buildLeagueGames, type LeagueGames, type SeasonInput } from './teamGames';
 
 const WEEKS = Array.from({ length: 18 }, (_, i) => i + 1);
 
 /** Weekly results for every configured season (past seasons are cached for the session). */
-export function useLeagueGames(): { data?: LeagueGames; isLoading: boolean } {
+export function useLeagueGames(): { data?: LeagueGames; seasons?: SeasonInput[]; isLoading: boolean } {
   const all = useAllSeasonTeams();
   const jobs = SEASONS.flatMap(season => WEEKS.map(week => ({ season, week })));
   const results = useQueries({
@@ -35,14 +35,12 @@ export function useLeagueGames(): { data?: LeagueGames; isLoading: boolean } {
   });
   const isLoading = all.isLoading || results.some(r => r.isLoading) || meta.some(r => r.isLoading);
   if (isLoading) return { isLoading };
-  const data = buildLeagueGames(
-    all.seasons.map((s, i) => ({
-      season: s.season,
-      playoffStart: meta[i].data?.playoffStart ?? 15,
-      winners: meta[i].data?.winners ?? [],
-      teams: s.teams,
-      weeks: WEEKS.map(w => results[jobs.findIndex(j => j.season === s.season && j.week === w)]?.data),
-    })),
-  );
-  return { data, isLoading };
+  const seasons = all.seasons.map((s, i) => ({
+    season: s.season,
+    playoffStart: meta[i].data?.playoffStart ?? 15,
+    winners: meta[i].data?.winners ?? [],
+    teams: s.teams,
+    weeks: WEEKS.map(w => results[jobs.findIndex(j => j.season === s.season && j.week === w)]?.data),
+  }));
+  return { data: buildLeagueGames(seasons), seasons, isLoading };
 }

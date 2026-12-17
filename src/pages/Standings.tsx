@@ -6,6 +6,7 @@ import ConferenceTableCard from '../features/standings/ConferenceTableCard';
 import SeasonTabs from '../features/SeasonTabs';
 import { pct } from '../features/format';
 import { useLeagueGames } from '../features/profile/useLeagueGames';
+import { usePowerRatings } from '../features/rating/usePowerRatings';
 import { useCurrentLeague, useLeagueTeams } from '../hooks/useSleeper';
 import { record, sortedStandings } from '../lib/league';
 import { CLINCH_GLOSSARY, clinchMarkers } from '../lib/clinch';
@@ -14,9 +15,21 @@ import ClinchMark from '../features/standings/ClinchMark';
 import { color, font } from '../theme/tokens';
 import { Card, DataHead, DataRow, DisplayTitle, Label, QueryBoundary, SectionTitle, TeamName } from '../ui';
 
-const LEAGUE_COLS = '34px minmax(150px,1fr) 48px 64px 56px 84px 56px';
-// On a phone the table drops Conf and the two percentage columns so everything fits without sideways scrolling.
+const LEAGUE_COLS = '34px minmax(150px,1fr) 64px 56px 84px 56px 76px';
+// On a phone the table keeps record and rating, so names have room and nothing scrolls sideways.
 const LEAGUE_COLS_NARROW = '18px minmax(0,1fr) 38px 46px';
+
+/** A team's rating, with last week's movement where there is room. */
+function RatingCell({ entry, narrow }: { entry?: { rating: number; change: number }; narrow: boolean }) {
+  if (!entry) return <Box sx={{ color: color.muted }}>…</Box>;
+  const change = Math.round(entry.change);
+  return (
+    <Box sx={{ fontWeight: 800, fontSize: 13, whiteSpace: 'nowrap' }}>
+      {Math.round(entry.rating)}
+      {!narrow && change !== 0 && <Box component="span" sx={{ ml: 0.5, fontSize: 11, color: change > 0 ? color.green : color.red }}>{change > 0 ? '+' : '−'}{Math.abs(change)}</Box>}
+    </Box>
+  );
+}
 
 export default function Standings() {
   const [season, setSeason] = useState(LATEST_SEASON);
@@ -26,6 +39,8 @@ export default function Standings() {
   const games = useLeagueGames();
   const allPlay = games.data?.allPlay.get(season);
   const narrow = useMediaQuery('(max-width:599.95px)');
+  const ratings = usePowerRatings(games.seasons)?.get(season);
+  const cols = narrow ? LEAGUE_COLS_NARROW : LEAGUE_COLS;
 
   return (
     <>
@@ -49,26 +64,23 @@ export default function Standings() {
               <SectionTitle>League table</SectionTitle>
               <Card>
                 <Box sx={{ overflowX: 'auto' }}>
-                  <Box sx={{ minWidth: narrow ? 0 : 620 }}>
-                    <DataHead cols={narrow ? LEAGUE_COLS_NARROW : LEAGUE_COLS} labels={narrow ? ['#', 'Team', 'Rec', 'All-play'] : ['#', 'Team', 'Conf', 'Rec', 'Pct', 'All-play', 'AP Pct']} />
+                  <Box sx={{ minWidth: narrow ? 0 : 646 }}>
+                    <DataHead cols={cols} labels={narrow ? ['#', 'Team', 'Rec', 'Rating'] : ['#', 'Team', 'Rec', 'Pct', 'All-play', 'AP Pct', 'Rating']} />
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                       {table.map((t, i) => (
-                        <DataRow key={t.id} cols={narrow ? LEAGUE_COLS_NARROW : LEAGUE_COLS}>
+                        <DataRow key={t.id} cols={cols}>
                           <Box sx={{ fontFamily: font.display, fontSize: 18, color: color.gold }}>{i + 1}</Box>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}><ClinchMark mark={marks.get(t.id)} /><TeamName team={t} size={28} short={narrow} link /></Box>
-                          {!narrow && <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted }}>{t.conference === 'Other' ? '' : t.conference}</Box>}
                           <Box sx={{ fontWeight: 800 }}>{record(t)}</Box>
                           {!narrow && <Box sx={{ color: color.muted, fontSize: 12 }}>{pct(t)}</Box>}
-                          <Box sx={{ fontWeight: 800, fontSize: 13 }}>{allPlay?.get(t.id) ? `${allPlay.get(t.id)!.w}-${allPlay.get(t.id)!.l}` : <Box component="span" sx={{ color: color.muted }}>…</Box>}</Box>
+                          {!narrow && <Box sx={{ fontWeight: 800, fontSize: 13 }}>{allPlay?.get(t.id) ? `${allPlay.get(t.id)!.w}-${allPlay.get(t.id)!.l}` : <Box component="span" sx={{ color: color.muted }}>…</Box>}</Box>}
                           {!narrow && <Box sx={{ color: color.muted, fontSize: 12 }}>{allPlay?.get(t.id) ? pct({ wins: allPlay.get(t.id)!.w, losses: allPlay.get(t.id)!.l, ties: 0 }) : '…'}</Box>}
+                          <RatingCell entry={ratings?.get(t.rosterId)} narrow={narrow} />
                         </DataRow>
                       ))}
                     </Box>
                   </Box>
                 </Box>
-                <Label sx={{ mt: 2 }}>
-                  {isCurrent ? `Week ${week} standings` : `${season} final standings`} · all-play is each week's record against every other team · division winners plus a wild card per conference make the playoffs
-                </Label>
               </Card>
 
               <Card tone="card2" flat sx={{ mt: 2.5 }}>

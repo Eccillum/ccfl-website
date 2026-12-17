@@ -16,7 +16,7 @@ import { Card, DataHead, DataRow, DisplayTitle, Label, QueryBoundary, SectionTit
 
 const LEAGUE_COLS = '34px minmax(150px,1fr) 48px 64px 56px 84px 56px';
 // On a phone the table drops Conf and the two percentage columns so everything fits without sideways scrolling.
-const LEAGUE_COLS_NARROW = '26px minmax(0,1fr) 56px 64px';
+const LEAGUE_COLS_NARROW = '18px minmax(0,1fr) 38px 46px';
 
 export default function Standings() {
   const [season, setSeason] = useState(LATEST_SEASON);
@@ -55,7 +55,7 @@ export default function Standings() {
                       {table.map((t, i) => (
                         <DataRow key={t.id} cols={narrow ? LEAGUE_COLS_NARROW : LEAGUE_COLS}>
                           <Box sx={{ fontFamily: font.display, fontSize: 18, color: color.gold }}>{i + 1}</Box>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}><ClinchMark mark={marks.get(t.id)} /><TeamName team={t} size={28} link /></Box>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}><ClinchMark mark={marks.get(t.id)} /><TeamName team={t} size={28} short={narrow} link /></Box>
                           {!narrow && <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted }}>{t.conference === 'Other' ? '' : t.conference}</Box>}
                           <Box sx={{ fontWeight: 800 }}>{record(t)}</Box>
                           {!narrow && <Box sx={{ color: color.muted, fontSize: 12 }}>{pct(t)}</Box>}

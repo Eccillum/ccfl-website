@@ -19,7 +19,7 @@ export default function MedalsDialog({ team, medals, onClose }: { team: Team; me
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: { xs: 1.5, sm: 2 } }}>
         {sorted.map(m => <MedalBadge key={`${m.season}${m.position}`} position={m.position} player={m.player} year={m.season} />)}
-        {Array.from({ length: empties }, (_, i) => <Box key={`e${i}`} sx={{ aspectRatio: '1', borderRadius: '24px', border: `4px dashed ${color.line}`, opacity: 0.5 }} />)}
+        {Array.from({ length: empties }, (_, i) => <Box key={`e${i}`} sx={{ aspectRatio: '1', width: '100%', maxWidth: 150, mx: 'auto', borderRadius: '50%', border: `4px dashed ${color.line}`, opacity: 0.5 }} />)}
       </Box>
     </Dialog>
   );

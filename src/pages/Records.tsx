@@ -10,7 +10,7 @@ import { Card, DataHead, DataRow, DisplayTitle, EmptyState, ErrorState, Loading,
 
 const COLS = '28px minmax(0,1.7fr) 58px 34px 34px 66px 34px 34px 34px 34px 34px';
 // On a phone the table keeps record and titles and drops the playoff columns so it fits without scrolling.
-const COLS_NARROW = '22px minmax(0,1fr) 50px 28px 28px 30px';
+const COLS_NARROW = '18px minmax(0,1fr) 36px 46px 14px';
 const dot = (n: number) => (n ? String(n) : '—');
 
 function Bars() {
@@ -67,7 +67,7 @@ export default function Records() {
             {/* Eleven columns need about 660px, so wider screens scroll if they must; phones get the short version. */}
             <Box sx={{ overflowX: 'auto', pb: 0.5 }}>
               <Box sx={{ minWidth: narrow ? 0 : 660 }}>
-            <DataHead cols={narrow ? COLS_NARROW : COLS} labels={narrow ? ['#', 'Team', 'Win %', 'W', 'L', '1st'] : ['#', 'Team', 'Win %', 'W', 'L', 'Playoffs', 'PW', 'PL',  '1st', '2nd', '3rd']} />
+            <DataHead cols={narrow ? COLS_NARROW : COLS} labels={narrow ? ['#', 'Team', 'Win', 'W-L', '1st'] : ['#', 'Team', 'Win %', 'W', 'L', 'Playoffs', 'PW', 'PL',  '1st', '2nd', '3rd']} />
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {book.standings.map((r, i) => (
                 <DataRow
@@ -79,7 +79,7 @@ export default function Records() {
                   <Box sx={{ fontFamily: font.display, color: color.gold, fontSize: 16 }}>{i + 1}</Box>
                   <TeamName team={r.team} size={28} short />
                   <Box sx={{ fontWeight: 800 }}>{r.pct.toFixed(3).replace(/^0/, '')}</Box>
-                  <span>{r.w}</span><span>{r.l}</span>
+                  {narrow ? <Box component="span" sx={{ whiteSpace: 'nowrap', fontSize: 13 }}>{r.w}-{r.l}</Box> : <><span>{r.w}</span><span>{r.l}</span></>}
                   {!narrow && <><span>{dot(r.playoffs)}</span><span>{dot(r.pw)}</span><span>{dot(r.pl)}</span></>}
                   <Box sx={{ color: r.first ? color.gold : undefined, fontWeight: r.first ? 800 : undefined }}>{dot(r.first)}</Box>
                   {!narrow && <><span>{dot(r.second)}</span><span>{dot(r.third)}</span></>}
@@ -142,8 +142,8 @@ export default function Records() {
                             <Box sx={{ fontFamily: font.display, color: color.muted, fontSize: 16 }}>{i + 1}</Box>
                             {t ? <TeamAvatar team={t} size={36} /> : <span />}
                             <Box sx={{ minWidth: 0 }}>
-                              <Box sx={{ fontFamily: font.display, textTransform: 'uppercase', fontSize: 16, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t?.short ?? r.teamId}</Box>
-                              <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.detail}</Box>
+                              <Box sx={{ fontFamily: font.display, textTransform: 'uppercase', fontSize: { xs: 14, sm: 16 }, whiteSpace: { xs: 'normal', sm: 'nowrap' }, overflowWrap: 'anywhere', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t?.short ?? r.teamId}</Box>
+                              <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: { xs: 'normal', sm: 'nowrap' }, overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.detail}</Box>
                             </Box>
                             <Box sx={{ textAlign: 'right' }}>
                               <Box sx={{ fontFamily: font.display, fontSize: 22, lineHeight: 1.1 }}>{r.value}</Box>

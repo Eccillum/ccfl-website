@@ -53,7 +53,7 @@ export function FeatureCard({ title, sub, value, rank, sx }: { title: string; su
 
 export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string }) {
   return (
-    <Box component="nav" aria-label="Choose a team" sx={{ display: 'flex', justifyContent: 'center', gap: { xs: 1, md: 1.75 }, flexWrap: 'wrap', mb: 2.5 }}>
+    <Box component="nav" aria-label="Choose a team" sx={{ display: { xs: 'grid', sm: 'flex' }, gridTemplateColumns: 'repeat(6, minmax(0,1fr))', justifyItems: 'center', justifyContent: 'center', gap: { xs: 0.5, sm: 1, md: 1.75 }, flexWrap: 'wrap', mb: 2.5 }}>
       {teams.map(t => (
         <Box
           key={t.id}
@@ -62,7 +62,7 @@ export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string
           aria-label={t.name}
           aria-current={t.id === activeId ? 'page' : undefined}
           title={t.name}
-          sx={{ borderRadius: '50%', p: '3px', border: t.id === activeId ? outline : '2.5px solid transparent', display: 'block', opacity: t.id === activeId ? 1 : 0.85, '&:hover': { opacity: 1 } }}
+          sx={{ borderRadius: '50%', p: { xs: '1px', sm: '3px' }, border: t.id === activeId ? outline : '2.5px solid transparent', display: 'block', opacity: t.id === activeId ? 1 : 0.85, '&:hover': { opacity: 1 } }}
         >
           <TeamAvatar team={t} size={38} crop />
         </Box>
@@ -74,6 +74,19 @@ export function TeamStrip({ teams, activeId }: { teams: Team[]; activeId: string
 type Action = { label: string; icon: IconName; to?: string; modal?: 'shelf' | 'medals'; scroll?: string };
 
 const tileSx = { textAlign: 'center', cursor: 'pointer', background: 'none', border: 0, p: 0, color: 'inherit', font: 'inherit', display: 'block', '&:hover .tile': { background: color.cream, '& svg': { stroke: color.ground } } } as const;
+
+/** Phones: the actions are equal-sized buttons in two columns, icon beside label; an odd last one fills its row. */
+const PHONE_ACTIONS = {
+  '@media (max-width:599.95px)': {
+    '& > a, & > button': { display: 'flex', alignItems: 'center', gap: '10px', minHeight: 48, boxSizing: 'border-box', padding: '8px 12px', textAlign: 'left', border: `2px solid ${color.line}`, borderRadius: '12px', background: color.card },
+    '& > :last-child:nth-of-type(odd)': { gridColumn: '1 / -1' },
+    '& .tile': { width: 24, height: 24, flex: 'none', border: 0, margin: 0, background: 'transparent' },
+    '& .tile svg': { width: 22, height: 22 },
+    '& .tile + div': { marginTop: 0, letterSpacing: '0.04em', whiteSpace: 'nowrap' },
+    '& > a:hover .tile, & > button:hover .tile': { background: 'transparent' },
+    '& > a:hover .tile svg, & > button:hover .tile svg': { stroke: color.gold },
+  },
+} as const;
 
 /** First name under the portrait. The manager sees an inline box to add or change their own. */
 function FirstName({ rosterId }: { rosterId: number }) {
@@ -121,7 +134,7 @@ export function ProfileHeader({ team }: { team: Team }) {
     </>
   );
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 3 }, pb: 1 }}>
+    <Box sx={{ display: { xs: 'grid', sm: 'flex' }, gridTemplateColumns: '104px minmax(0,1fr)', alignItems: 'center', gap: { xs: 1.5, md: 3 }, pb: 1 }}>
       {/* Full portrait where we have one; a silhouette otherwise. */}
       <Box sx={{ flex: 'none', width: { xs: 104, sm: 150, md: 190 } }}>
         <Box sx={{ position: 'relative' }}>
@@ -146,11 +159,11 @@ export function ProfileHeader({ team }: { team: Team }) {
         </Box>
         <FirstName rosterId={team.rosterId} />
       </Box>
-      <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: { xs: 1.5, md: 2 } }}>
+      <Box sx={{ flex: 1, minWidth: 0, display: { xs: 'contents', sm: 'flex' }, flexDirection: 'column', gap: { sm: 1.5, md: 2 } }}>
         <Box component="h1" sx={{ m: 0, pb: 1.25, borderBottom: `4px solid ${color.line}`, fontFamily: font.display, fontWeight: 400, fontSize: { xs: 28, sm: 40, md: 56 }, letterSpacing: '0.02em', textTransform: 'uppercase', lineHeight: 1.05, overflowWrap: 'anywhere' }}>
           {team.short}
         </Box>
-        <Box sx={{ display: 'flex', gap: { xs: 1, md: 1.25 }, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+        <Box sx={{ display: { xs: 'grid', sm: 'flex' }, gridColumn: '1 / -1', gridTemplateColumns: '1fr 1fr', gap: { xs: 1, md: 1.25 }, justifyContent: 'flex-start', flexWrap: 'wrap', ...PHONE_ACTIONS }}>
           {actions.map(a => a.to
             ? <Box key={a.label} component={RouterLink} to={a.to} sx={tileSx}>{tile(a)}</Box>
             : <Box key={a.label} component="button" type="button" onClick={() => (a.scroll ? document.getElementById(a.scroll)?.scrollIntoView({ behavior: 'smooth' }) : setModal(a.modal!))} sx={tileSx}>{tile(a)}</Box>)}
@@ -247,7 +260,7 @@ export function BankCard({ title, sub, bank, rank, bars, rows }: { title: string
           <Box sx={{ fontFamily: font.display, fontSize: 20 }}>{whole(b.in)} IN · {whole(b.out)} OUT</Box>
         </Box>
       </Box>
-      <Box sx={{ borderTop: `2px dashed ${color.line}`, pt: 1.5, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 1 }}>
+      <Box sx={{ borderTop: `2px dashed ${color.line}`, pt: 1.5, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0,1fr))' }, gap: 1 }}>
         {parts.map(p => (
           <Box key={p.label} sx={{ background: color.card2, borderRadius: '12px', borderLeft: `4px solid ${p.tone}`, p: 1.25 }}>
             <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted, textTransform: 'uppercase' }}>{p.label}</Box>

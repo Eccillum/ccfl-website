@@ -38,9 +38,9 @@ type TeamNameProps = { team: Identity; size?: number; short?: boolean; link?: bo
 /** Avatar + display-font team name, optionally linking to the team profile. */
 export function TeamName({ team, size = 30, short, link }: TeamNameProps) {
   const content = (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.25 }, minWidth: 0 }}>
       <TeamAvatar team={team} size={size} />
-      <Box sx={{ fontFamily: font.display, fontSize: 17, letterSpacing: '0.03em', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <Box sx={{ fontFamily: font.display, fontSize: { xs: 13, sm: 17 }, lineHeight: 1.2, letterSpacing: { xs: 0, sm: '0.03em' }, textTransform: 'uppercase', minWidth: 0, whiteSpace: { xs: 'normal', sm: 'nowrap' }, overflowWrap: 'anywhere', overflow: 'hidden', textOverflow: 'ellipsis' }}>
         {short ? team.short : team.name}
       </Box>
     </Box>

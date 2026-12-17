@@ -238,7 +238,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
         fields: { text: { type: 'text', label: 'Heading' }, textColor: colorField('Text color'), lineColor: colorField('Line color') },
         render: ({ text, textColor, lineColor }) => (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mt: 4, mb: 2 }}>
-            <Box component="h3" sx={{ ...displayText, m: 0, fontSize: { xs: 22, md: 28 }, letterSpacing: '0.06em', whiteSpace: 'nowrap', ...(textColor ? { color: textColor } : {}) }}>{text}</Box>
+            <Box component="h3" sx={{ ...displayText, m: 0, fontSize: { xs: 20, md: 28 }, letterSpacing: { xs: '0.03em', sm: '0.06em' }, whiteSpace: { xs: 'normal', sm: 'nowrap' }, minWidth: 0, ...(textColor ? { color: textColor } : {}) }}>{text}</Box>
             <Box sx={{ flex: 1, borderTop: `3px solid ${lineColor || textColor || color.cream}` }} />
           </Box>
         ),
@@ -360,7 +360,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
           },
         },
         render: ({ items }) => (
-          <Box sx={{ display: 'grid', gap: 1.5, my: 1.5 }}>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5, my: 1.5 }}>
             {items.map((m, i) => {
               const w = byId.get(m.winner);
               const l = byId.get(m.loser);
@@ -370,7 +370,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
                     <Box key={j} sx={{ display: 'flex', alignItems: 'center', gap: 1.25, py: 0.5, opacity: win ? 1 : 0.6 }}>
                       <ManagerChip team={team} fallback={id} size={32} />
                       {win && <Box sx={{ width: 10, height: 10, borderRadius: '50%', border: `3px solid ${color.green}` }} />}
-                      <Box sx={{ ...displayText, fontSize: 17, flex: 1 }}>{team?.name ?? 'Manager'}</Box>
+                      <Box sx={{ ...displayText, fontSize: { xs: 15, sm: 17 }, flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{team?.name ?? 'Manager'}</Box>
                       <Box sx={{ ...displayText, fontSize: 20 }}>{score}</Box>
                     </Box>
                   ))}

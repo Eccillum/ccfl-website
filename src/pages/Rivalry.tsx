@@ -34,10 +34,10 @@ function Fighter({ s, leader, tied }: { s: Side; leader: boolean; tied: boolean 
         <Box sx={{ width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#2C2F38' }}>
           {ICONS.has(key) && <Box component="img" src={`/rivalry/${key.toLowerCase()}.svg`} alt="" sx={{ width: '85%', height: '85%', display: 'block', borderRadius: '50%' }} />}
         </Box>
-        {s.champ && <Box sx={{ position: 'absolute', left: '50%', top: '-14px', transform: 'translateX(-50%)', background: GOLD, color: '#000', fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', px: '10px', py: '3px', borderRadius: '999px', border: '2px solid #000', whiteSpace: 'nowrap', zIndex: 3, textTransform: 'uppercase' }}>★ {s.champ}</Box>}
+        {s.champ && <Box sx={{ position: 'absolute', left: '50%', top: '-14px', transform: 'translateX(-50%)', background: GOLD, color: '#000', fontSize: { xs: 9, sm: 11 }, fontWeight: 800, letterSpacing: { xs: '0.04em', sm: '0.14em' }, px: { xs: '6px', sm: '10px' }, py: '3px', borderRadius: '999px', border: '2px solid #000', whiteSpace: 'nowrap', zIndex: 3, textTransform: 'uppercase' }}>★ {s.champ}</Box>}
       </Box>
-      <Box sx={{ fontFamily: font.display, fontSize: { xs: 16, sm: 24 }, lineHeight: 1, letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'center', textShadow: '2px 2px 0 #000', maxWidth: '100%', overflowWrap: 'anywhere' }}>{s.team}</Box>
-      <Box sx={{ color: color.cream, opacity: 0.85, fontSize: 11, fontWeight: 800, letterSpacing: '0.08em', textAlign: 'center', overflowWrap: 'anywhere' }}>{s.handle}</Box>
+      <Box sx={{ fontFamily: font.display, fontSize: { xs: 13, sm: 24 }, lineHeight: 1.1, letterSpacing: '0.04em', textTransform: 'uppercase', textAlign: 'center', textShadow: '2px 2px 0 #000', maxWidth: '100%', overflowWrap: 'anywhere' }}>{s.team}</Box>
+      <Box sx={{ color: color.cream, opacity: 0.85, fontSize: { xs: 10, sm: 11 }, fontWeight: 800, letterSpacing: { xs: 0, sm: '0.08em' }, textAlign: 'center', overflowWrap: 'anywhere' }}>{s.handle}</Box>
       <Box sx={{ minHeight: 26, mt: '-4px' }}>
         {leader && !tied && <Box component="span" sx={{ display: 'inline-block', background: GOLD, color: '#000', borderRadius: '999px', px: '10px', py: '3px', fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Series leader</Box>}
       </Box>

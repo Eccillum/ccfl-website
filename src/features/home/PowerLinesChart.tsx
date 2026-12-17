@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { powerHistory, type PowerWeek } from '../../lib/powerHistory';
 import { preseasonRanks, rostersAtCutoff } from '../../lib/preseasonPower';
@@ -54,6 +55,9 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
   const [playing, setPlaying] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const raf = useRef(0);
+  // Phones get a ranked list for one week at a time; a dozen crossing lines can't be read that small.
+  const phone = useMediaQuery('(max-width:599.95px)');
+  const [shown, setShown] = useState<number>();
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const play = () => {
     cancelAnimationFrame(raf.current);
@@ -80,6 +84,39 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
   const final = history[n - 1].ranks;
   const ordered = [...teams].sort((a, b) => (final.get(a.rosterId) ?? 99) - (final.get(b.rosterId) ?? 99));
   const colorOf = new Map(ordered.map((t, i) => [t.rosterId, LINE_COLORS[i % LINE_COLORS.length]]));
+
+  if (phone) {
+    const i = Math.min(shown ?? n - 1, n - 1);
+    const ranks = history[i].ranks;
+    const before = i > 0 ? history[i - 1].ranks : undefined;
+    const rows = [...teams].sort((a, b) => (ranks.get(a.rosterId) ?? 99) - (ranks.get(b.rosterId) ?? 99));
+    const step = (label: string, to: number, glyph: string) => (
+      <Box component="button" type="button" aria-label={label} disabled={to < 0 || to >= n} onClick={() => setShown(to)} sx={{ width: 42, height: 42, flex: 'none', borderRadius: '50%', border: outline, background: 'transparent', color: color.cream, fontSize: 20, cursor: 'pointer', '&:disabled': { opacity: 0.3 } }}>{glyph}</Box>
+    );
+    return (
+      <Card>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, mb: 1.5 }}>
+          {step('Previous week', i - 1, '\u2039')}
+          <Box aria-live="polite" sx={{ fontFamily: font.display, fontSize: 20, textTransform: 'uppercase' }}>{history[i].week === 0 ? 'Preseason' : `Week ${history[i].week}`}</Box>
+          {step('Next week', i + 1, '\u203a')}
+        </Box>
+        <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+          {rows.map(t => {
+            const rank = ranks.get(t.rosterId) ?? teams.length;
+            const moved = before ? (before.get(t.rosterId) ?? rank) - rank : 0;
+            return (
+              <Box component="li" key={t.id} sx={{ display: 'grid', gridTemplateColumns: '24px 30px minmax(0,1fr) auto', alignItems: 'center', gap: 1.25, background: color.card2, borderRadius: '12px', px: 1.25, py: 1 }}>
+                <Box sx={{ fontFamily: font.display, fontSize: 18, color: color.gold, textAlign: 'center' }}>{rank}</Box>
+                <TeamAvatar team={t} size={30} />
+                <Box sx={{ fontFamily: font.display, fontSize: 14, textTransform: 'uppercase', overflowWrap: 'anywhere' }}>{t.short}</Box>
+                <Box sx={{ fontSize: 12, fontWeight: 800, color: moved > 0 ? color.green : moved < 0 ? color.red : color.muted }}>{moved > 0 ? `\u25b2 ${moved}` : moved < 0 ? `\u25bc ${-moved}` : '\u2013'}</Box>
+              </Box>
+            );
+          })}
+        </Box>
+      </Card>
+    );
+  }
 
   const dim = (id: string) => selected !== null && selected !== id;
   const pathFor = (t: Team) => {

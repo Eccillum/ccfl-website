@@ -14,7 +14,7 @@ import { useCurrentLeague, useLeagueTeams, useMatchups } from '../hooks/useSleep
 import { record, sortedStandings, type Team } from '../lib/league';
 import { playoffPicture } from '../lib/playoffs';
 import { color, font, hardShadow, outline } from '../theme/tokens';
-import { Card, DataRow, DisplayTitle, EmptyState, Icon, PillBar, Pill, QueryBoundary, Tag, TeamName, Tile, type IconName } from '../ui';
+import { Card, DataRow, DisplayTitle, EmptyState, Icon, PillBar, Pill, QueryBoundary, Tag, TeamAvatar, TeamName, Tile, type IconName } from '../ui';
 
 const MENU: Array<{ label: string; icon: IconName; to: string }> = [
   // Row 1: the season. Row 2: history and the league's business.
@@ -45,19 +45,27 @@ function WeekPicker({ week, max, onChange }: { week: number; max: number; onChan
 
 function ChampionCard() {
   const { latest, isLoading } = useChampions();
+  const team = latest?.championTeam;
   return (
-    <Card accent="gold">
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 2, md: 2.75 }, flexWrap: 'wrap' }}>
-        <Icon name="cup" size={84} stroke={color.gold} />
-        <Box sx={{ flex: 1, minWidth: 200 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap', mb: 0.5 }}>
-            <Tag tone="gold">Reigning champion</Tag>
-            {latest && <Box sx={{ fontFamily: font.display, fontSize: 22, color: color.gold, lineHeight: 1 }}>{latest.year}</Box>}
+    <Card accent="gold" sx={{ background: `radial-gradient(120% 90% at 50% 0%, rgba(255,201,60,.22), transparent 62%), ${color.card}` }}>
+      <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, alignItems: 'center', textAlign: { xs: 'center', sm: 'left' }, gap: { xs: 1.75, sm: 2.75 } }}>
+        {/* The champion's logo in a gold ring, with the cup pinned to it. */}
+        <Box sx={{ position: 'relative', flex: 'none' }}>
+          <Box sx={{ display: 'grid', placeItems: 'center', width: 128, height: 128, borderRadius: '50%', border: `5px solid ${color.gold}`, boxShadow: `0 0 0 3px ${color.black}, 0 0 34px rgba(255,201,60,.35)`, background: color.card2 }}>
+            {team ? <TeamAvatar team={team} size={106} /> : <Icon name="cup" size={72} stroke={color.gold} />}
           </Box>
-          <Box sx={{ fontFamily: font.display, fontSize: { xs: 26, md: 34 }, textTransform: 'uppercase' }}>{latest ? `${latest.champion} · ${latest.year} champion` : isLoading ? 'Loading…' : 'No champion yet'}</Box>
-          {latest?.final && <Box sx={{ color: color.muted }}>Title game: {latest.final}</Box>}
+          {team && (
+            <Box sx={{ position: 'absolute', right: -6, bottom: -4, display: 'grid', placeItems: 'center', width: 46, height: 46, borderRadius: '50%', background: color.gold, border: `3px solid ${color.black}` }}>
+              <Icon name="cup" size={28} stroke={color.ground} />
+            </Box>
+          )}
         </Box>
-        <Pill to="/champions">See champions</Pill>
+        <Box sx={{ flex: { sm: 1 }, minWidth: 0 }}>
+          <Box sx={{ fontSize: 12, fontWeight: 800, letterSpacing: '0.2em', textTransform: 'uppercase', color: color.gold }}>{latest ? `${latest.year} champion` : 'Reigning champion'}</Box>
+          <Box sx={{ mt: 0.75, fontFamily: font.display, fontSize: { xs: 34, md: 40 }, lineHeight: 1.05, textTransform: 'uppercase', overflowWrap: 'anywhere' }}>{latest ? latest.champion : isLoading ? 'Loading…' : 'No champion yet'}</Box>
+          {latest?.final && <Box sx={{ mt: 0.75, color: color.muted, fontSize: 14, fontWeight: 700 }}>Won the title game {latest.final}</Box>}
+        </Box>
+        <Pill to="/champions" sx={{ alignSelf: { xs: 'stretch', sm: 'center' } }}>See champions</Pill>
       </Box>
     </Card>
   );
@@ -74,11 +82,12 @@ function StandingsPreview({ teams }: { teams: Team[] }) {
       </Box>
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {sortedStandings(teams).slice(0, 8).map((t, i) => (
-          <DataRow key={t.id} cols="30px minmax(0,1fr) 56px auto">
+          <DataRow key={t.id} cols="22px minmax(0,1fr) 40px" sx={{ gridTemplateColumns: { sm: '30px minmax(0,1fr) 56px auto' } }}>
             <Box sx={{ fontFamily: font.display, fontSize: 18, color: color.gold }}>{i + 1}</Box>
             <TeamName team={t} size={28} short link />
             <Box sx={{ fontWeight: 800 }} title={`Win ${pct(t)}`}>{record(t)}</Box>
-            <SeedTag info={pic.info.get(t.id)} />
+            {/* Phones put the seed on its own line so the team name has room. */}
+            <Box sx={{ gridColumn: { xs: '2 / -1', sm: 'auto' } }}><SeedTag info={pic.info.get(t.id)} /></Box>
           </DataRow>
         ))}
       </Box>

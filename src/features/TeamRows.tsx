@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { color, font } from '../theme/tokens';
 import type { Clinch } from '../lib/clinch';
 import { record, type Team } from '../lib/league';
@@ -18,12 +19,15 @@ export function SeedTag({ info }: { info?: SeedInfo }) {
 }
 
 const COLS = '30px minmax(0,1fr) 54px 46px';
+const PHONE_COLS = '18px minmax(0,1fr) 40px';
 
 /** Compact conference table with the playoff cut line. */
 export function ConferenceTable({ teams, playoffCount, marks }: { teams: Team[]; playoffCount: number; marks?: Map<string, Clinch[]> }) {
+  const phone = useMediaQuery('(max-width:599.95px)');
+  const cols = phone ? PHONE_COLS : COLS;
   return (
     <Box>
-      <DataHead cols={COLS} labels={['#', 'Team', 'Rec', 'Pct']} />
+      <DataHead cols={cols} labels={phone ? ['#', 'Team', 'Rec'] : ['#', 'Team', 'Rec', 'Pct']} />
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {teams.map((t, i) => (
           <Box key={t.id}>
@@ -34,11 +38,11 @@ export function ConferenceTable({ teams, playoffCount, marks }: { teams: Team[];
                 <Box sx={{ flex: 1, borderTop: `2px dashed ${color.green}` }} />
               </Box>
             )}
-            <DataRow cols={COLS}>
+            <DataRow cols={cols}>
               <Box sx={{ fontFamily: font.display, fontSize: 18, color: color.gold }}>{i + 1}</Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, minWidth: 0 }}><ClinchMark mark={marks?.get(t.id)} /><TeamName team={t} size={28} short link /></Box>
               <Box sx={{ fontWeight: 800 }}>{record(t)}</Box>
-              <Box sx={{ color: color.muted, fontSize: 12 }}>{pct(t)}</Box>
+              {!phone && <Box sx={{ color: color.muted, fontSize: 12 }}>{pct(t)}</Box>}
             </DataRow>
           </Box>
         ))}

@@ -18,7 +18,8 @@ export default function DiscordTab() {
         top: '50%',
         transform: 'translateY(-50%)',
         zIndex: 1200,
-        display: 'flex',
+        // Phones have it in the header menu instead, where it can't cover the page.
+        display: { xs: 'none', sm: 'flex' },
         flexDirection: 'column',
         alignItems: 'center',
         gap: 1.25,

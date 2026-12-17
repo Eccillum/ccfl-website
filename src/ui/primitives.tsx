@@ -25,10 +25,10 @@ export function Shell({ children, sx, ...rest }: BoxProps) {
   );
 }
 
-type CardProps = BoxProps & { tone?: 'card' | 'card2' | 'row'; pad?: number | string; flat?: boolean; accent?: Accent };
+type CardProps = BoxProps & { tone?: 'card' | 'card2' | 'row'; pad?: number | string | Record<string, number | string>; flat?: boolean; accent?: Accent };
 
 /** Dark card with cream outline and a hard black drop shadow. */
-export function Card({ tone = 'card', pad = 2.75, flat, accent, sx, children, ...rest }: CardProps) {
+export function Card({ tone = 'card', pad = { xs: 1.75, sm: 2.75 }, flat, accent, sx, children, ...rest }: CardProps) {
   return (
     <Box
       sx={mergeSx(
@@ -411,7 +411,7 @@ export function DataRow({ cols, children, sx, tone = 'row', ...rest }: BoxProps 
   return (
     <Box
       sx={mergeSx(
-        { display: 'grid', gridTemplateColumns: cols, gap: '10px', alignItems: 'center', background: color[tone], borderRadius: '12px', px: 1.5, py: 1 },
+        { display: 'grid', gridTemplateColumns: cols, gap: { xs: '8px', sm: '10px' }, alignItems: 'center', background: color[tone], borderRadius: '12px', px: { xs: 1.25, sm: 1.5 }, py: 1 },
         sx,
       )}
       {...rest}
@@ -423,7 +423,7 @@ export function DataRow({ cols, children, sx, tone = 'row', ...rest }: BoxProps 
 
 export function DataHead({ cols, labels }: { cols: string; labels: ReactNode[] }) {
   return (
-    <Box sx={{ display: 'grid', gridTemplateColumns: cols, gap: '10px', px: 1.5, mb: 0.75, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>
+    <Box sx={{ display: 'grid', gridTemplateColumns: cols, gap: { xs: '8px', sm: '10px' }, px: { xs: 1.25, sm: 1.5 }, mb: 0.75, fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted, textTransform: 'uppercase' }}>
       {labels.map((l, i) => (
         <Box key={i}>{l}</Box>
       ))}

@@ -45,8 +45,9 @@ export default function WrappedBanner() {
       aria-label={handle ? 'Open CCFL Wrapped on your team' : 'Open CCFL Wrapped'}
       sx={{
         position: 'relative', display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 2.5 }, flexWrap: 'wrap',
+        flexDirection: { xs: 'column', sm: 'row' }, textAlign: { xs: 'center', sm: 'left' },
         background: color.gold, color: color.ground, px: { xs: 2.5, md: 4 }, py: 2.25, mt: `${TOOTH}px`, mb: `${TOOTH + 8}px`, mx: `${TOOTH / 2}px`,
-        transform: 'rotate(-0.6deg)', transition: 'transform .15s ease',
+        transform: { sm: 'rotate(-0.6deg)' }, transition: 'transform .15s ease',
         '&::before': edge('top'), '&::after': edge('bottom'),
         '&:hover': { transform: 'rotate(0deg) scale(1.01)' },
       }}
@@ -54,13 +55,13 @@ export default function WrappedBanner() {
       <Box aria-hidden sx={sideEdge('left')} />
       <Box aria-hidden sx={sideEdge('right')} />
       {CORNERS.map((c, i) => <Box key={i} aria-hidden sx={{ position: 'absolute', width: TOOTH / 2, height: TOOTH / 2, background: color.gold, ...c }} />)}
-      <Box aria-hidden sx={{ fontSize: { xs: 34, md: 46 }, lineHeight: 1 }}>★</Box>
-      <Box sx={{ flex: 1, minWidth: 200 }}>
-        <Box sx={{ fontFamily: font.display, fontSize: 13, letterSpacing: '0.2em', textTransform: 'uppercase', opacity: 0.75 }}>New · Your season in a story</Box>
-        <Box sx={{ fontFamily: font.display, fontSize: { xs: 38, md: 56 }, lineHeight: 0.95, textTransform: 'uppercase' }}>CCFL Wrapped</Box>
-        <Box sx={{ fontWeight: 700, mt: 0.5 }}>The draft, the moves, your year and every team.</Box>
+      <Box aria-hidden sx={{ display: { xs: 'none', sm: 'block' }, fontSize: { sm: 34, md: 46 }, lineHeight: 1 }}>★</Box>
+      <Box sx={{ flex: { sm: 1 }, minWidth: { sm: 200 } }}>
+        <Box sx={{ fontFamily: font.display, fontSize: { xs: 11, sm: 13 }, letterSpacing: { xs: '0.14em', sm: '0.2em' }, textTransform: 'uppercase', opacity: 0.75 }}>New · Your season in a story</Box>
+        <Box sx={{ fontFamily: font.display, fontSize: { xs: 'min(10vw, 44px)', sm: 38, md: 56 }, lineHeight: 0.95, my: { xs: 0.75, sm: 0 }, textTransform: 'uppercase' }}>CCFL Wrapped</Box>
+        <Box sx={{ fontWeight: 700, mt: 0.5, fontSize: { xs: 14, sm: 16 }, lineHeight: 1.4, textWrap: 'balance' }}>The draft, the moves, your year and every team.</Box>
       </Box>
-      <Box sx={{ background: color.ground, color: color.gold, fontFamily: font.display, fontSize: 20, letterSpacing: '0.08em', textTransform: 'uppercase', px: 2.5, py: 1, borderRadius: '999px' }}>
+      <Box sx={{ background: color.ground, color: color.gold, fontFamily: font.display, fontSize: 20, letterSpacing: '0.08em', textTransform: 'uppercase', px: 2.5, py: 1, borderRadius: '999px', alignSelf: { xs: 'stretch', sm: 'center' } }}>
         {handle ? 'Watch yours ›' : 'Watch it ›'}
       </Box>
     </Box>

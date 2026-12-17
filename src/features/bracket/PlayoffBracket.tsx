@@ -145,7 +145,8 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
 
   const shell = { background: color.card, border: `2.5px solid ${color.cream}`, borderRadius: '24px', p: { xs: 2, md: 3.25 }, boxShadow: '5px 5px 0 #000', boxSizing: 'border-box' as const, minWidth: 0, mb: 4.25 };
 
-  const mobile = !fit && width > 0 && width < MIN_DESKTOP;
+  // Even a shrink-to-fit bracket is unreadable on a phone, so it gets the round tabs there.
+  const mobile = width > 0 && width < (fit ? 520 : MIN_DESKTOP);
   let body;
   if (mobile) {
     const here = layout.nodes.filter(n => n.col === activeCol);

@@ -190,7 +190,7 @@ export default function ProfileDetail() {
       </Panel>
 
       <SectionTitle>Jump to profile</SectionTitle>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, justifyContent: 'center' }}>
+      <Box sx={{ display: { xs: 'grid', sm: 'flex' }, gridTemplateColumns: '1fr 1fr', flexWrap: 'wrap', gap: 1.25, justifyContent: 'center' }}>
         {ranked.map(t => <Pill key={t.id} size="sm" to={`/managers/${t.id}`} active={t.id === team.id}>{t.short}</Pill>)}
       </Box>
     </>

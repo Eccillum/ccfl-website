@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useState } from 'react';
 import SiteTicker from '../features/home/TransactionTicker';
 import WrappedBanner from '../features/home/WrappedBanner';
 import CountdownBanner from './CountdownBanner';
@@ -9,6 +9,7 @@ import { useAuth } from '../auth/AuthContext';
 import { color, font } from '../theme/tokens';
 import { MAIN_NAV } from './nav';
 import DiscordTab from '../features/discord/DiscordTab';
+import { DISCORD_INVITE } from '../features/discord/invite';
 import { Dash, Loading, LogoLockup, NavPill, Pill, Shell } from '../ui';
 
 const FOOTER_LINKS = [
@@ -42,12 +43,43 @@ function AuthPills() {
 
 function Header() {
   const { user, team, isCommissioner, hasFlag } = useAuth();
+  const { pathname } = useLocation();
+  // The page the phone menu was opened on, so moving to another page closes it.
+  const [openedOn, setOpenedOn] = useState<string | null>(null);
+  const open = openedOn === pathname;
   // Managers manage only their own team, so this shows for a signed-in account linked to a team.
   // A commissioner with the flag on always sees it: the page lets them link themselves to preview.
   const showMyTeam = hasFlag('cap') && !!user && (!!team || isCommissioner);
+  const links = (
+    <>
+      {showMyTeam && <NavPill to="/my-team">My Team</NavPill>}
+      {MAIN_NAV.map(item => (
+        <NavPill key={item.to} to={item.to}>{item.label}</NavPill>
+      ))}
+    </>
+  );
   return (
-    <Box component="header" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.75, pt: 2.75, pb: 0.75 }}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', width: '100%', alignItems: 'center' }}>
+    <Box component="header" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.75, pt: { xs: 1.5, sm: 2.75 }, pb: { xs: 0, sm: 0.75 } }}>
+      {/* Phones: one short row, with everything else behind Menu. */}
+      <Box sx={{ display: { xs: 'flex', sm: 'none' }, width: '100%', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Box component={RouterLink} to="/" aria-label="CCFL home" sx={{ display: 'flex' }}>
+          <LogoLockup size="sm" />
+        </Box>
+        <Pill size="sm" onClick={() => setOpenedOn(open ? null : pathname)} aria-expanded={open} aria-controls="phone-menu">
+          {open ? 'Close \u2715' : 'Menu \u2630'}
+        </Pill>
+      </Box>
+      {open && (
+        <Box id="phone-menu" onClick={() => setOpenedOn(null)} sx={{ display: { xs: 'grid', sm: 'none' }, gridTemplateColumns: '1fr 1fr', gap: 1, width: '100%' }}>
+          <Box component="nav" aria-label="Main" sx={{ display: 'contents' }}>{links}</Box>
+          <Box sx={{ gridColumn: '1 / -1', display: 'flex', gap: 1, '& > *': { flex: 1 } }}><AuthPills /></Box>
+          <Pill href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer" sx={{ gridColumn: '1 / -1', background: '#5865F2', borderColor: '#5865F2', color: '#fff' }}>
+            Join our Discord
+          </Pill>
+        </Box>
+      )}
+
+      <Box sx={{ display: { xs: 'none', sm: 'grid' }, gridTemplateColumns: '1fr auto 1fr', width: '100%', alignItems: 'center' }}>
         <Box />
         <Box component={RouterLink} to="/" aria-label="CCFL home">
           <LogoLockup />
@@ -56,11 +88,8 @@ function Header() {
           <AuthPills />
         </Box>
       </Box>
-      <Box component="nav" aria-label="Main" sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25, justifyContent: 'center', mt: 0.75 }}>
-        {showMyTeam && <NavPill to="/my-team">My Team</NavPill>}
-        {MAIN_NAV.map(item => (
-          <NavPill key={item.to} to={item.to}>{item.label}</NavPill>
-        ))}
+      <Box component="nav" aria-label="Main" sx={{ display: { xs: 'none', sm: 'flex' }, flexWrap: 'wrap', gap: 1.25, justifyContent: 'center', mt: 0.75 }}>
+        {links}
       </Box>
     </Box>
   );

@@ -1,4 +1,5 @@
 window.WRAPPED_DATA = {
+  "hunt": { "week": "Week 15", "round": "semifinals", "games": [["MattPitzer", "Lewis5289"], ["SulsDaddy", "cjsnavy13"]] },
   "season": 2026,
   "meta": {
     "through": 14,

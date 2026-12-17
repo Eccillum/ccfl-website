@@ -64,17 +64,18 @@ export default function Medals() {
               const list = medals.filter(m => m.season === season);
               const live = list.some(m => m.provisional);
               return (
-                <Box key={season} sx={{ position: 'relative', background: color.ground, borderRadius: '24px', p: { xs: 2, md: 2.75 }, pt: 4 }}>
+                <Box key={season} sx={{ position: 'relative', background: color.ground, borderRadius: '24px', p: { xs: 1.5, md: 2.75 }, pt: { xs: 4, md: 4 } }}>
                   <Box sx={{ position: 'absolute', top: -16, left: '50%', transform: 'translateX(-50%)', background: color.card2, borderRadius: 99, px: 3, py: 0.5, fontFamily: font.display, fontSize: 22, whiteSpace: 'nowrap' }}>
                     {season}{live ? <Box component="span" sx={{ ml: 1, fontSize: 11, letterSpacing: '0.12em', color: color.gold }}>LEADING</Box> : null}
                   </Box>
-                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: 2.5 }}>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0,1fr))', md: 'repeat(4, minmax(0,1fr))' }, gap: { xs: 1, sm: 2 } }}>
                     {MEDAL_POSITIONS.map(p => {
                       const m = list.find(x => x.position === p);
                       return (
-                        <Box key={p} sx={{ textAlign: 'center' }}>
+                        <Box key={p} sx={{ textAlign: 'center', minWidth: 0, background: color.card, border: `1px solid ${color.line}`, borderRadius: '20px', px: 1, py: 2 }}>
                           {m ? <MedalBadge position={p} player={m.player} year={season} provisional={m.provisional} /> : null}
-                          <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, mt: 0.5 }}>MANAGER</Box>
+                          {m?.provisional && <Box sx={{ display: 'inline-block', mt: 1, background: color.gold, color: color.ground, borderRadius: 99, px: 1.25, py: '2px', fontSize: 10, fontWeight: 800, letterSpacing: '0.1em' }}>LEADING</Box>}
+                          <Box sx={{ fontSize: 10, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, mt: 1 }}>MANAGER</Box>
                           <Box sx={{ fontFamily: font.display, fontSize: 15, textTransform: 'uppercase' }}>{m?.team?.short ?? '—'}</Box>
                           {m && <Box sx={{ fontSize: 11, fontWeight: 700, color: color.muted }}>{m.points.toFixed(1)} pts</Box>}
                         </Box>

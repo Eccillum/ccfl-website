@@ -2548,7 +2548,7 @@ window.WRAPPED_DATA = {
     },
     "cmassie97": {
       "n": "9-1-Won",
-      "l": "9-1-won.svg"
+      "l": "9-1-won.webp"
     },
     "Lewis5289": {
       "n": "Arkansaw's",

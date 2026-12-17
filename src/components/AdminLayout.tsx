@@ -50,9 +50,11 @@ export default function AdminLayout() {
           </Box>
         </Box>
         <Dash margin="14px 0 24px" />
-        <Suspense fallback={<Loading />}>
-          <Outlet />
-        </Suspense>
+        <main>
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
+        </main>
         <Dash margin="34px 0 18px" />
         <Box component="footer" sx={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.25, fontSize: 12, fontWeight: 700, color: color.muted }}>
           <span>&copy; {new Date().getFullYear()} CCFL. All rights reserved.</span>

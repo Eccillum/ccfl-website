@@ -140,11 +140,13 @@ export default function SiteLayout() {
         <Dash margin="14px 0 16px" />
         <SiteTicker />
         {pathname === '/' && <WrappedBanner />}
-        <Shell key={pathname}>
-          <Suspense fallback={<Loading />}>
-            <Outlet />
-          </Suspense>
-        </Shell>
+        <main>
+          <Shell key={pathname}>
+            <Suspense fallback={<Loading />}>
+              <Outlet />
+            </Suspense>
+          </Shell>
+        </main>
         <Footer />
       </Box>
     </Box>

@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import SiteTicker from '../features/home/TransactionTicker';
 import WrappedBanner from '../features/home/WrappedBanner';
 import CountdownBanner from './CountdownBanner';
@@ -120,6 +120,11 @@ function Footer() {
 /** Public site frame: header, page shell, footer. Pages render into the Outlet. */
 export default function SiteLayout() {
   const { pathname } = useLocation();
+  // The canonical link names each page's own address, so search engines treat ccfl.football as the main one.
+  useEffect(() => {
+    const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (link) link.href = `https://ccfl.football${pathname === '/' ? '/' : pathname.replace(/\/$/, '')}`;
+  }, [pathname]);
   return (
     <Box
       sx={{

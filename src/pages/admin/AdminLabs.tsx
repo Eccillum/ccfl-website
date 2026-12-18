@@ -41,7 +41,6 @@ export default function AdminLabs() {
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 {on && f.key === 'cap' && <Pill size="sm" to="/cap">Open</Pill>}
-                {on && f.key === 'wrapped' && <Pill size="sm" href="/wrapped/index.html">Open</Pill>}
                 <Label>{on ? 'On' : 'Off'}</Label>
                 <Switch checked={on} disabled={busy === f.key} onChange={(_, checked) => void toggle(f.key, checked)} slotProps={{ input: { 'aria-label': `${f.label} for my account` } }} />
               </Box>

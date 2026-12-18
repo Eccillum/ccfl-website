@@ -19,14 +19,12 @@ import { color, font } from '../../theme/tokens';
 import { AdminPageHeader, Card, DataRow, EmptyState, Label, Pill, SectionTitle, Tile } from '../../ui';
 
 const H2 = { m: '0 0 14px', fontFamily: font.display, fontWeight: 400, fontSize: 28 } as const;
-const SEASON_LABEL: Record<string, string> = { regular: 'regular season', post: 'playoffs', off: 'offseason', pre: 'preseason' };
 
-function Stat({ label, value, sub, to }: { label: string; value: string | number; sub?: string; to?: string }) {
+function Stat({ label, value, to }: { label: string; value: string | number; to?: string }) {
   return (
     <Card tone="card2" flat sx={{ textAlign: 'center', ...(to ? { display: 'block' } : {}) }} {...(to ? { component: RouterLink, to } : {})}>
       <Label>{label}</Label>
       <Box sx={{ fontFamily: font.display, fontSize: 40, lineHeight: 1.1, my: 0.5 }}>{value}</Box>
-      {sub && <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{sub}</Box>}
     </Card>
   );
 }
@@ -142,10 +140,10 @@ export default function AdminDashboard() {
     <>
       <AdminPageHeader title="COMMISSIONER" />
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.75 }}>
-        <Stat label="Teams" value={teams.data?.teams.length ?? '—'} sub={`${season} season`} />
-        <Stat label={live ? 'Week' : 'Season'} value={live ? week : season} sub={SEASON_LABEL[seasonType ?? ''] ?? seasonType} />
-        <Stat label="Members" value={isFirebaseConfigured ? users.data?.length ?? '—' : '—'} sub="approved to sign in" to="/admin/users" />
-        <Stat label="Requests" value={isFirebaseConfigured ? pending : '—'} sub="waiting for review" to="/admin/users" />
+        <Stat label="Teams" value={teams.data?.teams.length ?? '—'} />
+        <Stat label={live ? 'Week' : 'Season'} value={live ? week : season} />
+        <Stat label="Members" value={isFirebaseConfigured ? users.data?.length ?? '—' : '—'} to="/admin/users" />
+        <Stat label="Requests" value={isFirebaseConfigured ? pending : '—'} to="/admin/users" />
       </Box>
 
       <SectionTitle variant="plain">Quick actions</SectionTitle>

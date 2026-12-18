@@ -9,7 +9,7 @@ import { listPresence } from '../../features/presence/store';
 import { listTraffic } from '../../features/traffic/store';
 import { listReads } from '../../features/reads/store';
 import { listQuestionnaires } from '../../features/questionnaires/store';
-import { formatDate, type NewsItem } from '../../features/content';
+import { type NewsItem } from '../../features/content';
 import { useContent } from '../../hooks/useContent';
 import { useCurrentLeague, useLeagueTeams } from '../../hooks/useSleeper';
 import { isFirebaseConfigured } from '../../lib/firebase';
@@ -97,7 +97,6 @@ export default function AdminEngagement() {
   const seenWeek = rows.filter(r => r.seen && r.seen.getTime() > weekAgo).length;
   const readAvg = rows.length && rows[0].readOf ? Math.round((rows.reduce((a, r) => a + r.read / r.readOf, 0) / rows.length) * 100) : 0;
   const open = (polls.data ?? []).filter(p => !isPollClosed(p));
-  const unlinked = rows.filter(r => !r.user);
 
   const trafficDays = traffic.data ?? [];
   const last14 = trafficDays.slice(0, 14);
@@ -113,8 +112,8 @@ export default function AdminEngagement() {
   for (const d of weekDays) for (const [k, n] of Object.entries(d.paths)) pageTotals.set(k, (pageTotals.get(k) ?? 0) + n);
   const topPages = [...pageTotals.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
 
-  const tile = (label: string, value: string, sub: string) => (
-    <Card sx={{ textAlign: 'center' }}><Label>{label}</Label><Box sx={{ fontFamily: font.display, fontSize: 40, lineHeight: 1.1, my: 0.5 }}>{value}</Box><Box sx={{ fontSize: 11, color: color.muted, fontWeight: 700 }}>{sub}</Box></Card>
+  const tile = (label: string, value: string) => (
+    <Card sx={{ textAlign: 'center' }}><Label>{label}</Label><Box sx={{ fontFamily: font.display, fontSize: 40, lineHeight: 1.1, my: 0.5 }}>{value}</Box></Card>
   );
 
   return (
@@ -122,10 +121,10 @@ export default function AdminEngagement() {
       <AdminPageHeader title="ENGAGEMENT" sub="Traffic, and participation by team." />
       {failed != null && <Box sx={{ mb: 2 }}><ErrorState error={failed} title="Some numbers could not load" /></Box>}
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2, mb: 3 }}>
-        {tile('Accounts linked', `${linked.length}/${rows.length}`, 'teams with a manager account')}
-        {tile('On Discord', `${onDiscord}/${rows.length}`, 'linked to the bot')}
-        {tile('Seen this week', `${seenWeek}/${rows.length}`, 'opened the site in 7 days')}
-        {tile('Headlines read', `${readAvg}%`, 'of the last 5, on average')}
+        {tile('Accounts linked', `${linked.length}/${rows.length}`)}
+        {tile('On Discord', `${onDiscord}/${rows.length}`)}
+        {tile('Seen this week', `${seenWeek}/${rows.length}`)}
+        {tile('Headlines read', `${readAvg}%`)}
       </Box>
 
       <Card sx={{ mb: 3 }}>
@@ -135,10 +134,10 @@ export default function AdminEngagement() {
         ) : (
           <>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 2, mb: 2.5 }}>
-              {tile('Page views', String(week.views), 'last 7 days')}
-              {tile('Unique visitors', String(uniqueWeek), idless ? 'last 7 days (older days counted daily)' : 'different browsers, last 7 days')}
-              {tile('Not signed in', `${week.visitors ? Math.round(((week.visitors - week.members) / week.visitors) * 100) : 0}%`, 'of visitors, last 7 days')}
-              {tile('Best day', String(best?.views ?? 0), best ? `views on ${best.day}` : 'no data')}
+              {tile('Page views', String(week.views))}
+              {tile('Unique visitors', String(uniqueWeek))}
+              {tile('Not signed in', `${week.visitors ? Math.round(((week.visitors - week.members) / week.visitors) * 100) : 0}%`)}
+              {tile(best ? `Best day · ${best.day}` : 'Best day', String(best?.views ?? 0))}
             </Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.2fr 1fr' }, gap: 3 }}>
               <Box>
@@ -163,9 +162,6 @@ export default function AdminEngagement() {
                   ))}
                 </Box>
               </Box>
-            </Box>
-            <Box sx={{ mt: 1.5, fontSize: 12, color: color.muted, lineHeight: 1.5 }}>
-              Counted in your own database: no names, emails or IP addresses. Visitors are browsers, so one person on a phone and a laptop counts twice. Days run on Eastern time.
             </Box>
           </>
         )}
@@ -218,9 +214,6 @@ export default function AdminEngagement() {
             </Box>
           </Box>
         )}
-        <Box sx={{ mt: 1.5, fontSize: 12, color: color.muted, lineHeight: 1.5 }}>
-          Headlines: the last 5 news headlines opened. Polls: open polls plus those closed in the last 30 days. Questionnaires: published ones. {unlinked.length > 0 ? `No account linked: ${unlinked.map(r => r.team.short || r.team.name).join(', ')}. Link them in Admin > Users.` : ''} Updated {formatDate(new Date().toISOString().slice(0, 10))}.
-        </Box>
       </Card>
     </>
   );

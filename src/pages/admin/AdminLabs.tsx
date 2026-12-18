@@ -8,7 +8,7 @@ import { AdminPageHeader, Card, ErrorState, Label, Pill, Tag } from '../../ui';
 
 /** Switch unfinished features on for your own account. Nobody else sees them. */
 export default function AdminLabs() {
-  const { hasFlag, setFlag, user } = useAuth();
+  const { hasFlag, setFlag } = useAuth();
   const [busy, setBusy] = useState<FlagKey>();
   const [error, setError] = useState<unknown>(null);
 
@@ -27,9 +27,6 @@ export default function AdminLabs() {
   return (
     <>
       <AdminPageHeader title="LABS" sub="Unfinished features. A switch here affects only you." />
-      <Card tone="card2" flat sx={{ mb: 2.5, fontSize: 13, color: color.muted, lineHeight: 1.5 }}>
-        Saved to your account{user?.email ? ` (${user.email})` : ''}, so it follows you across devices. To let specific managers try a feature, use Testers. Everyone else never sees it until it is released.
-      </Card>
       <Box sx={{ display: 'grid', gap: 1.75 }}>
         {FLAGS.map(f => {
           const on = hasFlag(f.key);

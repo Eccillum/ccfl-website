@@ -19,5 +19,5 @@ export const READY_GROUPS: { kind: ReadyItem['kind']; label: string; empty: stri
 ];
 
 export const READY_ITEMS: ReadyItem[] = [
-  { id: 'year5', kind: 'questionnaire', title: YEAR5.title, note: 'The Google Form, all 8 parts. Loads as a draft questionnaire. Look it over, then publish it from Questionnaires.', draft: YEAR5 },
+  { id: 'year5', kind: 'questionnaire', title: YEAR5.title, note: '', draft: YEAR5 },
 ];

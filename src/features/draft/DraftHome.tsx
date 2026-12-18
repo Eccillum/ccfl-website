@@ -14,7 +14,6 @@ type SeasonData = { season: string; drafts: SeasonDraft[]; teams: Team[] };
 
 const H2 = { m: '0 0 12px', pb: 1, fontFamily: font.display, fontWeight: 400, fontSize: 26, borderBottom: `3px solid ${color.line}` } as const;
 
-const CAP = { color: color.muted, fontSize: 12, fontWeight: 600, mt: -0.5, mb: 1.5 } as const;
 
 function PickList({ rows, tone, byKey }: { rows: RatedPick[]; tone: string; byKey: (r: RatedPick) => { team?: Team; label: string } }) {
   if (rows.length === 0) return <Box sx={{ color: color.muted, fontSize: 13 }}>Not enough games played to grade picks yet.</Box>;
@@ -139,7 +138,6 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <Box>
         <Box component="h2" sx={H2}>REPORT CARDS</Box>
-        <Box sx={CAP}>Pick a team to see everything it has drafted.</Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', sm: 'repeat(6, 1fr)' }, gap: 2 }}>
           {franchises.map(t => (
             <Box key={t.id} component="button" type="button" onClick={() => onTeam(t.id)} sx={{ all: 'unset', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', '&:hover .nm': { color: color.gold }, '&:focus-visible': { outline: `2px solid ${color.cream}`, outlineOffset: 4, borderRadius: '12px' } }}>
@@ -175,7 +173,6 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
 
       <Box>
         <Box component="h2" sx={H2}>HITS & WHIFFS</Box>
-        <Box sx={CAP}>One season's draft, averaged across its picks.</Box>
         {isLoading ? <Loading label="Grading every draft" /> : (
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5 }}>
             <Card><Box sx={{ color: color.green, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Best overall draft</Box><DraftGradeList rows={bestDrafts} tone={color.green} /></Card>
@@ -186,7 +183,6 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
 
       <Box>
         <Box component="h2" sx={H2}>STEALS & BUSTS</Box>
-        <Box sx={CAP}>Production against draft slot. Positions filter best and worst only.</Box>
         <Box role="group" aria-label="Position" sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', justifyContent: 'center', mb: 2 }}>
           {(['All', ...POSITIONS] as const).map(p => <Pill key={p} size="sm" active={position === p} aria-pressed={position === p} onClick={() => setPosition(p)}>{p}</Pill>)}
         </Box>

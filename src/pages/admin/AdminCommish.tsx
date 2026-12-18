@@ -62,7 +62,7 @@ export default function AdminCommish() {
                   <Card key={it.id} sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
                     <Box sx={{ flex: 1, minWidth: 220 }}>
                       <Box sx={{ fontFamily: font.display, fontSize: 20 }}>{it.title}</Box>
-                      <Box sx={{ fontSize: 13, color: color.muted, mt: 0.5 }}>{it.note}</Box>
+                      {it.note && <Box sx={{ fontSize: 13, color: color.muted, mt: 0.5 }}>{it.note}</Box>}
                     </Box>
                     {loaded(it) ? <Box sx={{ fontSize: 13, color: color.muted, fontWeight: 700 }}>Already loaded</Box> : <Pill size="sm" variant="primary" disabled={busy !== null} onClick={() => void load(it)}>{busy === it.id ? 'Loading…' : 'Load'}</Pill>}
                   </Card>

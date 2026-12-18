@@ -32,7 +32,6 @@ export default function TeamFirstNames({ teams }: { teams: Team[] }) {
   return (
     <Card sx={{ mt: 2 }}>
       <Label>First names by team</Label>
-      <Box sx={{ color: color.muted, fontSize: 13, mt: 0.5, mb: 1.25 }}>Shown on each team&apos;s profile. Managers can also change their own.</Box>
       {names.error ? <ErrorState error={names.error} title="Could not load first names" /> : (
         <Box sx={{ display: 'grid', gap: 0.75 }}>
           {[...teams].sort((a, b) => a.short.localeCompare(b.short)).map(t => <Row key={`${t.rosterId}-${names.data?.get(t.rosterId) ?? ''}`} team={t} saved={names.data?.get(t.rosterId) ?? ''} />)}

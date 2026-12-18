@@ -41,9 +41,6 @@ export default function AdminTesters() {
   return (
     <>
       <AdminPageHeader title="TESTERS" sub="Turn a feature on for specific people." />
-      <Card tone="card2" flat sx={{ mb: 2.5, fontSize: 13, color: color.muted, lineHeight: 1.5 }}>
-        Switch a feature on for an account and it appears the next time they sign in or refresh. Your own switches stay under Labs.
-      </Card>
       {users.isLoading ? <Loading /> : users.error ? <ErrorState error={users.error} /> : list.length === 0 ? <EmptyState>No approved accounts yet.</EmptyState> : (
         <Box sx={{ display: 'grid', gap: 1.25 }}>
           {list.map(u => (

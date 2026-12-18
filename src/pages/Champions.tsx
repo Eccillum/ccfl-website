@@ -44,13 +44,34 @@ function Hero({ c }: { c: ChampionEntry }) {
   );
 }
 
-function Banner({ c }: { c: ChampionEntry }) {
+const INK = '#0b0c0f';
+const SHAPE = 'polygon(0 0, 100% 0, 100% calc(100% - 56px), 50% 100%, 0 calc(100% - 56px))';
+const TILTS = ['-1deg', '0.8deg', '-0.6deg'];
+
+/** A hanging pennant for one decided season: pole and finials, green felt with stitching, the year, a red champion tag and the winner. */
+function Banner({ c, i }: { c: ChampionEntry; i: number }) {
   return (
-    <Box sx={{ position: 'relative', textAlign: 'center', background: color.ground, border: `3px solid ${color.green}`, borderBottom: 'none', borderRadius: '4px 4px 0 0', px: 2, pt: 2.5, pb: 6, clipPath: 'polygon(0 0, 100% 0, 100% 86%, 50% 100%, 0 86%)' }}>
-      <Box sx={{ fontFamily: font.display, fontSize: 16, color: color.muted }}>{c.year}</Box>
-      <Box sx={{ fontFamily: font.display, fontSize: 34, letterSpacing: '0.04em' }}>CHAMPION</Box>
-      <Box sx={{ my: 1.25, display: 'flex', justifyContent: 'center' }}>{c.championTeam && <TeamAvatar team={c.championTeam} size={56} radius={14} />}</Box>
-      <Box sx={{ fontFamily: font.display, fontSize: 19, color: color.gold, textTransform: 'uppercase', lineHeight: 1.1 }}>{c.champion}</Box>
+    <Box sx={{ position: 'relative', pt: '30px', transformOrigin: '50% 0', transform: `rotate(${TILTS[i % TILTS.length]})`, '@media (prefers-reduced-motion: no-preference)': { transition: 'transform .25s ease', '&:hover': { transform: 'rotate(0deg) translateY(-4px)' } } }}>
+      {(['left', 'right'] as const).map(side => <Box key={side} aria-hidden sx={{ position: 'absolute', [side]: 34, top: 0, width: 7, height: 44, background: '#cfc3a0', border: `3px solid ${INK}`, borderRadius: '4px', boxSizing: 'content-box' }} />)}
+      <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: '22px', height: 16, background: color.gold, border: `3px solid ${INK}`, borderRadius: '10px', boxShadow: 'inset 0 -4px 0 #d99a14', zIndex: 2 }} />
+      <Box sx={{ mx: '10px', filter: `drop-shadow(3px 0 0 ${INK}) drop-shadow(-3px 0 0 ${INK}) drop-shadow(0 3px 0 ${INK}) drop-shadow(0 -3px 0 ${INK}) drop-shadow(7px 8px 0 ${INK})` }}>
+        <Box sx={{ clipPath: SHAPE, background: color.green, p: '4px' }}>
+          <Box sx={{ position: 'relative', clipPath: SHAPE, background: '#0f6049', minHeight: 500, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', alignItems: 'center', pb: '70px' }}>
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, transparent 0 14%, rgba(255,255,255,.06) 14% 27%, transparent 27% 52%, rgba(0,0,0,.16) 52% 66%, transparent 66% 84%, rgba(255,255,255,.05) 84% 92%, transparent 92%)' }} />
+            <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'radial-gradient(rgba(0,0,0,.28) 1.3px, transparent 1.7px) 0 0 / 8px 8px', maskImage: 'linear-gradient(180deg, transparent 35%, #000 100%)', WebkitMaskImage: 'linear-gradient(180deg, transparent 35%, #000 100%)' }} />
+            <Box aria-hidden sx={{ position: 'relative', width: '100%', height: 46, background: '#0a4535', borderBottom: `3px solid ${INK}` }} />
+            <Box aria-hidden sx={{ position: 'absolute', left: 0, right: 0, top: 36, borderTop: '2px dashed rgba(245,233,208,.35)' }} />
+            <Box aria-hidden sx={{ position: 'absolute', left: 12, right: 12, top: 62, bottom: 74, border: '2px dashed rgba(245,233,208,.3)', borderBottom: 'none' }} />
+            <Box sx={{ position: 'relative', mt: '22px', fontSize: 12, fontWeight: 700, letterSpacing: '4px', color: color.cream, opacity: 0.8 }}>CCFL</Box>
+            <Box sx={{ position: 'relative', mt: '2px', fontFamily: font.display, fontSize: 86, lineHeight: 1.05, color: color.cream, textShadow: `4px 4px 0 ${INK}` }}>{c.year}</Box>
+            <Box sx={{ position: 'relative', mt: '10px', background: color.red, px: 3, pt: '5px', pb: '3px', border: `3px solid ${INK}`, boxShadow: `4px 4px 0 ${INK}`, fontFamily: font.display, fontSize: 22, letterSpacing: '3px', color: color.cream }}>CHAMPION</Box>
+            <Box sx={{ position: 'relative', mt: '26px', width: 100, height: 100, boxSizing: 'border-box', borderRadius: '50%', border: `4px solid ${INK}`, boxShadow: `0 0 0 4px ${color.gold}, 0 0 0 7px ${INK}, 6px 6px 0 7px ${INK}`, display: 'grid', placeItems: 'center', background: color.cream, color: INK, fontFamily: font.display, fontSize: 34, overflow: 'hidden' }}>
+              {c.championTeam ? <TeamAvatar team={c.championTeam} size={92} /> : '?'}
+            </Box>
+            <Box sx={{ position: 'relative', mt: '26px', px: '14px', fontFamily: font.display, fontSize: 25, letterSpacing: '0.5px', color: color.gold, textAlign: 'center', textTransform: 'uppercase', textShadow: `3px 3px 0 ${INK}`, lineHeight: 1.1 }}>{c.champion}</Box>
+          </Box>
+        </Box>
+      </Box>
     </Box>
   );
 }
@@ -87,9 +108,9 @@ export default function Champions() {
             </Box>
           </Card>
 
-          <SectionTitle sub="Every decided season, newest first.">Banners</SectionTitle>
-          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(auto-fit, minmax(200px, 1fr))' }, gap: 2.5 }}>
-            {items.map(r => <Banner key={r.id} c={r} />)}
+          <SectionTitle>Banners</SectionTitle>
+          <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 340px)', sm: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }, justifyContent: 'center', gap: { xs: 4, md: '34px' }, mt: 3, px: '6px' }}>
+            {items.map((r, i) => <Banner key={r.id} c={r} i={i} />)}
           </Box>
         </>
       )}

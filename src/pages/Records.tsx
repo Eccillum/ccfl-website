@@ -88,13 +88,11 @@ export default function Records() {
             </Box>
               </Box>
             </Box>
-            <Box sx={{ mt: 1.5, textAlign: 'center', color: color.muted, fontSize: 11, fontWeight: 700 }}>Regular-season record, playoff games and finishes across every season on Sleeper.</Box>
           </Card>
 
           <Box sx={{ mt: 3, background: color.card2, borderRadius: '24px', p: { xs: 2, md: 2.75 }, display: 'grid', gridTemplateColumns: { xs: '1fr', md: '200px minmax(0,1fr)' }, gap: 2.5, alignItems: 'center' }}>
             <Box>
               <Box sx={{ fontFamily: font.display, fontSize: 28, lineHeight: 1.05 }}>PLAYER<br />SPOTLIGHT</Box>
-              <Box sx={{ mt: 1, fontSize: 12, color: color.muted, fontWeight: 600, lineHeight: 1.4 }}>Tap a name in the standings or a face to highlight their records.</Box>
             </Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, minmax(0,1fr))', md: 'repeat(6, minmax(0,1fr))' }, gap: 1.5 }}>
               {book.standings.map(r => (

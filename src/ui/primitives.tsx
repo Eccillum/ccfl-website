@@ -2,7 +2,7 @@ import { Children, type ComponentProps, type ElementType, type ReactNode } from 
 import Box, { type BoxProps } from '@mui/material/Box';
 import type { SxProps, Theme } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router-dom';
-import { color, font, hardShadow, outline, titleShadow, type Accent } from '../theme/tokens';
+import { color, font, hardShadow, outline, textColor, titleShadow, type Accent } from '../theme/tokens';
 
 type Sx = SxProps<Theme>;
 
@@ -176,7 +176,7 @@ function BannerTitle({ variant, accent, children }: { variant: BannerStyle; acce
       // Rubber-stamp: outlined, no fill, double border, tilted.
       return (
         <Box sx={{ border: `3px solid ${c}`, borderRadius: '12px', p: '3px', transform: 'rotate(-2deg)', opacity: 0.95 }}>
-          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2.5, md: 4 }, py: { xs: 0.5, md: 0.75 }, border: `2px solid ${c}`, borderRadius: '4px', color: c, fontSize: { xs: 22, md: 32 }, letterSpacing: '0.14em' }}>{children}</Box>
+          <Box component="h2" sx={{ ...TITLE_FONT, px: { xs: 2.5, md: 4 }, py: { xs: 0.5, md: 0.75 }, border: `2px solid ${c}`, borderRadius: '4px', color: textColor(accent), fontSize: { xs: 22, md: 32 }, letterSpacing: '0.14em' }}>{children}</Box>
         </Box>
       );
     case 'script':
@@ -388,6 +388,8 @@ export function Pill({ children, active, variant = 'outline', size = 'md', sx, .
       background: palette.bg,
       color: palette.fg,
       cursor: 'pointer',
+      // On touch screens every button is at least 44px tall.
+      '@media (pointer: coarse)': { minHeight: 44 },
       transition: 'background .12s, color .12s',
       '&:hover': { background: color.cream, color: color.ground },
       '&:disabled': { opacity: 0.45, pointerEvents: 'none' },

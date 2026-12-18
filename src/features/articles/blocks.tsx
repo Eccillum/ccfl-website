@@ -419,7 +419,7 @@ export function buildConfig(teams: Team[], opts: { editor?: boolean } = {}): Con
             {items.map((item, i) => {
               const team = byId.get(item.manager);
               const arrow = item.move === 'up' ? '▲' : item.move === 'down' ? '▼' : '–';
-              const arrowColor = item.move === 'up' ? color.green : item.move === 'down' ? color.red : color.muted;
+              const arrowColor = item.move === 'up' ? color.green : item.move === 'down' ? color.redText : color.muted;
               return (
                 <Box key={i} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 1.5, borderRadius: '24px', background: i === 0 ? color.green : color.card2, color: i === 0 ? color.ground : color.cream }}>
                   <Box sx={{ ...displayText, fontSize: 30, width: 44, textAlign: 'center' }}>{i + 1}</Box>

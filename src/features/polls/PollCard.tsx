@@ -80,7 +80,7 @@ export default function PollCard({ poll, onClose, onDelete, showVoters, resultsO
 
   if (poll.leagueVote) {
     const lv = poll.leagueVote;
-    const tone = { yes: color.green, no: color.red, abstain: color.muted } as Record<string, string>;
+    const tone = { yes: color.green, no: color.redText, abstain: color.muted } as Record<string, string>;
     const chip = (label: string, value: string) => (
       <Box sx={{ flex: 1, minWidth: 96, p: '10px 12px', borderRadius: '12px', background: color.card2, textAlign: 'center' }}>
         <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted, textTransform: 'uppercase' }}>{label}</Box>

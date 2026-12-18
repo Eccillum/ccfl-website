@@ -72,7 +72,7 @@ export default function LeagueCap() {
                       {t.over && !narrow && <Tag tone="red">Over</Tag>}
                     </Box>
                     <Box sx={{ fontWeight: 700 }}>{formatMoney(t.used)}</Box>
-                    <Box sx={{ fontWeight: 800, color: t.room < 0 ? color.red : color.green }}>{formatMoney(t.room)}</Box>
+                    <Box sx={{ fontWeight: 800, color: t.room < 0 ? color.redText : color.green }}>{formatMoney(t.room)}</Box>
                     {!narrow && <Box sx={{ color: color.muted }}>{t.withContract}/{t.players.length}</Box>}
                   </DataRow>
                 </Box>

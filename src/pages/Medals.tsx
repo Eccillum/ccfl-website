@@ -5,7 +5,7 @@ import { MEDAL_COLOR, MEDAL_POSITIONS } from '../features/medals/derive';
 import { useMedals } from '../features/medals/useMedals';
 import { useAllSeasonTeams } from '../hooks/useSleeper';
 import type { Team } from '../lib/league';
-import { color, font } from '../theme/tokens';
+import { color, font, inkOn } from '../theme/tokens';
 import { EmptyState, ErrorState, Loading, TeamName } from '../ui';
 
 export default function Medals() {
@@ -33,7 +33,7 @@ export default function Medals() {
       </Box>
       <Box sx={{ display: 'flex', gap: 1.25, justifyContent: 'center', mb: 3 }}>
         {MEDAL_POSITIONS.map(p => (
-          <Box key={p} sx={{ background: MEDAL_COLOR[p], color: p === 'QB' ? color.cream : color.ground, borderRadius: 99, px: 2.25, py: 0.5, fontSize: 12, fontWeight: 800, letterSpacing: '0.08em' }}>{p}</Box>
+          <Box key={p} sx={{ background: MEDAL_COLOR[p], color: inkOn(MEDAL_COLOR[p]), borderRadius: 99, px: 2.25, py: 0.5, fontSize: 12, fontWeight: 800, letterSpacing: '0.08em' }}>{p}</Box>
         ))}
       </Box>
 

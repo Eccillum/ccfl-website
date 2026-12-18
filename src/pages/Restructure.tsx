@@ -58,7 +58,7 @@ function Editor({ p, season, room, onDone }: { p: RosterPlayer; season: number; 
 
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 1, py: 1.5, borderTop: `1px solid ${color.line}`, borderBottom: `1px solid ${color.line}`, mb: 2 }}>
         <Stat label="Frees this year" value={formatMoney(freed)} tone={color.green} />
-        <Stat label="Added later / yr" value={formatMoney(perLater)} tone={color.red} />
+        <Stat label="Added later / yr" value={formatMoney(perLater)} tone={color.redText} />
         <Stat label="Your room" value={formatMoney(room + freed)} />
       </Box>
 
@@ -114,7 +114,7 @@ export default function Restructure() {
       <CapNav />
 
       <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 1.25, mb: 2.5 }}>
-        <Tile label="Cap room" value={formatMoney(t.room)} note={t.room < 0 ? 'Over the cap. Restructure to get back under.' : 'Space to work with right now'} tone={t.room < 0 ? color.red : color.green} />
+        <Tile label="Cap room" value={formatMoney(t.room)} note={t.room < 0 ? 'Over the cap. Restructure to get back under.' : 'Space to work with right now'} tone={t.room < 0 ? color.redText : color.green} />
         <Tile label="Can restructure" value={String(eligible.length)} note={eligible.length === 1 ? 'contract is eligible' : 'contracts are eligible'} tone={color.gold} />
         <Tile label="Already done" value={String(done.length)} note={done.length === 0 ? 'none used this season' : `used this ${season} season`} />
       </Box>

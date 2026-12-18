@@ -191,7 +191,7 @@ export default function Home() {
               <StandingsPreview teams={teams} />
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
                 <LatestNews />
-                <Box sx={{ background: color.red, border: outline, borderRadius: '24px', p: 2.75, color: color.ground, boxShadow: hardShadow, display: 'flex', flexDirection: 'column', gap: 1.25, alignItems: 'flex-start' }}>
+                <Box sx={{ background: color.red, border: outline, borderRadius: '24px', p: 2.75, color: color.cream, boxShadow: hardShadow, display: 'flex', flexDirection: 'column', gap: 1.25, alignItems: 'flex-start' }}>
                   <Box sx={{ fontFamily: font.display, fontSize: 26 }}>THE CONSTITUTION</Box>
                   <Box sx={{ fontWeight: 600 }}>Dynasty rules, playoffs, trades and the cap, in one place.</Box>
                   <Pill to="/constitution" variant="primary">Read it</Pill>

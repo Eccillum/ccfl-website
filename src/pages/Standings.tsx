@@ -27,7 +27,7 @@ function RatingCell({ entry, narrow }: { entry?: { rating: number; change: numbe
   return (
     <Box sx={{ fontWeight: 800, fontSize: 13, whiteSpace: 'nowrap' }}>
       {Math.round(entry.rating)}
-      {!narrow && change !== 0 && <Box component="span" sx={{ ml: 0.5, fontSize: 11, color: change > 0 ? color.green : color.red }}>{change > 0 ? '+' : '−'}{Math.abs(change)}</Box>}
+      {!narrow && change !== 0 && <Box component="span" sx={{ ml: 0.5, fontSize: 11, color: change > 0 ? color.green : color.redText }}>{change > 0 ? '+' : '−'}{Math.abs(change)}</Box>}
     </Box>
   );
 }

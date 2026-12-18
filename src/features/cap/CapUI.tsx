@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
-import { color, font } from '../../theme/tokens';
+import { color, font, textColor } from '../../theme/tokens';
 import { Card, Label, Pill, SampleNote, Tag } from '../../ui';
 
 export function CapNote({ children }: { children?: ReactNode }) {
@@ -24,7 +24,7 @@ export function MeterStat({ label, value, tone, sub }: { label: string; value: n
   return (
     <Card tone="card2" flat sx={{ textAlign: 'center', border: `2px solid ${c}55`, background: `linear-gradient(180deg, ${c}22, transparent 70%), ${color.card2}` }}>
       <Label>{label}</Label>
-      <Box sx={{ fontFamily: font.display, fontSize: 44, lineHeight: 1.05, my: 0.5, color: c }}>{value}</Box>
+      <Box sx={{ fontFamily: font.display, fontSize: 44, lineHeight: 1.05, my: 0.5, color: textColor(tone) }}>{value}</Box>
       <Box sx={{ height: 8, borderRadius: 4, background: `${c}33`, mx: 'auto', maxWidth: 220, overflow: 'hidden', mb: 0.75 }}>
         <Box sx={{ width: `${pct}%`, height: '100%', borderRadius: 4, background: c, transition: 'width .4s' }} />
       </Box>

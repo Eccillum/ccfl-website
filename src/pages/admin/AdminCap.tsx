@@ -90,8 +90,8 @@ export default function AdminCap() {
                     <Box><b>{formatMoney(t.used)}</b>
                       <Box sx={{ height: 4, borderRadius: 2, background: color.card2, mt: 0.5 }}><Box sx={{ width: `${pctUsed}%`, height: '100%', borderRadius: 2, background: t.over ? color.red : color.green }} /></Box>
                     </Box>
-                    <b style={{ color: t.room < 0 ? color.red : undefined }}>{formatMoney(t.room)}</b>
-                    <b style={{ color: nextRoom < 0 ? color.red : undefined }}>{formatMoney(nextRoom)}</b>
+                    <b style={{ color: t.room < 0 ? color.redText : undefined }}>{formatMoney(t.room)}</b>
+                    <b style={{ color: nextRoom < 0 ? color.redText : undefined }}>{formatMoney(nextRoom)}</b>
                     <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
                       {t.over && <Tag tone="red">Over cap</Tag>}
                       {t.irCount > 0 && <Tag tone="gold">{t.irCount} IR</Tag>}

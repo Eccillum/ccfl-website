@@ -4,7 +4,7 @@ import { useQueries } from '@tanstack/react-query';
 import { record, type Team } from '../../lib/league';
 import { sleeperApi } from '../../lib/sleeper/api';
 import type { SleeperMatchup } from '../../lib/sleeper/types';
-import { color, font, smallShadow } from '../../theme/tokens';
+import { color, font, inkOn, smallShadow } from '../../theme/tokens';
 import { TeamAvatar } from '../../ui';
 import { BYE_H, CARD_W, COL_GAP, ROW_Y, layoutConferenceBracket, weekText, type Group, type Node, type Slot } from './model';
 
@@ -30,6 +30,7 @@ const MIN_DESKTOP = 720;
 
 export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek, kind, asOfWeek, fit }: Props) {
   const accent = kind === 'toilet' ? color.toilet : color.green;
+  const accentText = kind === 'toilet' ? color.toiletText : color.green;
   const layout = layoutConferenceBracket(groups, playoffStart, kind);
   const weeks = layout ? [...new Set(layout.nodes.flatMap(n => n.weeks))].sort((a, b) => a - b) : [];
   const scoreQs = useQueries({
@@ -131,7 +132,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
   );
 
   const pill = (c: string) => (
-    <Box component="span" sx={{ display: 'inline-block', background: kind === 'toilet' ? color.toilet : CONF_COLOR[c] ?? color.cream, color: color.ground, borderRadius: 999, px: 2, py: '5px', fontFamily: font.display, fontSize: 20, letterSpacing: '0.08em' }}>{c}</Box>
+    <Box component="span" sx={{ display: 'inline-block', background: kind === 'toilet' ? color.toilet : CONF_COLOR[c] ?? color.cream, color: kind === 'toilet' ? color.ground : inkOn(CONF_COLOR[c] ?? color.cream), borderRadius: 999, px: 2, py: '5px', fontFamily: font.display, fontSize: 20, letterSpacing: '0.08em' }}>{c}</Box>
   );
 
   const legend = (
@@ -157,7 +158,7 @@ export default function PlayoffBracket({ groups, leagueId, playoffStart, nflWeek
             <Box key={c.label} component="button" type="button" onClick={() => setPicked(i)} sx={{ border: `2.5px solid ${i === activeCol ? accent : color.line}`, background: i === activeCol ? accent : 'transparent', color: i === activeCol ? color.ground : color.cream, borderRadius: 999, px: 2, py: 0.75, fontWeight: 800, fontSize: 11, letterSpacing: '0.1em', cursor: 'pointer', fontFamily: font.body }}>{c.label}</Box>
           ))}
         </Box>
-        <Box sx={{ textAlign: 'center', fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', color: accent, mb: 2 }}>{weekText(layout.columns[activeCol].weeks)}</Box>
+        <Box sx={{ textAlign: 'center', fontSize: 11, fontWeight: 800, letterSpacing: '0.16em', color: accentText, mb: 2 }}>{weekText(layout.columns[activeCol].weeks)}</Box>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, alignItems: 'center' }}>
           {[...here].sort((a, b) => a.y - b.y).map(n => (n.type === 'bye' ? <ByeCard key={n.id} n={n} /> : <Card key={n.id} n={n} />))}
           {activeCol === layout.columns.length - 1 && champ && <Box sx={{ fontFamily: font.display, fontSize: 22, color: color.gold, textAlign: 'center' }}>{kind === 'playoff' ? 'CCFL CHAMPION' : 'TOILET KING'}: {champ.short.toUpperCase()}</Box>}

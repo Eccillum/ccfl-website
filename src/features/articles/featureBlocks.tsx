@@ -47,7 +47,7 @@ function Snapshot({ address, caption, items, byId }: FeatureBlockProps['TableSna
                 <Box component="span" sx={{ display: { xs: 'none', sm: 'block' } }}>{r.allPlay}</Box>
                 <Box component="span" sx={{ whiteSpace: 'nowrap' }}>
                   {r.rating}
-                  {change !== 0 && <Box component="span" sx={{ ml: 0.5, fontSize: 11, color: change > 0 ? color.green : color.red }}>{signed(change)}</Box>}
+                  {change !== 0 && <Box component="span" sx={{ ml: 0.5, fontSize: 11, color: change > 0 ? color.green : color.redText }}>{signed(change)}</Box>}
                 </Box>
               </Box>
             );
@@ -138,7 +138,7 @@ export function featureComponents(byId: Map<string, Team>, managerOptions: Array
               const down = /^[-\u2212]/.test(t.value);
               return (
                 <Box key={i} sx={{ borderRadius: '20px', border: `2.5px solid ${down ? color.red : color.green}`, background: color.card, p: 2, textAlign: 'center' }}>
-                  <Box sx={{ ...display, fontSize: { xs: 40, sm: 56 }, color: down ? color.red : color.green }}>{t.value}</Box>
+                  <Box sx={{ ...display, fontSize: { xs: 40, sm: 56 }, color: down ? color.redText : color.green }}>{t.value}</Box>
                   <Box sx={{ mt: 0.5, fontWeight: 800, fontSize: 14 }}>{t.label}</Box>
                   {t.note && <Box sx={{ fontSize: 12, color: color.muted }}>{t.note}</Box>}
                 </Box>

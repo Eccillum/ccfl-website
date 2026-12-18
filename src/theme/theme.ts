@@ -29,12 +29,16 @@ const theme = createTheme({
   },
   components: {
     MuiCssBaseline: {
-      styleOverrides: { body: { fontFamily: font.body, backgroundColor: color.ground } },
+      // Keyboard focus is always visible: a gold ring on anything you can tab to (pointer clicks do not show it).
+      styleOverrides: {
+        body: { fontFamily: font.body, backgroundColor: color.ground },
+        'a:focus-visible, button:focus-visible, [role="button"]:focus-visible, summary:focus-visible, [tabindex]:focus-visible': { outline: `2px solid ${color.gold}`, outlineOffset: 2 },
+      },
     },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { borderRadius: 999, border: outline, padding: '9px 18px', fontSize: 12, textTransform: 'uppercase' },
+        root: { borderRadius: 999, border: outline, padding: '9px 18px', fontSize: 12, textTransform: 'uppercase', '@media (pointer: coarse)': { minHeight: 44 } },
         outlined: { borderColor: color.cream, color: color.cream, '&:hover': { background: color.cream, color: color.ground, borderColor: color.cream } },
         contained: { borderColor: color.ground },
       },

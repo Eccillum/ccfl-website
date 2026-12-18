@@ -10,8 +10,13 @@ export const color = {
   footer: '#0B0C0E',
   cream: '#F4E9D2',
   muted: '#9AA0AD',
-  red: '#E0383E',
-  blue: '#3E6FD1',
+  // Fills: cream text on them is 4.5 to 1 or better.
+  red: '#C62B32',
+  blue: '#3563C0',
+  // The same hues lightened for text on the dark backgrounds (4.5 to 1 or better on every surface).
+  redText: '#FF6B6F',
+  blueText: '#7BA3EE',
+  toiletText: '#D8935C',
   gold: '#FFC93C',
   green: '#3DDC97',
   toilet: '#C8814A',
@@ -19,6 +24,12 @@ export const color = {
 } as const;
 
 export type Accent = 'red' | 'blue' | 'gold' | 'green';
+
+/** Text that sits on a red or blue fill is cream; on any other fill it is the dark ground color. */
+export const inkOn = (bg: string) => (bg === color.red || bg === color.blue ? color.cream : color.ground);
+
+/** An accent as text on a dark surface: red and blue switch to their lighter shades. */
+export const textColor = (tone: Accent | 'toilet') => (tone === 'red' ? color.redText : tone === 'blue' ? color.blueText : tone === 'toilet' ? color.toiletText : color[tone]);
 
 export const font = {
   display: "'Lilita One', sans-serif",

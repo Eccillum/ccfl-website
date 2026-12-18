@@ -219,7 +219,7 @@ function SettingsForm({ initial }: { initial: CapConfig }) {
       <Box sx={{ mt: 2.5, display: 'flex', gap: 1.5, alignItems: 'center', flexWrap: 'wrap' }}>
         <Pill variant="primary" disabled={invalid || save.isPending} onClick={() => save.mutate(next, { onSuccess: () => setSaved(true) })}>{save.isPending ? 'Saving…' : 'Save settings'}</Pill>
         {saved && <Box sx={{ fontWeight: 800 }}>Saved.</Box>}
-        {invalid && <Box sx={{ color: color.red, fontWeight: 700 }}>{negProblem || 'Every box needs a number.'}</Box>}
+        {invalid && <Box sx={{ color: color.redText, fontWeight: 700 }}>{negProblem || 'Every box needs a number.'}</Box>}
       </Box>
       {save.error && <ErrorState error={save.error} title="Could not save" />}
     </>

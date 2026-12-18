@@ -72,7 +72,7 @@ export default function AdminCapTeam() {
       />
       <Box sx={capGrid()}>
         <CapStat label="Cap used" value={formatMoney(t.used)} sub={`of ${formatMoney(config.cap)}`} />
-        <CapStat label="Cap room" value={<span style={{ color: t.room < 0 ? color.red : undefined }}>{formatMoney(t.room)}</span>} />
+        <CapStat label="Cap room" value={<span style={{ color: t.room < 0 ? color.redText : undefined }}>{formatMoney(t.room)}</span>} />
         <CapStat label="Contracts" value={`${t.withContract} / ${t.players.length}`} />
         <CapStat label="IR · Taxi" value={`${t.irCount} · ${t.taxiCount}`} sub="IR slots: 3" />
       </Box>

@@ -43,7 +43,7 @@ function PhotoField({ qid, value, onChange, disabled }: { qid: string; value: An
         <Pill size="sm" disabled={disabled || busy} onClick={() => input.current?.click()}>{busy ? 'Uploading…' : url ? 'Choose a different photo' : 'Upload a photo'}</Pill>
         {url && !busy && <Pill size="sm" disabled={disabled} onClick={() => onChange('')}>Remove</Pill>}
       </Box>
-      {error && <Box role="alert" sx={{ color: color.red, fontSize: 12 }}>{error}</Box>}
+      {error && <Box role="alert" sx={{ color: color.redText, fontSize: 12 }}>{error}</Box>}
     </Box>
   );
 }
@@ -144,10 +144,10 @@ export default function QuestionnaireForm({ q }: { q: Questionnaire }) {
             {pages[page]?.title && <Box sx={{ fontFamily: font.display, fontSize: 24, color: color.gold }}>{pages[page].title}</Box>}
             {(pages[page]?.questions ?? []).map(x => (
               <Box key={x.id}>
-                <Box sx={{ fontWeight: 800, mb: x.note ? 0.25 : 0.75 }}>{x.prompt}{x.required && <Box component="span" sx={{ color: color.red }}> *</Box>}</Box>
+                <Box sx={{ fontWeight: 800, mb: x.note ? 0.25 : 0.75 }}>{x.prompt}{x.required && <Box component="span" sx={{ color: color.redText }}> *</Box>}</Box>
                 {x.note && <Box sx={{ color: color.muted, fontSize: 13, lineHeight: 1.5, mb: 0.75, whiteSpace: 'pre-wrap' }}>{x.note}</Box>}
                 <Field q={x} qid={q.id} value={answers[x.id]} onChange={v => { setMissing(m => m.filter(id => id !== x.id)); setAnswers(a => ({ ...a, [x.id]: v })); }} />
-                {missing.includes(x.id) && <Box role="alert" sx={{ color: color.red, fontSize: 12, mt: 0.5 }}>This question needs an answer.</Box>}
+                {missing.includes(x.id) && <Box role="alert" sx={{ color: color.redText, fontSize: 12, mt: 0.5 }}>This question needs an answer.</Box>}
               </Box>
             ))}
             {send.error != null && <ErrorState error={send.error} title="Could not submit" />}

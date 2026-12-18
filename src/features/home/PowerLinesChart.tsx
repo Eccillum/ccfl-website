@@ -109,7 +109,7 @@ export default function PowerLinesChart({ teams, leagueId, throughWeek }: { team
                 <Box sx={{ fontFamily: font.display, fontSize: 18, color: color.gold, textAlign: 'center' }}>{rank}</Box>
                 <TeamAvatar team={t} size={30} />
                 <Box sx={{ fontFamily: font.display, fontSize: 14, textTransform: 'uppercase', overflowWrap: 'anywhere' }}>{t.short}</Box>
-                <Box sx={{ fontSize: 12, fontWeight: 800, color: moved > 0 ? color.green : moved < 0 ? color.red : color.muted }}>{moved > 0 ? `\u25b2 ${moved}` : moved < 0 ? `\u25bc ${-moved}` : '\u2013'}</Box>
+                <Box sx={{ fontSize: 12, fontWeight: 800, color: moved > 0 ? color.green : moved < 0 ? color.redText : color.muted }}>{moved > 0 ? `\u25b2 ${moved}` : moved < 0 ? `\u25bc ${-moved}` : '\u2013'}</Box>
               </Box>
             );
           })}

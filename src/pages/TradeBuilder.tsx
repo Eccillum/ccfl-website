@@ -66,7 +66,7 @@ function Outcome({ name, before, after, cap }: { name: string; before: number; a
       </Box>
       <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1.5, mt: 1.25 }}>
         <Box><Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>CAP USED</Box><Box sx={{ fontSize: 15 }}><span style={{ color: color.muted }}>{formatMoney(before)} → </span><b>{formatMoney(after)}</b></Box></Box>
-        <Box><Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>CAP ROOM</Box><Box sx={{ fontSize: 15 }}><span style={{ color: color.muted }}>{formatMoney(cap - before)} → </span><b style={{ color: over ? color.red : color.green }}>{formatMoney(cap - after)}</b></Box></Box>
+        <Box><Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>CAP ROOM</Box><Box sx={{ fontSize: 15 }}><span style={{ color: color.muted }}>{formatMoney(cap - before)} → </span><b style={{ color: over ? color.redText : color.green }}>{formatMoney(cap - after)}</b></Box></Box>
       </Box>
     </Card>
   );

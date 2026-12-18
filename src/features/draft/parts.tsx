@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import Box from '@mui/material/Box';
-import { color } from '../../theme/tokens';
+import { color, inkOn } from '../../theme/tokens';
 import { POS_COLOR } from './positions';
 
 /** "1.01" style label: round, then the slot within that round. */
 
 export function PosTag({ pos }: { pos?: string }) {
-  return <Box component="span" sx={{ justifySelf: 'start', fontSize: 11, fontWeight: 800, color: color.ground, background: POS_COLOR[pos ?? ''] ?? color.muted, borderRadius: 99, px: '8px', py: '2px' }}>{pos || '—'}</Box>;
+  return <Box component="span" sx={{ justifySelf: 'start', fontSize: 11, fontWeight: 800, color: inkOn(POS_COLOR[pos ?? ''] ?? color.muted), background: POS_COLOR[pos ?? ''] ?? color.muted, borderRadius: 99, px: '8px', py: '2px' }}>{pos || '—'}</Box>;
 }
 
 /** Sleeper's player headshot, falling back to a blank tile for defenses and unknown ids. */

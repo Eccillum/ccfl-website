@@ -176,7 +176,7 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
         {isLoading ? <Loading label="Grading every draft" /> : (
           <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5 }}>
             <Card><Box sx={{ color: color.green, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Best overall draft</Box><DraftGradeList rows={bestDrafts} tone={color.green} /></Card>
-            <Card><Box sx={{ color: color.red, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Worst overall draft</Box><DraftGradeList rows={worstDrafts} tone={color.red} /></Card>
+            <Card><Box sx={{ color: color.redText, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Worst overall draft</Box><DraftGradeList rows={worstDrafts} tone={color.redText} /></Card>
           </Box>
         )}
       </Box>
@@ -190,11 +190,11 @@ export default function DraftHome({ data, onTeam }: { data: SeasonData[]; onTeam
           <>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5, mb: 2.5 }}>
               <Card><Box sx={{ color: color.green, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Best picks</Box><PickList rows={best} tone={color.green} byKey={byKey} /></Card>
-              <Card><Box sx={{ color: color.red, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Worst picks</Box><PickList rows={worst} tone={color.red} byKey={byKey} /></Card>
+              <Card><Box sx={{ color: color.redText, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Worst picks</Box><PickList rows={worst} tone={color.redText} byKey={byKey} /></Card>
             </Box>
             <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2, minmax(0, 1fr))' }, gap: 2.5 }}>
               <Card><Box sx={{ color: color.green, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Most top-5 picks</Box><CountList rows={mostTop} tone={color.green} /></Card>
-              <Card><Box sx={{ color: color.red, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Most bottom-5 picks</Box><CountList rows={mostBottom} tone={color.red} /></Card>
+              <Card><Box sx={{ color: color.redText, fontWeight: 800, fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', mb: 0.5 }}>Most bottom-5 picks</Box><CountList rows={mostBottom} tone={color.redText} /></Card>
             </Box>
           </>
         )}

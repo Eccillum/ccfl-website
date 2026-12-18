@@ -21,7 +21,7 @@ function Row({ team, saved }: { team: Team; saved: string }) {
       <TeamName team={team} size={26} short />
       <TextField size="small" placeholder="First name" value={value} onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && dirty) save.mutate(); }} slotProps={{ htmlInput: { maxLength: 30, 'aria-label': `First name for ${team.short}` } }} />
       <Pill size="sm" variant={dirty ? 'primary' : undefined} disabled={!dirty || save.isPending} onClick={() => save.mutate()}>{save.isPending ? 'Saving…' : 'Save'}</Pill>
-      {save.error != null && <Box role="alert" sx={{ gridColumn: '1 / -1', color: color.red, fontSize: 12 }}>{save.error instanceof Error ? save.error.message : 'Could not save.'}</Box>}
+      {save.error != null && <Box role="alert" sx={{ gridColumn: '1 / -1', color: color.redText, fontSize: 12 }}>{save.error instanceof Error ? save.error.message : 'Could not save.'}</Box>}
     </Box>
   );
 }

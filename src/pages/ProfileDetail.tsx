@@ -135,7 +135,7 @@ export default function ProfileDetail() {
           </Box>
           <Box sx={{ background: color.card, borderRadius: '24px', p: 2.25 }}>
             <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.14em', color: color.muted }}>POINTS AGAINST</Box>
-            <Box sx={{ fontFamily: font.display, fontSize: 36, color: color.red }}>{fmt(team.pointsAgainst)}</Box>
+            <Box sx={{ fontFamily: font.display, fontSize: 36, color: color.redText }}>{fmt(team.pointsAgainst)}</Box>
           </Box>
         </Box>
       </Panel>

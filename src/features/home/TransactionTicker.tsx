@@ -70,7 +70,7 @@ function TransactionTicker({ leagueId, week, teams }: { leagueId?: string; week:
       <Box component="span" sx={{ fontFamily: font.display, fontSize: 15, textTransform: 'uppercase', color: color.cream }}>{i.team}</Box>
       {i.moves.map((m, k) => (
         <Box key={k} component="span" sx={{ color: color.muted, fontSize: 14 }}>
-          <Box component="span" sx={{ color: m.sign === '+' ? color.green : color.red, fontWeight: 800, mr: '5px' }}>{m.sign}</Box>{m.text}
+          <Box component="span" sx={{ color: m.sign === '+' ? color.green : color.redText, fontWeight: 800, mr: '5px' }}>{m.sign}</Box>{m.text}
         </Box>
       ))}
       <Box component="span" sx={{ color: color.muted, fontSize: 12, opacity: 0.7 }}>{day(items.find(x => x.id === i.id)!.at)} •</Box>

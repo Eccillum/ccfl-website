@@ -46,9 +46,9 @@ export default function WrappedBanner() {
         position: 'relative', display: 'flex', alignItems: 'center', gap: { xs: 1.5, md: 2.5 }, flexWrap: 'wrap',
         flexDirection: { xs: 'column', sm: 'row' }, textAlign: { xs: 'center', sm: 'left' },
         background: color.gold, color: color.ground, px: { xs: 2.5, md: 4 }, py: 2.25, mt: `${TOOTH}px`, mb: `${TOOTH + 8}px`, mx: `${TOOTH / 2}px`,
-        transform: { sm: 'rotate(-0.6deg)' }, transition: 'transform .15s ease',
+        transform: { sm: 'rotate(-0.6deg)' },
         '&::before': edge('top'), '&::after': edge('bottom'),
-        '&:hover': { transform: 'rotate(0deg) scale(1.01)' },
+        '@media (prefers-reduced-motion: no-preference)': { transition: 'transform .15s ease', '&:hover': { transform: 'rotate(0deg) scale(1.01)' } },
       }}
     >
       <Box aria-hidden sx={sideEdge('left')} />

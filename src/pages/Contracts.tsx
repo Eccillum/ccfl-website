@@ -92,7 +92,7 @@ function MyContracts({ rosterId, sleeperUserId }: { rosterId: number; sleeperUse
       <Box sx={capGrid()}>
         <CapStat label="Salary cap" value={formatMoney(config.cap)} />
         <CapStat label="Cap used" value={formatMoney(t.used)} />
-        <CapStat label="Cap room" value={<span style={{ color: t.room < 0 ? color.red : undefined }}>{formatMoney(t.room)}</span>} sub={t.over ? 'Over the cap' : undefined} />
+        <CapStat label="Cap room" value={<span style={{ color: t.room < 0 ? color.redText : undefined }}>{formatMoney(t.room)}</span>} sub={t.over ? 'Over the cap' : undefined} />
         <CapStat label="Contracts" value={`${t.withContract} / ${t.players.length}`} sub={`${expiring.length} expiring`} />
       </Box>
       {market.missing && <Box sx={{ mt: 2 }}><EmptyState>Player pricing hasn&apos;t been generated yet, so negotiation isn&apos;t ready.{isCommissioner ? <Box sx={{ mt: 1.5 }}><RefreshMarket /></Box> : null}</EmptyState></Box>}

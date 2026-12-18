@@ -163,7 +163,7 @@ function Room({ playerId, rosterId }: { playerId: string; rosterId: number }) {
           </Box>
           <Box>
             <Box sx={{ fontSize: 11, fontWeight: 800, color: color.muted, letterSpacing: '0.12em', mb: 0.5 }}>WHAT HE DOESN&apos;T</Box>
-            {assessment.dislikes.length ? assessment.dislikes.map(x => <Box key={x} sx={{ display: 'flex', gap: 0.75, py: '3px', fontSize: 13 }}><span style={{ color: color.red }}>−</span>{x}</Box>) : <Box sx={{ color: color.muted, fontSize: 13 }}>No complaints.</Box>}
+            {assessment.dislikes.length ? assessment.dislikes.map(x => <Box key={x} sx={{ display: 'flex', gap: 0.75, py: '3px', fontSize: 13 }}><span style={{ color: color.redText }}>−</span>{x}</Box>) : <Box sx={{ color: color.muted, fontSize: 13 }}>No complaints.</Box>}
           </Box>
         </Box>
       </Card>
@@ -174,7 +174,7 @@ function Room({ playerId, rosterId }: { playerId: string; rosterId: number }) {
       <Card sx={{ display: 'grid', gap: 1.75 }}>
         {!canNegotiate && <Box sx={{ color: color.gold, fontWeight: 700 }}>The negotiation window isn&apos;t open to you right now.</Box>}
         {n.status === 'signed' && <Box sx={{ color: color.green, fontWeight: 800 }}>Signed. Start a new negotiation from the commissioner tools to reopen it.</Box>}
-        {n.status === 'ended' && <Box sx={{ color: color.red, fontWeight: 800 }}>Talks have ended.</Box>}
+        {n.status === 'ended' && <Box sx={{ color: color.redText, fontWeight: 800 }}>Talks have ended.</Box>}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, gap: 1.5 }}>
           <MoneyField label="Years" value={years} onChange={setYears} step={1} min={1} max={config.maxYears} decimals={0} disabled={!open} />
           <MoneyField label="Total salary ($M)" value={total} onChange={setTotal} step={0.1} min={0} max={500} disabled={!open} />
@@ -184,7 +184,7 @@ function Room({ playerId, rosterId }: { playerId: string; rosterId: number }) {
           <span>Per year {offer.total > 0 ? formatMoney(offer.total / offer.years) : '—'}</span>
           <span style={{ color: color.muted }}>Cap room after: {formatMoney(t.room + capHit(c, p.status, config) - (offer.total > 0 ? offer.total / offer.years : 0))}</span>
         </Box>
-        {!check.ok && Number(total) > 0 && <Box sx={{ color: color.red, fontSize: 13, fontWeight: 700 }}>{check.reasons.join(' ')}</Box>}
+        {!check.ok && Number(total) > 0 && <Box sx={{ color: color.redText, fontSize: 13, fontWeight: 700 }}>{check.reasons.join(' ')}</Box>}
         <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
           <Pill variant="primary" disabled={!open || !formOk || actions.submit.isPending} onClick={submit}>{actions.submit.isPending ? 'Sending…' : 'Send offer'}</Pill>
           {counter && open && (

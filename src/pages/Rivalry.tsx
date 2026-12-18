@@ -10,9 +10,11 @@ import type { Team } from '../lib/league';
 import { color, font, hardShadow, outline } from '../theme/tokens';
 import { DisplayTitle, EmptyState } from '../ui';
 
-const RED = '#E0383E';
-const BLUE = '#3E6FD1';
+const RED = '#C62B32';
+const BLUE = '#3563C0';
 const GOLD = '#FFC93C';
+/** The brand red and blue are fills; as text on the dark card they use the lighter shades. */
+const LIGHTER: Record<string, string> = { [RED]: '#FF6B6F', [BLUE]: '#7BA3EE' };
 const MUTED = '#9aa0ad';
 
 /** Accent colour and trophy artwork per rivalry (seed ids). Anything else gets the gold default and no artwork. */
@@ -63,7 +65,7 @@ function StatRow({ label, a, b }: { label: string; a?: number; b?: number }) {
 function Note({ title, accent, children }: { title: string; accent: string; children: string }) {
   return (
     <Box sx={{ background: '#22252D', borderRadius: '24px', px: 2.5, py: 2.25, borderTop: `5px solid ${accent}` }}>
-      <Box sx={{ fontFamily: font.display, fontSize: 20, letterSpacing: '0.06em', textTransform: 'uppercase', color: accent, mb: 1 }}>{title}</Box>
+      <Box sx={{ fontFamily: font.display, fontSize: 20, letterSpacing: '0.06em', textTransform: 'uppercase', color: LIGHTER[accent] ?? accent, mb: 1 }}>{title}</Box>
       <Box sx={{ color: color.cream, fontWeight: 500, fontSize: { xs: 13, sm: 14 }, lineHeight: 1.65 }}>{children}</Box>
     </Box>
   );
@@ -99,7 +101,7 @@ function Card({ r, a, b, meta }: { r: RivalryItem & { id: string }; a: Side; b: 
       </Box>
 
       <Box sx={{ mt: 2.5, display: 'flex', alignItems: 'center', gap: { xs: 1, sm: 1.75 } }}>
-        <Box sx={{ fontFamily: font.display, fontSize: { xs: 40, sm: 54 }, lineHeight: 1, color: RED }}>{a.wins}</Box>
+        <Box sx={{ fontFamily: font.display, fontSize: { xs: 40, sm: 54 }, lineHeight: 1, color: LIGHTER[RED] }}>{a.wins}</Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Box sx={{ textAlign: 'center', fontSize: 11, fontWeight: 800, letterSpacing: '0.18em', color: MUTED, mb: '6px' }}>
             SERIES · {meta.meetings} {meta.meetings === 1 ? 'MEETING' : 'MEETINGS'} · {meta.playoff} IN THE PLAYOFFS
@@ -109,7 +111,7 @@ function Card({ r, a, b, meta }: { r: RivalryItem & { id: string }; a: Side; b: 
             <Box sx={{ flex: 1, background: BLUE }} />
           </Box>
         </Box>
-        <Box sx={{ fontFamily: font.display, fontSize: { xs: 40, sm: 54 }, lineHeight: 1, color: BLUE }}>{b.wins}</Box>
+        <Box sx={{ fontFamily: font.display, fontSize: { xs: 40, sm: 54 }, lineHeight: 1, color: LIGHTER[BLUE] }}>{b.wins}</Box>
       </Box>
 
       <Box sx={{ mt: 1.75 }}>

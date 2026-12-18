@@ -103,7 +103,7 @@ function RoadmapCard() {
       <Box sx={{ color: color.muted, fontSize: 12, fontWeight: 700, mb: 2 }}>
         {editing ? (saving ? 'Saving…' : 'Move items with the arrows or pick a new stage. Changes save as you go.') : 'Features for the CCFL site, in build order.'}
       </Box>
-      {error && <Box sx={{ color: color.red, fontSize: 12, fontWeight: 700, mb: 1.5 }}>Could not save: {error.message}</Box>}
+      {error && <Box sx={{ color: color.redText, fontSize: 12, fontWeight: 700, mb: 1.5 }}>Could not save: {error.message}</Box>}
       <Box sx={{ display: 'flex', gap: '4px' }}>
         {ordered.map(i => (
           <Box key={i.id} sx={{ flex: 1, height: 14, borderRadius: '4px', boxSizing: 'border-box', background: segColor(i.stage), border: i.stage === 'done' || i.stage === 'now' ? `2px solid ${color.ground}` : i.stage === 'next' ? `2px solid ${color.cream}` : '2px dashed #6A6F7C' }} />

@@ -112,7 +112,7 @@ export default function AdminUsers() {
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }, gap: 1.75, mb: 2.5 }}>
         <Stat label="Members" value={approved.isLoading ? '—' : everyone.length} />
         <Stat label="Commissioners" value={approved.isLoading ? '—' : commissioners} tone={color.gold} />
-        <Stat label="No team linked" value={approved.isLoading ? '—' : noTeam} tone={noTeam ? color.red : color.green} />
+        <Stat label="No team linked" value={approved.isLoading ? '—' : noTeam} tone={noTeam ? color.redText : color.green} />
         <Stat label="Requests" value={requests.isLoading ? '—' : pending.length} tone={pending.length ? color.gold : color.green} />
       </Box>
 
@@ -176,7 +176,7 @@ export default function AdminUsers() {
                         select size="small" value={linked(u) ? u.rosterId : ''}
                         onChange={e => link.mutate({ email: u.email, rosterId: e.target.value === '' ? null : Number(e.target.value) })}
                         disabled={busy} sx={compact} inputProps={{ 'aria-label': `Team for ${u.email}` }}
-                        SelectProps={{ displayEmpty: true, renderValue: v => (v === '' || v === undefined ? <Box component="span" sx={{ color: color.red, fontWeight: 700 }}>Not linked</Box> : (teamById(Number(v)) ? <TeamName team={teamById(Number(v))!} size={22} short /> : String(v))) }}
+                        SelectProps={{ displayEmpty: true, renderValue: v => (v === '' || v === undefined ? <Box component="span" sx={{ color: color.redText, fontWeight: 700 }}>Not linked</Box> : (teamById(Number(v)) ? <TeamName team={teamById(Number(v))!} size={22} short /> : String(v))) }}
                       >
                         <MenuItem value="">Not linked</MenuItem>
                         {teams.map(t => <MenuItem key={t.rosterId} value={t.rosterId}>{t.name}{t.user?.username ? ` (@${t.user.username})` : ''}</MenuItem>)}

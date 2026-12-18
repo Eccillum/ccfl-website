@@ -55,7 +55,7 @@ export default function LinkDiscord() {
             </Box>
           )}
           {fresh && !showCode && <Box sx={{ mt: 1.5, fontSize: 13, color: color.muted }}>That code expired. Get a new one below.</Box>}
-          {make.error && <Box sx={{ mt: 1, color: color.red, fontSize: 13, fontWeight: 700 }}>{make.error.message}</Box>}
+          {make.error && <Box sx={{ mt: 1, color: color.redText, fontSize: 13, fontWeight: 700 }}>{make.error.message}</Box>}
           <Box sx={{ mt: 1.5, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <Pill size="sm" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">Join the server</Pill>
             <Pill size="sm" variant="primary" disabled={make.isPending} onClick={() => make.mutate()}>

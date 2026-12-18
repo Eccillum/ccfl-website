@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import type { Team } from '../../lib/league';
 import type { SleeperDraftPick } from '../../lib/sleeper/types';
-import { color, font } from '../../theme/tokens';
+import { color, font, inkOn } from '../../theme/tokens';
 import { DataHead, DataRow, EmptyState, TeamName } from '../../ui';
 import { POS_COLOR, playerName, type PositionFilter } from './positions';
 
@@ -29,7 +29,7 @@ export default function DraftList({ picks, teams, position }: { picks: SleeperDr
                   <DataRow key={p.pick_no} cols={COLS} sx={{ whiteSpace: 'nowrap' }}>
                     <Box sx={{ fontWeight: 800, color: color.gold }}>{r}.{String(p.draft_slot).padStart(2, '0')}</Box>
                     <Box sx={{ fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis' }}>{`${first} ${last}`.trim() || 'Unknown'}</Box>
-                    <Box><Box component="span" sx={{ fontSize: 11, fontWeight: 800, color: color.ground, background: POS_COLOR[pos] ?? color.line, borderRadius: 99, px: '8px', py: '2px' }}>{pos || '—'}</Box></Box>
+                    <Box><Box component="span" sx={{ fontSize: 11, fontWeight: 800, color: inkOn(POS_COLOR[pos] ?? color.line), background: POS_COLOR[pos] ?? color.line, borderRadius: 99, px: '8px', py: '2px' }}>{pos || '—'}</Box></Box>
                     <Box sx={{ color: color.muted, fontWeight: 700 }}>{p.metadata.team ?? '—'}</Box>
                     <Box sx={{ minWidth: 0 }}>{t ? <TeamName team={t} size={24} short link /> : '—'}</Box>
                   </DataRow>

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Box from '@mui/material/Box';
 import { formatMoney, guaranteedRemaining, rookieSlotSalary, salaryInSeason, yearsLeft, type CapConfig } from '../../lib/cap/engine';
-import { color, font } from '../../theme/tokens';
+import { color, font, textColor } from '../../theme/tokens';
 import { Card, SectionTitle } from '../../ui';
 import { capGrid } from './layout';
 import type { CapTeam } from './useCapLeague';
@@ -18,7 +18,7 @@ function Line({ label, value, note, tone, bold }: { label: string; value: ReactN
         {label}
         {note && <Box sx={{ fontSize: 11, color: color.muted, fontWeight: 600 }}>{note}</Box>}
       </Box>
-      <Box sx={{ fontFamily: bold ? font.display : undefined, fontSize: bold ? 18 : undefined, color: tone ? color[tone] : undefined, whiteSpace: 'nowrap' }}>{value}</Box>
+      <Box sx={{ fontFamily: bold ? font.display : undefined, fontSize: bold ? 18 : undefined, color: tone ? textColor(tone) : undefined, whiteSpace: 'nowrap' }}>{value}</Box>
     </Box>
   );
 }

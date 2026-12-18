@@ -152,7 +152,7 @@ export default function PlayerOverview({ player: p, team, config, season, market
           </Box>
           <Box>
             <Label>What he doesn&apos;t</Label>
-            {a.dislikes.length ? a.dislikes.map(t => <Box key={t} sx={{ display: 'flex', gap: 0.75, py: '3px', fontSize: 13 }}><span style={{ color: color.red }}>−</span>{t}</Box>) : <Box sx={{ color: color.muted, fontSize: 13 }}>No complaints.</Box>}
+            {a.dislikes.length ? a.dislikes.map(t => <Box key={t} sx={{ display: 'flex', gap: 0.75, py: '3px', fontSize: 13 }}><span style={{ color: color.redText }}>−</span>{t}</Box>) : <Box sx={{ color: color.muted, fontSize: 13 }}>No complaints.</Box>}
           </Box>
         </Box>
       </Block>

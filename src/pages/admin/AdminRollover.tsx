@@ -29,7 +29,7 @@ export default function AdminRollover() {
         <Box sx={{ height: 12, borderRadius: 999, background: color.row, overflow: 'hidden' }}>
           <Box sx={{ height: '100%', width: `${tasks.length ? (doneCount / tasks.length) * 100 : 0}%`, background: color.green, transition: 'width .2s' }} />
         </Box>
-        {error && <Box sx={{ color: color.red, fontSize: 12, fontWeight: 700, mt: 1 }}>Could not save: {error.message}</Box>}
+        {error && <Box sx={{ color: color.redText, fontSize: 12, fontWeight: 700, mt: 1 }}>Could not save: {error.message}</Box>}
       </Card>
       {groups.map(g => (
         <Card key={g} sx={{ mb: 2.5 }}>

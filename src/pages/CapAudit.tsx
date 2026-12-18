@@ -72,7 +72,7 @@ export default function CapAudit() {
         <Box sx={{ display: 'flex', gap: 1.25, alignItems: 'center', flexWrap: 'wrap', mt: 1.5 }}>
           <Pill size="sm" variant="primary" disabled={verify.isPending} onClick={() => verify.mutate()}>{verify.isPending ? 'Checking…' : 'Verify the chain'}</Pill>
           <Pill size="sm" onClick={download} disabled={!log.data?.length}>Download CSV</Pill>
-          {verify.data && <Box sx={{ fontSize: 13, fontWeight: 800, color: verify.data.ok ? color.green : color.red }}>{verify.data.ok ? '✓ ' : '✗ '}{verify.data.message}</Box>}
+          {verify.data && <Box sx={{ fontSize: 13, fontWeight: 800, color: verify.data.ok ? color.green : color.redText }}>{verify.data.ok ? '✓ ' : '✗ '}{verify.data.message}</Box>}
           {verify.error && <ErrorState error={verify.error} title="Could not check" />}
         </Box>
       </Card>
@@ -88,7 +88,7 @@ export default function CapAudit() {
               {latest.teams.map(t => (
                 <Box key={t.rosterId} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, background: color.card2, borderRadius: '12px', px: 1.25, py: 0.75, fontSize: 13, fontWeight: 700 }}>
                   <span>{teamName(t.rosterId)} <Box component="span" sx={{ color: color.muted, fontWeight: 600 }}>· {t.count} contracts</Box></span>
-                  <span style={{ color: t.committed > latest.cap ? color.red : undefined }}>{formatMoney(t.committed)}</span>
+                  <span style={{ color: t.committed > latest.cap ? color.redText : undefined }}>{formatMoney(t.committed)}</span>
                 </Box>
               ))}
             </Box>

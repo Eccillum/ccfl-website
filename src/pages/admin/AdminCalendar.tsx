@@ -20,6 +20,8 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const nice = (s: string) => parse(s).toLocaleDateString([], { month: 'short', day: 'numeric' });
 const dayDiff = (s: string, from: string) => Math.round((parse(s).getTime() - parse(from).getTime()) / 86_400_000);
 const whoLabel = (w: string) => (w === 'Commissioner' ? 'Commissioners' : w);
+/** The same colors as text on the dark rows: blue switches to its lighter shade. */
+const whoText = (w: string) => (w === 'Owners' ? color.blueText : whoColor(w));
 const whoColor = (w: string) => (w === 'Owners' ? color.blue : w === 'System' ? color.muted : w === 'All' ? color.green : color.gold);
 const spans = (ev: CalEvent, d: string) => ev.date <= d && d <= (ev.endDate || ev.date);
 
@@ -134,7 +136,7 @@ export default function AdminCalendar() {
   return (
     <>
       <AdminPageHeader title="CALENDAR" />
-      {error && <Box sx={{ color: color.red, fontSize: 13, fontWeight: 700, mb: 1.5 }}>Could not save: {error.message}</Box>}
+      {error && <Box sx={{ color: color.redText, fontSize: 13, fontWeight: 700, mb: 1.5 }}>Could not save: {error.message}</Box>}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', mb: 2 }}>
         <Box sx={{ display: 'inline-flex', background: color.card2, borderRadius: 999, p: '4px' }}>
           <Box component="button" type="button" onClick={() => setMode('month')} sx={toggleBtn(mode === 'month')}>Month</Box>
@@ -206,7 +208,7 @@ export default function AdminCalendar() {
                         </Box>
                         <Box sx={{ minWidth: 0 }}>
                           <Box sx={{ fontWeight: 800, fontSize: 15, textDecoration: ev.done ? 'line-through' : 'none' }}>{ev.title}</Box>
-                          <Box sx={{ fontSize: 12.5, color: color.muted, fontWeight: 700, mt: '2px' }}>{when(ev)} · <Box component="span" sx={{ color: whoColor(ev.who) }}>{whoLabel(ev.who)}</Box></Box>
+                          <Box sx={{ fontSize: 12.5, color: color.muted, fontWeight: 700, mt: '2px' }}>{when(ev)} · <Box component="span" sx={{ color: whoText(ev.who) }}>{whoLabel(ev.who)}</Box></Box>
                           {ev.note && <Box sx={{ fontSize: 13, color: color.muted, mt: 0.75, lineHeight: 1.5 }}>{ev.note}</Box>}
                         </Box>
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, gridColumn: { xs: '1 / -1', sm: 'auto' }, justifyContent: { xs: 'space-between', sm: 'flex-end' } }}>
@@ -249,7 +251,7 @@ export default function AdminCalendar() {
       <Dialog open={!!editing} onClose={() => setEditing(null)} fullWidth maxWidth="sm" slotProps={{ paper: { sx: { background: color.card, backgroundImage: 'none', border: `2.5px solid ${color.cream}`, borderRadius: '24px', p: 3 } } }}>
         {editing && (
           <>
-            {error && <Box sx={{ color: color.red, fontSize: 13, fontWeight: 700, mb: 1.5 }}>Could not save: {error.message}</Box>}
+            {error && <Box sx={{ color: color.redText, fontSize: 13, fontWeight: 700, mb: 1.5 }}>Could not save: {error.message}</Box>}
             <Box component="h2" sx={{ m: '0 0 14px', fontFamily: font.display, fontWeight: 400, fontSize: 26 }}>{isNew ? 'NEW EVENT' : 'EDIT EVENT'}</Box>
             <Editor key={editing.id} ev={editing} onSave={upsert} onCancel={() => setEditing(null)} onDelete={isNew ? undefined : () => { commit(stored.events.filter(x => x.id !== editing.id), () => setEditing(null)); }} />
           </>

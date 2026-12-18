@@ -180,7 +180,7 @@ export default function AdminDashboard() {
         <Card>
           <Box component="h2" sx={H2}>LEAGUE SYNC</Box>
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <DataRow cols="minmax(0,1fr) auto"><span>Sleeper league</span><b style={{ color: teams.error ? color.red : color.green }}>{teams.error ? 'Error' : teams.data ? 'Connected' : 'Connecting'}</b></DataRow>
+            <DataRow cols="minmax(0,1fr) auto"><span>Sleeper league</span><b style={{ color: teams.error ? color.redText : color.green }}>{teams.error ? 'Error' : teams.data ? 'Connected' : 'Connecting'}</b></DataRow>
             <DataRow cols="minmax(0,1fr) auto"><span>Last sync</span><b>{synced}</b></DataRow>
             <DataRow cols="minmax(0,1fr) auto"><span>Content database</span><b style={{ color: isFirebaseConfigured ? color.green : color.gold }}>{isFirebaseConfigured ? 'Firebase connected' : 'Not configured'}</b></DataRow>
           </Box>

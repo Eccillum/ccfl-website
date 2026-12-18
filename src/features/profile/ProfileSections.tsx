@@ -216,7 +216,7 @@ export function Schedule({ team, teamsById, games, leagueId, week, season }: { t
           const won = done && r.pts! > r.oppPts!;
           return (
             <Box key={r.week} sx={{ display: 'grid', gridTemplateColumns: '38px minmax(0,1fr) auto', alignItems: 'center', gap: 1.25, background: color.row, borderRadius: '12px', px: 1.25, py: 1, border: r.live ? outline : '2.5px solid transparent' }}>
-              <Box sx={{ width: 36, height: 30, borderRadius: 1.5, background: color.card, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, color: done ? (won ? color.green : color.red) : color.cream, fontFamily: done ? font.display : undefined }}>
+              <Box sx={{ width: 36, height: 30, borderRadius: 1.5, background: color.card, display: 'grid', placeItems: 'center', fontSize: 11, fontWeight: 800, color: done ? (won ? color.green : color.redText) : color.cream, fontFamily: done ? font.display : undefined }}>
                 {r.live ? 'LIVE' : done ? (won ? 'W' : r.pts === r.oppPts ? 'T' : 'L') : '–'}
               </Box>
               <Box sx={{ minWidth: 0 }}>
@@ -239,7 +239,7 @@ export function BankCard({ title, sub, bank, rank, bars, rows }: { title: string
   const b = bank ?? { playoffs: 0, high: 0, dues: 0, net: 0, in: 0, out: 0 };
   const parts = [
     { label: 'Playoffs', note: rows ? 'Career winnings' : 'Round wins and titles', amount: b.playoffs, tone: color.green },
-    { label: 'High score', note: 'Weekly top scorer', amount: b.high, tone: color.blue },
+    { label: 'High score', note: 'Weekly top scorer', amount: b.high, tone: color.blueText },
     { label: 'Dues paid', note: 'Entry and tax', amount: -b.dues, tone: color.cream },
   ];
   const total = b.playoffs + b.high + b.dues;
@@ -254,7 +254,7 @@ export function BankCard({ title, sub, bank, rank, bars, rows }: { title: string
         <Box sx={{ background: color.card2, borderRadius: 99, px: 1.25, py: 0.4, fontSize: 11, fontWeight: 800, letterSpacing: '0.1em', color: color.muted }}>{rank !== undefined ? `RANK: #${rank}` : 'RANK: #—'}</Box>
       </Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 1, flexWrap: 'wrap', my: 1.5 }}>
-        <Box sx={{ fontFamily: font.display, fontSize: { xs: 40, md: 52 }, color: b.net < 0 ? color.red : color.green, lineHeight: 1.1 }}>{money(b.net)}</Box>
+        <Box sx={{ fontFamily: font.display, fontSize: { xs: 40, md: 52 }, color: b.net < 0 ? color.redText : color.green, lineHeight: 1.1 }}>{money(b.net)}</Box>
         <Box sx={{ textAlign: 'right', ml: 'auto' }}>
           <Box sx={{ fontSize: 11, fontWeight: 800, letterSpacing: '0.12em', color: color.muted }}>{rows ? 'ALL SEASONS' : 'NET THIS SEASON'}</Box>
           <Box sx={{ fontFamily: font.display, fontSize: 20 }}>{whole(b.in)} IN · {whole(b.out)} OUT</Box>
@@ -397,14 +397,14 @@ export function Versus({ team, others, games }: { team: Team; others: Team[]; ga
           <>
             <Box sx={{ display: 'flex', gap: 4, mb: 2, flexWrap: 'wrap' }}>
               <Box><Label>Series</Label><Box sx={{ fontFamily: font.display, fontSize: 30 }}>{s.w}–{s.l}{s.t ? `–${s.t}` : ''}</Box></Box>
-              <Box><Label>Point difference</Label><Box sx={{ fontFamily: font.display, fontSize: 30, color: diff >= 0 ? color.green : color.red }}>{diff >= 0 ? '+' : ''}{fmt(diff)}</Box></Box>
+              <Box><Label>Point difference</Label><Box sx={{ fontFamily: font.display, fontSize: 30, color: diff >= 0 ? color.green : color.redText }}>{diff >= 0 ? '+' : ''}{fmt(diff)}</Box></Box>
             </Box>
             <Box sx={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {meetings.map(g => (
                 <Box key={`${g.season}-${g.week}`} sx={{ display: 'grid', gridTemplateColumns: '90px minmax(0,1fr) 28px', gap: 1, alignItems: 'center', background: color.row, borderRadius: '12px', px: 1.5, py: 1, fontSize: 13, fontWeight: 700 }}>
                   <Box sx={{ color: color.muted, fontSize: 11, letterSpacing: '0.08em' }}>{g.season} · WK {g.week}</Box>
                   <Box>{fmt(g.pts)} – {fmt(g.oppPts)}</Box>
-                  <Box sx={{ fontFamily: font.display, color: g.pts > g.oppPts ? color.green : g.pts < g.oppPts ? color.red : color.muted }}>{g.pts > g.oppPts ? 'W' : g.pts < g.oppPts ? 'L' : 'T'}</Box>
+                  <Box sx={{ fontFamily: font.display, color: g.pts > g.oppPts ? color.green : g.pts < g.oppPts ? color.redText : color.muted }}>{g.pts > g.oppPts ? 'W' : g.pts < g.oppPts ? 'L' : 'T'}</Box>
                 </Box>
               ))}
             </Box>

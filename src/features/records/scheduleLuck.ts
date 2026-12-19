@@ -22,6 +22,14 @@ export type ScheduleLuck = {
   allPlayTotal: Map<string, Rec>;
   /** teamId -> schedule owner's id -> that team's results played against that schedule. The diagonal is the real record. */
   swap: Map<string, Map<string, Rec>>;
+  /** teamId -> column key -> record against that week's league median score (a win means scoring above it). */
+  median: Map<string, Map<string, Rec>>;
+  medianTotal: Map<string, Rec>;
+  /** teamId -> column key -> the real head-to-head result, and the real record in total. */
+  actual: Map<string, Map<string, Rec>>;
+  actualTotal: Map<string, Rec>;
+  /** Week number -> the league's median score that week (one season only). */
+  medianScore: Map<string, number>;
 };
 
 const medianOf = (values: number[]) => {
@@ -52,6 +60,11 @@ export function scheduleLuck(seasons: SeasonInput[], season: string | undefined,
   const allPlay = new Map<string, Map<string, Rec>>();
   const allPlayTotal = new Map<string, Rec>();
   const swap = new Map<string, Map<string, Rec>>();
+  const median = new Map<string, Map<string, Rec>>();
+  const medianTotal = new Map<string, Rec>();
+  const actual = new Map<string, Map<string, Rec>>();
+  const actualTotal = new Map<string, Rec>();
+  const medianScore = new Map<string, number>();
   const bump = <K>(map: Map<string, Map<K & string, Rec>>, row: string, col: K & string, r: Rec) => {
     const inner = map.get(row) ?? new Map<K & string, Rec>();
     inner.set(col, add(inner.get(col) ?? emptyRec(), r));
@@ -66,6 +79,7 @@ export function scheduleLuck(seasons: SeasonInput[], season: string | undefined,
     for (const { week, ms } of weeks) {
       const key = season === undefined ? s.season : String(week);
       const med = medianOf(ms.map(m => m.points));
+      if (season !== undefined) medianScore.set(key, med);
       if (season !== undefined) columns.push({ key, label: String(week) });
       for (const me of ms) {
         const id = idOf.get(me.roster_id);
@@ -75,6 +89,15 @@ export function scheduleLuck(seasons: SeasonInput[], season: string | undefined,
         for (const o of ms) if (o !== me) rec = add(rec, cmp(me.points, o.points));
         bump(allPlay, id, key, rec);
         allPlayTotal.set(id, add(allPlayTotal.get(id) ?? emptyRec(), rec));
+        const vsMedian = cmp(me.points, med);
+        bump(median, id, key, vsMedian);
+        medianTotal.set(id, add(medianTotal.get(id) ?? emptyRec(), vsMedian));
+        const foe = me.matchup_id == null ? undefined : ms.find(o => o.matchup_id === me.matchup_id && o.roster_id !== me.roster_id);
+        if (foe) {
+          const real = cmp(me.points, foe.points);
+          bump(actual, id, key, real);
+          actualTotal.set(id, add(actualTotal.get(id) ?? emptyRec(), real));
+        }
         // Schedule swap: my score against whoever each other team faced this week.
         for (const sched of ms) {
           const owner = idOf.get(sched.roster_id);
@@ -88,5 +111,5 @@ export function scheduleLuck(seasons: SeasonInput[], season: string | undefined,
       }
     }
   }
-  return { teamIds: [...ids], columns, allPlay, allPlayTotal, swap };
+  return { teamIds: [...ids], columns, allPlay, allPlayTotal, swap, median, medianTotal, actual, actualTotal, medianScore };
 }

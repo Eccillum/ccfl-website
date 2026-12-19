@@ -214,6 +214,7 @@ All-time standings and the record books, all derived from real played matchups.
 - **Single-game records**: most points, fewest points, highest and lowest combined score, biggest blowout, narrowest win, highest playoff score.
 - **Season and career records**: most points or wins in a season, most career wins and points, most playoff wins, most championships.
 - **Streaks**: longest win streak and longest losing streak.
+- **Schedule luck**: pick any season or *All time*, then switch between two views. *All-play by week* is each team's record against the whole league every week (or every season, for all time), with a total. *Schedule swap* replays every team's scores on every other team's schedule, so you can see who got lucky or unlucky. A team's real record is boxed; a number better than his real record is green and worse is red. In weeks when the schedule's owner actually played him, he is judged against that week's median score.
 
 Championship games are two weeks, so the record books split them back into their two separate weeks for single-game records.
 

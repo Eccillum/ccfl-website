@@ -57,6 +57,12 @@ service cloud.firestore {
       allow read, write: if isCommissioner();
     }
 
+    // Team logos and portraits the commissioner uploaded to replace the bundled art: public to read.
+    match /teamArt/{slug} {
+      allow read: if true;
+      allow write: if isCommissioner();
+    }
+
     match /{collection}/{docId} {
       // Headlines: a saved draft is for commissioners only. The site asks for published ones by filtering on draft == false.
       allow read: if collection in ['champions', 'rivalries', 'charter', 'banners']

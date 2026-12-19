@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { buildRecords, GROUPS, type Group } from '../features/records/derive';
 import { useLeagueGames } from '../features/profile/useLeagueGames';
+import ScheduleLuckSection from '../features/records/ScheduleLuckSection';
 import { useAllSeasonTeams, useCurrentLeague } from '../hooks/useSleeper';
 import type { Team } from '../lib/league';
 import { color, font, outline } from '../theme/tokens';
@@ -103,6 +104,13 @@ export default function Records() {
               ))}
             </Box>
           </Box>
+
+          {league.seasons && (
+            <>
+              <SectionTitle>Schedule luck</SectionTitle>
+              <ScheduleLuckSection seasons={league.seasons} teams={teams} spot={focus} onSpot={toggle} live={seasonType === 'regular' ? { season: curSeason, week: curWeek } : undefined} />
+            </>
+          )}
 
           <SectionTitle>Records</SectionTitle>
           {lists.length === 0 && !active && book.lists.length === 0 ? <EmptyState>No games have been played yet.</EmptyState> : (

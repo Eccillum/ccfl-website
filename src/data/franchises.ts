@@ -53,14 +53,23 @@ export function franchiseById(id: string): Franchise | undefined {
   return FRANCHISES.find(f => f.id === id);
 }
 
-/** Bundled illustration for a franchise slug (or any slug with a matching file). */
+/** Logo and portrait the commissioner uploaded to replace a team's bundled art (loaded from Firestore at start-up). */
+export type ArtOverride = { logo?: string; portrait?: string };
+let overrides: Record<string, ArtOverride> = {};
+export function setArtOverrides(next: Record<string, ArtOverride>) {
+  overrides = next;
+}
+
+/** Logo for a franchise slug: the uploaded one if there is one, else the bundled illustration (or any slug with a matching file). */
 export function franchiseAvatar(slug: string): string | undefined {
-  return AVATARS[slug];
+  return overrides[slug]?.logo ?? AVATARS[slug];
 }
 
 /** Big spots (profile card, champion card) can use a fuller portrait: `<slug>-large` next to the small face. */
 export function largeAvatar(url?: string): string | undefined {
   if (!url) return url;
+  const uploaded = Object.values(overrides).find(o => o.logo === url);
+  if (uploaded) return uploaded.portrait ?? url;
   const slug = Object.keys(AVATARS).find(k => AVATARS[k] === url);
-  return (slug && AVATARS[`${slug}-large`]) || url;
+  return (slug && (overrides[slug]?.portrait ?? AVATARS[`${slug}-large`])) || url;
 }
